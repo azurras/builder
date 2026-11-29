@@ -1,7 +1,7 @@
 # Add code quality and pull request review skills
 
 ## Document Status
-in-progress
+complete
 
 ## Objective
 
@@ -118,7 +118,14 @@ Revert the implementation commit to remove the two skills and their routes toget
 
 ## Outcome
 
-Pending.
+> [!TIP]
+> Both review skills are available on Builder main.
+
+| AC | Result | Evidence |
+|---|---|---|
+| AC-1 | ✅ Met | The [quality skill](../../.agents/skills/review-code-quality/SKILL.md) links to the current Cursor source. In a simulated review it identified a duplicated parsing rule and accounted for the constraint on a generated file. |
+| AC-2 | ✅ Met | The [PR skill](../../.agents/skills/review-pull-request/SKILL.md) uses both required skills. An independent simulated review identified a lost retry, discarded the stale finding after a fix, and reported a gap in test evidence. |
+| AC-3 | ✅ Met | Both skill validators, all 179 Builder tests, and the hub check passed. Builder published [0bed01f](https://github.com/azurras/builder/commit/0bed01f37f2a60b479fa580e63bde9debf508338). |
 
 ## Project
 builder
