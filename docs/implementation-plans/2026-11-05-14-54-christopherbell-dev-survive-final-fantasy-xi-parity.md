@@ -990,6 +990,10 @@ Keep the last proven row state and append corrections when evidence changes. Rev
 
 ### 2026-11-25 - Release combat commands, nearby trade and island art
 
+- **Change:** Released combat command, nearby trade and art updates.
+- **Reason:** Complete the recorded gameplay and art changes.
+- **Impact:** Release evidence and outstanding follow-ups are recorded below.
+
 - The target menu shows when an enemy is ready to engage and keeps Check available during auto-attack. Guide now explains real-time play and the hunger warning. [Combat commands](https://github.com/azurras/christopherbell.dev/pull/1634) · [Field guide](https://github.com/azurras/christopherbell.dev/pull/1610)
 - Players within five metres can offer item bundles and individual weapons, counter the terms and confirm the exchange. Two desktop browser sessions verified what each player received. [Trade report](../test-reports/2026-11-24-17-59-christopherbell-dev-consolidated-survive-player-trades.md)
 - The island horizon blends into the sky, the waystation is lit at night, and the adventurer wears layered shoulders, chest plates, belt and boots. The renderer releases the CPU copy of uploaded scenery. The integrated armor build passed 487 JavaScript tests and a desktop walking and club-combat check. [Lighting report](../test-reports/2026-11-24-18-01-christopherbell-dev-survive-horizon-lighting.md) · [Armor report](../test-reports/2026-11-24-18-00-christopherbell-dev-survive-layered-armor.md) · [Scenery memory fix](https://github.com/azurras/christopherbell.dev/pull/1630)
@@ -997,11 +1001,19 @@ Keep the last proven row state and append corrections when evidence changes. Rev
 
 ### 2026-11-25 - Select the animal in the field and keep it through combat
 
+- **Change:** Added direct field selection and retained creature identity through combat.
+- **Reason:** Keep the visible selection consistent across encounter transitions.
+- **Impact:** Desktop runtime and native test evidence are recorded below.
+
 Players can click a creature's body or name and see a ring around their selection. Tab and Shift+Tab wrap through visible field targets. The game snapshot now identifies the claimed animal by route and position, so Hunt, aggro and Engage hand the same model to combat, and Disengage leaves it selected.
 
 Desktop Chrome selected the meadow hog by clicking its body, then engaged and disengaged with its route and selection intact. The full website build and all 490 JavaScript tests passed. Physical controller playtesting remains open. [Targeting release](https://github.com/azurras/christopherbell.dev/pull/1638) · [Test report](../test-reports/2026-11-25-09-26-christopherbell-dev-survive-target-selection.md)
 
 ### 2026-11-27 - Follow a field target into melee range
+
+- **Change:** Added nearest-target selection and a persistent camera lock.
+- **Reason:** Allow players to close the distance while tracking their chosen actor.
+- **Impact:** Desktop approach and test evidence are recorded below.
 
 F8 selects the closest visible creature or NPC. The player can lock the camera, walk toward that actor, and keep the lock through Engage. Desktop Chrome tracked the meadow hog from 10.9 metres to melee range. All 491 JavaScript tests passed. Physical controller testing remains open. [Test report](../test-reports/2026-11-27-19-23-christopherbell-dev-survive-field-lock.md)
 
