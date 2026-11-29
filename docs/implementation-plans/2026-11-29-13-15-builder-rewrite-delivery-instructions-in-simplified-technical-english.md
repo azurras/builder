@@ -1,7 +1,7 @@
 # Rewrite the delivery instructions in Simplified Technical English
 
 ## Document Status
-ready-for-execution
+in-progress
 
 ## Objective
 

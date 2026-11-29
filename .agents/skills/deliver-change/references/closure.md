@@ -1,27 +1,47 @@
 # Closure
 
-For closure-only scope, inspect existing delivery evidence; do not repeat development. No source issue means closure is not applicable; never create an issue merely to close it.
+For a closure-only request, use the existing delivery evidence. Do not repeat development. If there is no source issue, stop. Do not create an issue for closure.
 
 ## Authority
 
-You may update the source issue when the user asked you to deliver or close that issue, or the trusted author directed closure in the issue (read it with `triage_github_comments.py`). Otherwise propose the closure and stop. Never close an issue whose work is blocked or parked unless cancellation was requested.
+You may update the source issue if either condition applies.
+
+- The user asked you to deliver or close that issue.
+- The trusted author directed closure in the issue. Use `triage_github_comments.py` to read the discussion.
+
+Otherwise, propose closure and stop. If the work is blocked or parked, keep the issue open unless the user requested cancellation.
 
 ## Gates
 
-Verify the source item, final commit or merged PR, required CI and any authorized deployment, automated checks, the runtime report when required, remaining gaps, and published dated memory. Block closure when required evidence is missing. Record why any gate does not apply.
+Before closure, check each applicable item.
+
+- The source issue and the final Builder commit or merged PR
+- The automated checks and required CI results
+- The runtime report when the change requires one
+- The result of any authorized deployment
+- Any remaining gaps
+- The published dated session memory
+
+If a check does not apply, record the reason. If required evidence is missing, keep the issue open.
 
 ## Steps
 
-1. **Propose.** Write the closing comment and record it, the evidence links and the state you will set in dated memory with save-session-memory. Publish it through the phase finalizer. The comment has:
-   - one sentence on what shipped;
-   - the PR and merge commit, or the Builder commit;
-   - the test report link, or why runtime proof does not apply;
-   - deployment result when deployment was in scope;
-   - remaining gaps and follow-ups, or "None".
-2. **Update.** Write the comment to a temporary file outside the repositories, then:
-   - `gh issue comment <n> --repo <owner/name> --body-file <file>`
-   - `gh issue close <n> --repo <owner/name> --reason completed`, unless a merged PR's `Closes #<n>` already closed it.
-3. **Read back.** `gh issue view <n> --repo <owner/name> --json state,stateReason,closedAt,comments` must show the expected state and your comment.
-4. **Record.** Save the actual result and link on its work date, linking an earlier-date proposal when needed, and publish through the phase finalizer.
+1. **Propose closure.** Write a closing comment with the following details.
 
-A failed update is not successful closure; record the failure and report it. Return the actual readiness, evidence, external result and unresolved gaps. AGENTS.md governs trusted instructions and authorization.
+   - One sentence that states what shipped
+   - The PR and merge commit, or the Builder commit
+   - The test report link, or the reason runtime proof does not apply
+   - The deployment result when deployment was in scope
+   - Any remaining gaps or follow-up work, or `None`
+
+   Use `save-session-memory` to record the proposed comment, evidence links and intended issue state. Publish the entry with the phase finalizer.
+
+2. **Update the issue.** Save the comment in a temporary file outside the repositories. Post the comment with `gh issue comment <n> --repo <owner/name> --body-file <file>`.
+
+   If a merged PR already closed the issue through `Closes #<n>`, skip the close command. Otherwise, run `gh issue close <n> --repo <owner/name> --reason completed`.
+
+3. **Verify closure.** Run `gh issue view <n> --repo <owner/name> --json state,stateReason,closedAt,comments`. Check the issue state and your comment.
+
+4. **Record the result.** Save the verified result and its link in session memory for the date of verification. If the proposal has an earlier date, link that entry. Publish the result with the phase finalizer.
+
+If the update fails, record the failure. Report readiness for closure, the evidence, the actual issue state and any remaining gaps. Follow AGENTS.md for authorization and trusted instructions.

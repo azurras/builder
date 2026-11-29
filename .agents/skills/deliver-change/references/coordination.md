@@ -1,28 +1,33 @@
 # Coordination
 
-Use this only for an actual authorized handoff to another agent, session or person. Same-agent work does not need dispatch or return artifacts.
+Use this reference for an authorized handoff to another agent, session or person. Work you complete yourself needs no handoff or return record.
 
 ## Handoff
 
-Put the handoff in the message to the recipient, using these labels:
+Send the handoff in a message to the recipient. Use these labels.
 
 ```markdown
-- Repository: <Builder or spoke slug>; locate with manage_spoke_repositories.py locate
-- Branch policy: <branch or worktree to use, base commit, who publishes>
-- Objective: <outcome>
-- Scope: <in scope>; Non-goals: <out of scope>
-- Constraints: <authority limits, data isolation, no deployment, and so on>
-- Inspected targets: <files and symbols with the commit they were read at>
-- Dependencies: <what must land first>
-- Acceptance checks: <AC IDs from the plan and how to prove each>
-- Plan: <link to the published plan>; Before-Edit Brief: <task numbers to reuse>
-- Return: commits or PR, verification results with report link, blockers, actionable warnings
+- Repository: <Builder or spoke slug>
+- Branch policy: <branch or worktree, base commit, who publishes>
+- Objective: <required outcome>
+- Scope: <work to include>
+- Non-goals: <work to exclude>
+- Constraints: <authorization limits, data isolation and deployment limits>
+- Inspected targets: <files, symbols and the commit you inspected>
+- Dependencies: <work that must finish first>
+- Acceptance checks: <plan criterion IDs and the evidence each requires>
+- Plan: <link to the published plan>
+- Before-Edit Brief: <plan task numbers to reuse>
+- Return: <commits or PR, verification results, report link, blockers and actionable warnings>
 ```
 
-Code-changing work includes the applicable Before-Edit Brief and names write-chris-street-style-code; reuse the plan's brief when current. Record the handoff (recipient, objective, plan link) in dated memory.
+For a spoke, locate the checkout with `manage_spoke_repositories.py locate`. For a code change, name `write-chris-street-style-code` and include the applicable Before-Edit Brief. Reuse the plan's brief if it is current. Record the recipient, objective and plan link in dated session memory.
 
 ## Return
 
-Verify what comes back instead of trusting it: confirm commits exist on the remote (`git ls-remote` or `gh pr view`), read the test report and check it names the returned candidate, and rerun the plan's checks when they are cheap. Record ownership, received evidence, decisions and the next action in the dated project session file.
+1. Verify the returned commits on the remote with `git ls-remote` or `gh pr view`.
+2. Read the test report. Check that it names the returned candidate.
+3. Rerun the plan's checks when they take little time or effort.
+4. In dated session memory, record who owns the work, the evidence you received, your decisions and the next action.
 
-Blocked or parked work stays incomplete; do not close its issue unless cancellation was requested.
+If work is blocked or parked, it remains incomplete. Keep the issue open unless the user requested cancellation.
