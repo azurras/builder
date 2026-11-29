@@ -1,7 +1,7 @@
 # Rewrite the delivery instructions in Simplified Technical English
 
 ## Document Status
-in-progress
+complete
 
 ## Objective
 
@@ -110,7 +110,14 @@ No entries yet.
 
 ## Outcome
 
-Pending.
+> [!TIP]
+> Builder published the rewritten skill and all three references.
+
+| AC | Result | Evidence |
+|---|---|---|
+| AC-1 | ✅ Met | The [entrypoint](../../.agents/skills/deliver-change/SKILL.md) separates the actions and completion conditions for each step. The three references and skill description use the same writing guidance. |
+| AC-2 | ✅ Met | Comparison with `8bd50dd` confirmed 17 command occurrences, the original section headings, flags and links, and all seven delivery steps. Review covered scope limits, runtime proof, merge, closure and worktree removal. |
+| AC-3 | ✅ Met | All 10 discovery tests, the skill validator and the hub check passed. Builder published [2cecb11](https://github.com/azurras/builder/commit/2cecb11654a109d8b89bd1f4cd3183aa7475da2f) to main. |
 
 ## Project
 builder
