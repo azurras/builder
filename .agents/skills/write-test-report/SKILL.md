@@ -5,6 +5,8 @@ description: Save supplied runtime evidence or validate an existing application 
 
 # Write Test Report
 
+Use [Write Simplified Technical English](../write-simplified-technical-english/SKILL.md) for test descriptions, expected and observed results, and follow-ups. Keep sanitized inputs and captured responses exact.
+
 This skill owns the runtime report: its content, its candidate identity and how it is updated. verify-local-app produces the evidence; this skill records it. Reports always live in Builder under `docs/test-reports/`, even for spoke changes.
 
 Read [report content](references/report.md), the [template](references/template.md) and the [complete example](references/example.md) before writing one.

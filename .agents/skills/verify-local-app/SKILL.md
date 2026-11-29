@@ -5,6 +5,8 @@ description: Use when verifying any application change locally before creating a
 
 # Verify Local App
 
+Use [Write Simplified Technical English](../write-simplified-technical-english/SKILL.md) when you describe a verification result, a deployment result, or a limit of the test. Use write-test-report to save the runtime report.
+
 Run the application on the local machine and exercise the candidate before creating a pull request, including a draft PR. This applies to any change in an application repository, including code, configuration, dependencies, UI and documentation. Use the repository's native tools and executable entrypoint, regardless of language or framework. Passing unit tests, a build, CI, a remote preview or an already-running older revision do not replace local candidate execution.
 
 For standalone documentation, skills or other work with no runnable application, record the concrete reason application execution does not apply and run appropriate native checks before publication. In a spoke, write the reason in the plan's Test Plan as `**Runtime proof not applicable:** <reason>` and pass that plan to the PR preflight with `--no-runtime-plan`; a change that touches application code, configuration or dependencies never qualifies. For a library, exercise the change through a runnable local consumer or integration harness.

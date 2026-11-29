@@ -1,7 +1,7 @@
 # Use Simplified Technical English in Builder documents
 
 ## Document Status
-ready-for-execution
+in-progress
 
 ## Objective
 
@@ -67,6 +67,7 @@ Use one skill with original instructions and examples. Link to it when a skill w
 | Plan, report and session-memory skills | Apply the writing skill to new and revised prose. |
 | Delivery, local verification, spoke publication and code review skills | Apply the skill to handoffs, closure notes, verification summaries, PR bodies, briefs and findings. |
 | AGENTS.md and README.md | Set the shared document rule and list the skill. |
+| `.agents/tests/test_skill_consolidation.py` | Update the skill inventory and check the links from the seven document writers. |
 
 ## Task Breakdown
 
@@ -109,7 +110,11 @@ Revert the change commit to remove the new skill and its callers together.
 
 ## Implementation Log
 
-No entries yet.
+### 2026-11-29 - Register the skill in discovery tests
+
+- **Change:** Added the ninth skill to the discovery test and enabled automatic selection in its metadata. Added a test for the seven links.
+- **Reason:** The first full run failed two checks. The suite requires an exact inventory and an explicit selection policy.
+- **Impact:** Task 1 now includes the discovery tests. The link test detects a removed link even when every remaining link resolves.
 
 ## Outcome
 

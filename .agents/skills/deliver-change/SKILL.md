@@ -5,6 +5,8 @@ description: Deliver authorized work through planning, implementation, verificat
 
 # Deliver Change
 
+Use [Write Simplified Technical English](../write-simplified-technical-english/SKILL.md) when you write a technical handoff, delivery summary, or issue closure comment.
+
 This skill runs one change from request to verified closure. Each step hands the work to the skill that owns it and ends with evidence that it is done. AGENTS.md owns authority, evidence and publication policy.
 
 ## Choose the Scope

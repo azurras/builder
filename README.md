@@ -41,12 +41,13 @@ Register a new spoke in [spokes.json](spokes.json) with `manage_spoke_repositori
 
 Plans and reports name their project in a `## Project` section, and their indexes group records by project. Older plans and reports without the section are listed last and are left as they are. Memory entries name their project in a `**Project:**` line; append same-day work for any project to that date's file and create another file for another date. Preserve decisions, attempts, discoveries, reviews, verification, blockers and outcomes. Plans and reports hold detailed evidence linked from memory.
 
-## Eight Skills
+## Shared Skills
 
 | Skill | Role |
 |---|---|
 | deliver-change | Delivery, coordination, spoke registration and inspection, GitHub comment triage and closure |
 | write-implementation-plan | Living plans: creation, updates and implementation log, readiness review and validation |
+| [write-simplified-technical-english](.agents/skills/write-simplified-technical-english/SKILL.md) | Write clear instructions and report results with their supporting evidence |
 | save-session-memory | Dated work records |
 | write-test-report | Save or validate runtime evidence |
 | verify-local-app | Run any application locally before its PR; authorized deployment |

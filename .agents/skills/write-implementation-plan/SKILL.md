@@ -5,6 +5,8 @@ description: Create, update, review or validate the living implementation plan t
 
 # Write Implementation Plan
 
+Use [Write Simplified Technical English](../write-simplified-technical-english/SKILL.md) to draft and update plan prose, including the implementation log and outcome. In review mode, use it to flag wording that changes or obscures a requirement.
+
 The implementation plan is the backbone of a change and its living record. It states what we want and what we do not, what we expect to change and how we will prove it, then records what actually changed along the way and how the work ended. Keep it true from planning through closure.
 
 Choose only the requested mode:

@@ -135,7 +135,7 @@ class MaintenanceModeTests(unittest.TestCase):
 class SkillDiscoveryTests(unittest.TestCase):
     def test_discovery_is_exact_and_active_links_resolve(self):
         expected = {"deliver-change", "write-implementation-plan",
-                    "write-test-report",
+                    "write-test-report", "write-simplified-technical-english",
                     "publish-builder-changes", "publish-spoke-changes", "verify-local-app", "write-chris-street-style-code",
                     "save-session-memory"}
         self.assertEqual({p.name for p in SKILLS.iterdir() if p.is_dir()}, expected)
@@ -151,6 +151,17 @@ class SkillDiscoveryTests(unittest.TestCase):
                         self.assertTrue((path.parent / target.split("#", 1)[0]).exists(), f"{path}: {target}")
                 for command in re.findall(r"\.agents/skills/[a-z0-9-]+/scripts/[a-z0-9_]+\.py", content):
                     self.assertTrue((ROOT / command).is_file(), f"{path}: {command}")
+
+    def test_document_writers_link_to_shared_writing_skill(self):
+        document_writers = (
+            "deliver-change", "publish-spoke-changes", "save-session-memory", "verify-local-app",
+            "write-chris-street-style-code", "write-implementation-plan", "write-test-report",
+        )
+        for writer in document_writers:
+            with self.subTest(writer=writer):
+                instructions = (SKILLS / writer / "SKILL.md").read_text(encoding="utf-8")
+                link_targets = re.findall(r"\[[^\]]+\]\(([^)]+)\)", instructions)
+                self.assertIn("../write-simplified-technical-english/SKILL.md", link_targets)
 
     def test_every_skill_allows_implicit_invocation(self):
         policy_pattern = re.compile(r"^policy:\n(?:[ \t]+.*\n)*?[ \t]+allow_implicit_invocation: true$", re.MULTILINE)

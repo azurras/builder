@@ -5,6 +5,8 @@ description: Use when creating, changing, refactoring, or reviewing code, tests,
 
 # Write Chris Street-Style Code
 
+Use [Write Simplified Technical English](../write-simplified-technical-english/SKILL.md) when you write a Before-Edit Brief or code review findings.
+
 Apply this house adaptation of Jane Street engineering and review principles to **every language**. Use each repository's syntax, formatter, frameworks, and supported toolchain. The same contracts apply to production code, tests, reusable scripts, migrations, and executable examples. This skill supplements task-specific implementation and security guidance. [Sources and adaptation](references/sources-and-adaptation.md) explain the origin of the rules.
 
 **The style in brief.** Write for the next reader, not the author. Make illegal states unrepresentable, and handle every case by name. Make failure visible in names and return types, and keep its cause. Keep interfaces small, uniform, and honest about effects. Prefer direct, boring code to clever code. Calls read like sentences, and data gets a new name when its meaning changes. Prove behavior with tests that show input and output. [What Jane Street style means](references/jane-street-principles.md) explains each principle with its reasons, smells, and examples.

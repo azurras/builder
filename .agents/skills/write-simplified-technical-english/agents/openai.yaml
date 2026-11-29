@@ -1,0 +1,6 @@
+interface:
+  display_name: "Write Simplified Technical English"
+  short_description: "Write clear instructions, plans, and test results"
+  default_prompt: "Use $write-simplified-technical-english to rewrite this technical document. Keep its requirements and evidence exact."
+policy:
+  allow_implicit_invocation: true

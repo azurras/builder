@@ -42,6 +42,8 @@ No other approval gate exists. Words such as "authorized", "authority" or "exist
 Read relevant dated memory entries and inspected targets, not entire histories. Reuse an existing plan, brief and passing checks when they still apply. Reinspect or rerun when changes, failures or unresolved risk invalidate the evidence. Batch independent reads and checks. Keep updates concise and avoid repeated summaries.
 
 ## Documents
+
+When a skill writes or revises a technical document, use [Write Simplified Technical English](.agents/skills/write-simplified-technical-english/SKILL.md) for the prose. Follow the document's own template and evidence requirements.
 Only three folders belong under docs. Each record names its project: plans and test reports in a `## Project` section and a filename that starts with the date, the local creation time (`HH-MM`) and the project slug, each memory entry in its `**Project:**` line. The plan and report indexes group records by project and the memory index lists dates; plans and reports written before the Project section existed are listed last and are not backfilled, and records named before the time was added keep their names.
 - implementation-plans/YYYY-MM-DD-HH-MM-project-title.md: the living record of one change: background, goals, non-goals, acceptance criteria, design, expected changes, inspected tasks, test plan, recovery, an append-only implementation log of deviations, discoveries and decisions with their reasons, and the outcome. Keep it current from planning through closure.
 - test-reports/YYYY-MM-DD-HH-MM-project-title.md: actual runtime inputs, outputs and results.

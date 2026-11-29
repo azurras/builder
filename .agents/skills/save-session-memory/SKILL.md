@@ -5,6 +5,8 @@ description: Record work, decisions, events and outcomes for every project in on
 
 # Save Session Memory
 
+Use [Write Simplified Technical English](../write-simplified-technical-english/SKILL.md) to write each new entry. Keep quotations and evidence links exact when you append a correction.
+
 Use docs/session-memory/YYYY-MM-DD.md for the actual work date. Every entry for that date goes in that one file, whatever its project; a later correction is a new entry appended to the same file. Another date gets another file. Record requests, actions, discoveries, decisions and reasons, attempts/results, reviews, tests, blockers and outcomes. Preserve sufficient context to resume; link primary evidence instead of copying it. Change-specific deviations and decisions belong in the implementation plan's log; record a short entry that links the plan. Append corrections without erasing history.
 
 ## When to Write
