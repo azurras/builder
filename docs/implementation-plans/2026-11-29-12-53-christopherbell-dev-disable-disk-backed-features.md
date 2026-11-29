@@ -2,7 +2,7 @@
 
 ## Document Status
 
-in-progress
+complete
 
 ## Objective
 
@@ -133,7 +133,15 @@ Restore configured switches and paths through the documented release configurati
 
 ## Outcome
 
-Pending.
+> [!TIP]
+> Production serves merge 8273c35. Both switches are off. The Windows media worker is stopped and its startup type is Disabled.
+
+| AC | Result | Evidence |
+| --- | --- | --- |
+| AC-1 | The backend switch blocked the media APIs and left the candidate roots uncreated. Production stopped the worker. | [Runtime report](../test-reports/2026-11-29-13-11-christopherbell-dev-disk-backed-feature-switches.md) |
+| AC-2 | Signed-in navigation respected the frontend switch. Production reports both features hidden. Both page routes returned HTTP 404. | [Production availability](https://www.christopherbell.dev/api/disk-features) |
+| AC-3 | Shared Folder served a fixture from the configured root. The enabled Music candidate used a separate configured tool root. | [Runtime report](../test-reports/2026-11-29-13-11-christopherbell-dev-disk-backed-feature-switches.md) |
+| AC-4 | All five required checks passed. Production readiness returned UP on merge 8273c35. | [Pull request](https://github.com/azurras/christopherbell.dev/pull/1640) · [Production version](https://www.christopherbell.dev/actuator/info) |
 
 ## Project
 
