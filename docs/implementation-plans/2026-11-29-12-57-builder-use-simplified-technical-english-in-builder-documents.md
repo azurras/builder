@@ -1,7 +1,7 @@
 # Use Simplified Technical English in Builder documents
 
 ## Document Status
-in-progress
+complete
 
 ## Objective
 
@@ -118,7 +118,14 @@ Revert the change commit to remove the new skill and its callers together.
 
 ## Outcome
 
-Pending.
+> [!TIP]
+> Builder now uses one writing skill across all seven workflows that write technical prose.
+
+| AC | Result | Evidence |
+|---|---|---|
+| AC-1 | ✅ Met | The [skill](../../.agents/skills/write-simplified-technical-english/SKILL.md) passed validation. Review confirmed that its examples preserve the minimum retry delay, response codes, and limit of the local test. |
+| AC-2 | ✅ Met | Each of the seven entrypoints links to the shared skill. In a temporary copy, the regression test detected each removed link and passed after restoration. |
+| AC-3 | ✅ Met | All 178 Builder tests passed. The hub check passed. Builder published the skill, metadata, caller instructions and README in [1cb2e18](https://github.com/azurras/builder/commit/1cb2e18415a779f8f3d3038dcb706181468cf009). |
 
 ## Project
 builder
