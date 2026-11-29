@@ -2,7 +2,7 @@
 
 ## Document Status
 
-ready-for-execution
+in-progress
 
 ## Objective
 
@@ -113,7 +113,23 @@ Restore configured switches and paths through the documented release configurati
 
 ## Implementation Log
 
-No entries yet.
+### 2026-11-29 - Apply feature switches to application and worker
+
+- **Change:** Added a public endpoint that returns only browser visibility booleans. The deploy command disables or configures the Windows media worker from the protected application settings.
+- **Reason:** The navbar and persistent player share JavaScript across page templates, and the Windows worker has an independent disk-polling process.
+- **Impact:** Disabled application properties override individual feature flags, the worker is stopped when disabled, and deployment smoke candidates force both master switches off. Custom worker roots are passed through a protected file with no application secrets.
+
+### 2026-11-29 - Restore Builder validation for the plan checkpoint
+
+- **Change:** Added missing schema structure to three existing Survive records, preserving their recorded text and evidence, and updated the generated report index.
+- **Reason:** The hub validator rejected these existing records before plan publication.
+- **Impact:** Builder validation passed and the disk-feature plan was published. The prerequisite documentation correction is commit 9cffea8.
+
+### 2026-11-29 - Restore pinned media tool provisioning
+
+- **Change:** Pointed the existing FFmpeg manifest at the vendor release asset with the identical SHA-256. Deployment provisions the configured Music tool root when needed. The isolated candidate accepts a preverified tool root.
+- **Reason:** The previous package URL returned 404, which broke re-enabling on a new private root.
+- **Impact:** The test downloaded and verified the existing pinned package from the replacement URL. The application still requires the verified tools when Music is enabled.
 
 ## Outcome
 
