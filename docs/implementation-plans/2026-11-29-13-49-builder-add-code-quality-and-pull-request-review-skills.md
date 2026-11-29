@@ -116,6 +116,12 @@ Revert the implementation commit to remove the two skills and their routes toget
 - **Reason:** In a simulated PR, an independent reviewer found a lost retry at the first head and correctly discarded that comment after a later fix. The exercise exposed ambiguity about submitting an older draft.
 - **Impact:** The PR skill now states the required action for a stale review. A separate quality exercise identified duplicated parsing and accepted a generated file that had to remain in one piece.
 
+### 2026-11-29 - Check KISS and SOLID in each code quality review
+
+- **Change:** Added a KISS check and a review question for each SOLID principle. Updated the skill description. Reviewers must tie a proposed abstraction to a real use and describe the cost it removes.
+- **Reason:** The user asked for explicit checks in the shared code quality skill. The existing PR workflow calls that skill for code changes.
+- **Impact:** The skill validator and all 11 discovery tests passed. Review confirmed that the KISS check preserves failure behavior and the substitution check covers rejected valid inputs and weaker result guarantees. This change affects instructions and metadata only.
+
 ## Outcome
 
 > [!TIP]

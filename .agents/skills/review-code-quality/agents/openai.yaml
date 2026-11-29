@@ -1,6 +1,6 @@
 interface:
   display_name: "Review Code Quality"
-  short_description: "Review code structure, behavior, and maintainability"
+  short_description: "Review code quality with KISS and SOLID"
   default_prompt: "Use $review-code-quality to review this change and explain each finding with evidence."
 policy:
   allow_implicit_invocation: true
