@@ -1,7 +1,7 @@
 # Add code quality and pull request review skills
 
 ## Document Status
-ready-for-execution
+in-progress
 
 ## Objective
 
@@ -110,7 +110,11 @@ Revert the implementation commit to remove the two skills and their routes toget
 
 ## Implementation Log
 
-No entries yet.
+### 2026-11-29 - Clarify review submission after a revision change
+
+- **Change:** Clarified what the reviewer returns when a PR changes and the new revision is unavailable. The reviewer gives the user the last reviewed commit and waits to submit a GitHub review.
+- **Reason:** In a simulated PR, an independent reviewer found a lost retry at the first head and correctly discarded that comment after a later fix. The exercise exposed ambiguity about submitting an older draft.
+- **Impact:** The PR skill now states the required action for a stale review. A separate quality exercise identified duplicated parsing and accepted a generated file that had to remain in one piece.
 
 ## Outcome
 

@@ -52,6 +52,8 @@ Plans and reports name their project in a `## Project` section, and their indexe
 | write-test-report | Save or validate runtime evidence |
 | verify-local-app | Run any application locally before its PR; authorized deployment |
 | write-chris-street-style-code | Implementation standards and read-only code review |
+| [review-code-quality](.agents/skills/review-code-quality/SKILL.md) | Review structure, maintainability and simpler designs using Cursor's current guidance |
+| [review-pull-request](.agents/skills/review-pull-request/SKILL.md) | Review the PR diff and evidence, apply the code quality skill and draft comments in Simplified Technical English |
 | publish-builder-changes | Hub index refresh and document validation, scoped selected-file publication and push recovery |
 | publish-spoke-changes | Spoke branch, PR preflight against the published runtime report, CI, merge and readback |
 

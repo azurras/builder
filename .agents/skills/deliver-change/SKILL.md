@@ -16,7 +16,9 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 | Deliver, fix or build something small | Use the [fast track](#fast-track). | You reach the completion condition from step 1. |
 | Deliver, fix or build any other change | Follow steps 1 through 7. | You reach the completion condition from step 1. |
 | Plan only | Follow steps 1 and 2. | You publish the plan. |
-| Review only | Use the review mode of `write-chris-street-style-code` for code or `write-implementation-plan` for plans. | You report the findings. Leave the files and publication state unchanged. |
+| Review a PR | Use [Review Pull Request](../review-pull-request/SKILL.md). | You return the review comments. Post them only when authorized. |
+| Review code quality | Use [Review Code Quality](../review-code-quality/SKILL.md). | You report findings for the requested code. |
+| Review other code or a plan | Use the review mode of `write-chris-street-style-code` for code or `write-implementation-plan` for plans. | You report the findings. Leave the files and publication state unchanged. |
 | Locate, clone, register, inspect or snapshot a spoke | Follow [Repository Inspection](references/repository-inspection.md) for the requested operation. | You have the command result. Inspection is read-only. |
 | Close only | Follow [Closure](references/closure.md) with the existing delivery evidence. | You report the closure result. Do not repeat development. |
 

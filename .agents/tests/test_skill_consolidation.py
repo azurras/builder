@@ -137,7 +137,7 @@ class SkillDiscoveryTests(unittest.TestCase):
         expected = {"deliver-change", "write-implementation-plan",
                     "write-test-report", "write-simplified-technical-english",
                     "publish-builder-changes", "publish-spoke-changes", "verify-local-app", "write-chris-street-style-code",
-                    "save-session-memory"}
+                    "review-code-quality", "review-pull-request", "save-session-memory"}
         self.assertEqual({p.name for p in SKILLS.iterdir() if p.is_dir()}, expected)
         self.assertEqual({p.parent.name for p in SKILLS.glob("*/SKILL.md")}, expected)
         self.assertEqual({p.parents[1].name for p in SKILLS.glob("*/agents/openai.yaml")}, expected)
@@ -154,7 +154,8 @@ class SkillDiscoveryTests(unittest.TestCase):
 
     def test_document_writers_link_to_shared_writing_skill(self):
         document_writers = (
-            "deliver-change", "publish-spoke-changes", "save-session-memory", "verify-local-app",
+            "deliver-change", "publish-spoke-changes", "review-code-quality", "review-pull-request",
+            "save-session-memory", "verify-local-app",
             "write-chris-street-style-code", "write-implementation-plan", "write-test-report",
         )
         for writer in document_writers:
@@ -162,6 +163,17 @@ class SkillDiscoveryTests(unittest.TestCase):
                 instructions = (SKILLS / writer / "SKILL.md").read_text(encoding="utf-8")
                 link_targets = re.findall(r"\[[^\]]+\]\(([^)]+)\)", instructions)
                 self.assertIn("../write-simplified-technical-english/SKILL.md", link_targets)
+
+    def test_quality_review_sources_are_reachable_from_the_pr_skill(self):
+        review_chain = (
+            ("review-pull-request", "../review-code-quality/SKILL.md"),
+            ("review-code-quality", "https://github.com/cursor/plugins/blob/main/"
+                                    "cursor-team-kit/skills/thermo-nuclear-code-quality-review/SKILL.md"),
+        )
+        for skill, source in review_chain:
+            with self.subTest(skill=skill):
+                instructions = (SKILLS / skill / "SKILL.md").read_text(encoding="utf-8")
+                self.assertIn(source, re.findall(r"\[[^\]]+\]\(([^)]+)\)", instructions))
 
     def test_every_skill_allows_implicit_invocation(self):
         policy_pattern = re.compile(r"^policy:\n(?:[ \t]+.*\n)*?[ \t]+allow_implicit_invocation: true$", re.MULTILINE)
