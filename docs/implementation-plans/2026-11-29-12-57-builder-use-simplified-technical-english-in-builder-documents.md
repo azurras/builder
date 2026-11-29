@@ -52,7 +52,7 @@ None.
 
 ## Design
 
-Use one skill with original instructions and examples. Link to it when a skill writes prose. Keep the template and evidence rules with the skill that owns each document.
+Use one Builder skill to read the upstream writing rules at the start of each writing task. Link to the Builder skill when a workflow writes prose. Keep template and evidence rules with the skill that owns each document.
 
 | Alternative | Reason for the choice |
 |---|---|
@@ -106,7 +106,7 @@ Revert the change commit to remove the new skill and its callers together.
 
 | Risk | Mitigation |
 |---|---|
-| A rewrite changes the strength of a requirement or the meaning of a result. | Include both cases in the skill examples and compare the rewrite with the source. |
+| A rewrite changes the strength of a requirement or the meaning of a result. | Compare the rewrite with the source requirements and evidence. |
 
 ## Implementation Log
 
@@ -116,6 +116,12 @@ Revert the change commit to remove the new skill and its callers together.
 - **Reason:** The first full run failed two checks. The suite requires an exact inventory and an explicit selection policy.
 - **Impact:** Task 1 now includes the discovery tests. The link test detects a removed link even when every remaining link resolves.
 
+### 2026-11-29 - Read the upstream writing skill for each new task
+
+- **Change:** The user asked Builder to use the upstream GitHub skill and receive future revisions. Each new writing task now reads its default branch. The Builder skill supplies local document requirements and a fallback when GitHub is unavailable.
+- **Reason:** The original summary omitted much of the upstream guidance. A live reference gives all seven document workflows the full writing rules without maintaining a copy.
+- **Impact:** AC-1 now uses the upstream rules and worked examples. The three live links matched the files at upstream commit `d714e5364e16`. The skill validator and all 10 skill discovery tests passed.
+
 ## Outcome
 
 > [!TIP]
@@ -123,7 +129,7 @@ Revert the change commit to remove the new skill and its callers together.
 
 | AC | Result | Evidence |
 |---|---|---|
-| AC-1 | ✅ Met | The [skill](../../.agents/skills/write-simplified-technical-english/SKILL.md) passed validation. Review confirmed that its examples preserve the minimum retry delay, response codes, and limit of the local test. |
+| AC-1 | ✅ Met | The [Builder skill](../../.agents/skills/write-simplified-technical-english/SKILL.md) passed validation. Its links to the full upstream skill, rules and examples matched the default branch revision recorded in the log. |
 | AC-2 | ✅ Met | Each of the seven entrypoints links to the shared skill. In a temporary copy, the regression test detected each removed link and passed after restoration. |
 | AC-3 | ✅ Met | All 178 Builder tests passed. The hub check passed. Builder published the skill, metadata, caller instructions and README in [1cb2e18](https://github.com/azurras/builder/commit/1cb2e18415a779f8f3d3038dcb706181468cf009). |
 
