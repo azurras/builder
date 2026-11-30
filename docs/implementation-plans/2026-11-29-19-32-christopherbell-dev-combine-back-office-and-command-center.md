@@ -69,6 +69,18 @@ None.
 - **Reason:** The initial implementation review found that a console-only denial redirected the entire workspace.
 - **Impact:** Back Office owns page denial. Test a console-only HTTP 403 and check that Back Office remains usable.
 
+### 2026-11-30 - Review the combined workspace and check initial runtime
+
+- **Change:** Independent reviewer review returned ready with zero blockers on tree c078a1a84d72a4c114bf718e130057e7763503d4. Commit aefb816 contains that tree.
+- **Reason:** The console-only denial correction preserved page access for administrators and retained the role checks.
+- **Impact:** The committed application passed the native checks. The desktop browser passed. The 390px phone browser measured a 498px page.
+
+### 2026-11-30 - Correct mobile workspace overflow
+
+- **Change:** Made the date-filter tracks shrink and long build identifiers wrap. Independent reviewer review returned ready with zero blockers on tree ff053e243652c1f8adff6dc25cbe83d18fbc6783 at candidate f8efec5.
+- **Reason:** Date inputs and the build identifier extended past the 390px viewport.
+- **Impact:** Repeat the desktop and phone browser checks on the new commit. Check all Back Office tabs for horizontal overflow.
+
 ## References
 
 - User request in this chat.
