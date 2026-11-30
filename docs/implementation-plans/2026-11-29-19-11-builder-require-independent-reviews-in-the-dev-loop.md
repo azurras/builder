@@ -1,7 +1,7 @@
 # Require independent reviews in the dev loop
 
 ## Status of Change
-in-progress
+complete
 
 ## Overview
 
@@ -145,7 +145,12 @@ Revert the workflow change as one commit. Verify the restored delivery sequence 
 
 ## Outcome
 
-Pending.
+| ID | Result and evidence |
+|---|---|
+| AC-1 | Passed. The skill description, default prompt, README and Builder instructions identify the dev loop. The canonical invocation remains `$deliver-change`. |
+| AC-2 | Passed. The independent plan reviewer found one blocker in the draft. The author corrected it. The reviewer cleared the revised plan before publication in `0e4e49a`. |
+| AC-3 | Passed. The independent implementation reviewer cleared the full scoped change with zero blockers and zero warnings. Implementation Notes identify the exact diff. |
+| AC-4 | Passed. The reviewer traced the normal, fast-track, resume and CI correction paths. All 189 Builder tests passed. The remote main reference matched [the workflow commit](https://github.com/azurras/builder/commit/567364d83031c21e73af65e36a6ef9194b629334). |
 
 ## Project
 builder
