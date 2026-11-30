@@ -1,7 +1,7 @@
 # Write implementation plans with the required sections
 
 ## Status of Change
-in-progress
+complete
 
 ## Overview
 
@@ -154,7 +154,14 @@ Restore the previous instructions and helpers together. Preserve support for any
 
 ## Outcome
 
-Pending.
+> [!TIP]
+> Builder now requires the fourteen requested elements for new implementation plans.
+
+| ID | Result | Evidence |
+|---|---|---|
+| AC-1 | ✅ Met | The [section guide](../../.agents/skills/write-implementation-plan/SKILL.md) explains each heading. The [completed example](../../.agents/skills/write-implementation-plan/references/example.md) shows how tasks, requirements and verification fit together. The skill validator passed. |
+| AC-2 | ✅ Met | The CLI saved a new plan, appended a dated note and updated its status. Removing Decisions caused the next save to fail. The original file remained intact. |
+| AC-3 | ✅ Met | All 189 Builder tests and the hub check passed. Review confirmed that v2 and unversioned examples still validate. Builder published [687a431](https://github.com/azurras/builder/commit/687a4310ff6cda1211b437987c6ec461cdbf01e7). |
 
 ## Project
 
