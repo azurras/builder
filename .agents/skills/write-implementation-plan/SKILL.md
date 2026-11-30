@@ -35,7 +35,7 @@ Start with one descriptive H1. Name the result, for example, `# Preserve Unicode
 | Project | Write one registered project slug from `spokes.json`, or `builder` for hub work. New records require an active project. |
 | Plan Format | Write the bare value `task-contract-v3`. Preserve the original format when you update an older plan. |
 
-Before you mark a plan `ready-for-execution`, inspect the targets, validate the document and review its content. For application changes, plan to run the local candidate and publish its test report before the PR, including a draft PR. Publish the reviewed plan before development.
+Inspect the targets and validate the draft. At the [independent plan review step](../deliver-change/SKILL.md#3-independent-plan-review), send it to a reviewer who did not write it. Correct blockers and repeat review until the reviewer reports `ready` with zero blockers on the current plan. Then mark it `ready-for-execution` and publish it before development. For application changes, plan to run the local candidate and publish its test report before the PR, including a draft PR.
 
 ## Choose the mode
 

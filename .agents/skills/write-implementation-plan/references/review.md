@@ -2,6 +2,8 @@
 
 Identify the plan, its format and the inspected revision. Run [validate mode](validation.md). Review the content against the request, the repository and the proposed status.
 
+In the dev loop, review a draft that another author prepared. Return findings to the author for correction. Review the revised draft after each correction. Use the [independent review procedure](../../deliver-change/references/coordination.md#independent-review) for the handoff and verdict.
+
 ## Review Contract
 
 1. Read Overview and Problem. Can a reader identify the affected user, the current behavior and evidence for the problem?

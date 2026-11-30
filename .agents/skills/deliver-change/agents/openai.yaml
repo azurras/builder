@@ -1,6 +1,6 @@
 interface:
   display_name: "Deliver Change"
-  short_description: "Deliver changes, inspect repositories and coordinate handoffs"
-  default_prompt: "Use $deliver-change to resume authorized work. Verify the change, publish it and record the closure result."
+  short_description: "Run the dev loop with independent reviews of plans and changes"
+  default_prompt: "Use $deliver-change to run the dev loop. Obtain independent reviews of the plan and the finished change. Resolve blockers before continuing."
 policy:
   allow_implicit_invocation: true

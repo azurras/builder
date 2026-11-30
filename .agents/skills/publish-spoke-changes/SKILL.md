@@ -13,12 +13,12 @@ Use for registered spokes only; Builder publishes through publish-builder-change
 
 | deliver-change step | This skill |
 |---|---|
-| 3 Implement: before the first edit | Step 1 Branch |
-| 3 Implement: after checks and review | Commit the change on the branch |
-| 4 Verify | Step 2: verify-local-app and write-test-report produce the published report for HEAD |
-| 5 Publish | Steps 3 to 8 and Cleanup |
+| 4. Implement | Use step 1 to create the branch before the first edit. |
+| 5. Independent implementation review | Commit the reviewed content after the independent reviewer reports zero blockers. |
+| 6. Verify | Use step 2 to publish the verification report for HEAD. |
+| 7. Publish | Follow steps 3 to 8 and Cleanup. |
 
-Verify once. When step 4 already published a complete report naming the current HEAD, reuse it; rerun only when HEAD changed.
+Reuse the complete report from dev loop step 6 when it names the current HEAD. If a CI fix, review correction or conflict resolution changes the implementation, return to dev loop step 5. Obtain independent review of the updated change before verifying and pushing it again.
 
 ## Steps
 

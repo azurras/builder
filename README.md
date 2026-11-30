@@ -45,7 +45,7 @@ Plans and reports name their project in a `## Project` section, and their indexe
 
 | Skill | Role |
 |---|---|
-| deliver-change | Delivery, coordination, spoke registration and inspection, GitHub comment triage and closure |
+| [deliver-change (dev loop)](.agents/skills/deliver-change/SKILL.md) | Deliver a change from scope to closure. An independent reviewer checks the plan before implementation and the finished change before verification. Also covers coordination, spoke registration and inspection, and GitHub comment triage. |
 | write-implementation-plan | Write and update plans with testable requirements, task instructions and verification. Review plans for readiness. |
 | [write-simplified-technical-english](.agents/skills/write-simplified-technical-english/SKILL.md) | Write clear instructions and report results with their supporting evidence |
 | save-session-memory | Dated work records |

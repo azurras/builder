@@ -22,7 +22,7 @@ Record an open question only after you check the available evidence. An implemen
 |---|---|
 | `draft` | You are still inspecting targets or defining the work. |
 | `ready-for-review` | The draft contains enough detail for a reviewer to check the proposed work. |
-| `ready-for-execution` | Validation and review passed. Every decision needed to start the work has an answer. |
+| `ready-for-execution` | Validation passed. An independent reviewer reported zero blockers on this plan. Every decision needed to start the work has an answer. |
 | `in-progress` | Authorized implementation has started. |
 | `blocked` | An AGENTS.md gate or an unsuccessful recovery prevents further progress. Identify what must happen before work can resume. |
 | `complete` | The Outcome records actual results and evidence through the authorized completion boundary. |
@@ -72,8 +72,8 @@ For a fragile literal edit, you can use a `#### Code Edit N.N` block. Give the F
 
 1. Read the request, repository instructions and applicable records. Inspect the affected files, callers and tests at the branch revision.
 2. Draft the plan with the current format. Use `draft` while resolving design or inspection gaps.
-3. Run the [validator](validation.md) and the [readiness review](review.md). Correct the findings before you set `ready-for-execution`.
-4. Save the reviewed plan with the helper below. Publish it with its index through the [phase finalizer](../../publish-builder-changes/references/phase-finalization.md).
+3. Set `ready-for-review`, run the [validator](validation.md) and save the draft locally with the helper below.
+4. Assign the [readiness review](review.md) to an independent reviewer. Fix each blocker, validate the revised draft and send it back. When the reviewer reports `ready` with zero blockers, record the verdict and set `ready-for-execution`. Publish the reviewed plan and its index through the [phase finalizer](../../publish-builder-changes/references/phase-finalization.md).
 5. For a delivery request, follow [update mode](update.md) through closure. A planning-only request ends after publication.
 
 ## PowerShell Helper

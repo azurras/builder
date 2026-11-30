@@ -1,6 +1,21 @@
 # Coordination
 
-Use this reference for an authorized handoff to another agent, session or person. Work you complete yourself needs no handoff or return record.
+Use the independent review procedure for both review steps in the dev loop. Use Handoff and Return below when you delegate implementation or transfer delivery to someone else.
+
+## Independent Review
+
+Assign the review to a separate agent or an authorized person who did not write or revise the work under review. Give the reviewer read-only work. The author makes any corrections. If the first reviewer is unavailable, assign another independent reviewer. Keep the step open until a reviewer returns a verdict.
+
+| Review | What to send |
+|---|---|
+| Plan | The request, repository baseline, local draft path and draft revision. For an uncommitted plan, use `git hash-object <plan>` to identify the draft. Link the plan readiness criteria. |
+| Implementation | The reviewed plan or the one-sentence fast-track scope, the baseline, the full scoped change and native check results. Include staged, unstaged and new files. Identify the exact content with a base and head commit or a fingerprint of the full change. |
+
+The reviewer can inspect a local draft or change before publication. Supply the evidence available at this step. Runtime verification follows implementation review.
+
+Ask the reviewer to give their name, the revision inspected, each blocker's location and required correction, and any warnings or gaps. Require a final verdict of `ready` or `not ready` and a blocker count. When the author fixes a blocker, send the full revised work and updated checks for another review. Continue only after an independent reviewer reports `ready` with zero blockers for the current work.
+
+Record the reviewer's name, revision, verdict and any remaining warnings in the plan's Implementation Notes. For a fast-track change without a plan, include these details in the dated delivery entry.
 
 ## Handoff
 
