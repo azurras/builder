@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -36,7 +36,7 @@ The shared tools menu has separate links for Back Office and Command Center. Eac
 
 Use the existing Back Office route for the workspace. Add a Command Center section inside its main content. Use section links in the shared page header. Redirect the old route to the section. Use the shared site background and existing site classes. Keep dedicated styles for charts, log controls and the recovery dialog.
 
-Retain each module's exact role check and API calls. Keep the outer workspace hidden until Back Office verifies the role. Keep the Command Center section hidden until its own check succeeds. Back Office emits a readiness event after its initial dashboard refresh. Command Center checks the bookmark on that event and after revealing its section. Scroll only when both are ready and the fragment still points to Command Center. Keep the dialog outside the content layout.
+Retain each module's exact role check and API calls. Keep the outer workspace hidden until Back Office verifies the role. Keep the Command Center section hidden until its own check succeeds. Back Office emits a readiness event after its initial dashboard refresh. Command Center checks the bookmark on that event and after revealing its section. Scroll only when both are ready and the fragment still points to Command Center. Keep the dialog outside the content layout. Back Office owns page-level denial. A Command Center denial hides its controls and shows a section status.
 
 ## Decisions
 
@@ -52,7 +52,7 @@ None.
 
 - AC-1. Check the redirect and workspace shell with the existing view tests. Check the single admin menu item with the navigation tests. Open the old URL in a local admin browser session. Delay the disk-feature response and check that the browser still reaches the section.
 - AC-2. Inspect the signed-in page at desktop and phone widths. Check section links, focus, the page width and the log layout.
-- AC-3. Run the website Java and JavaScript tests. Check syntax for changed modules. Use a local test administrator to check queues, forms, activity, optional tools, telemetry and log controls. Check the recovery prompt through safe cancellation. Check signed-out and non-admin access.
+- AC-3. Run the website Java and JavaScript tests. Check syntax for changed modules. Use a local test administrator to check queues, forms, activity, optional tools, telemetry and log controls. Check the recovery prompt through safe cancellation. Check signed-out and non-admin access. Return a console-only HTTP 403 in the admin browser. Check that Back Office remains usable and Command Center hides its controls.
 - AC-4. Record observations with the candidate SHA. Publish the report before the PR. Wait for required checks and merge through the Builder deployment queue. Read the resulting SHA from production.
 
 ## Implementation Notes
@@ -62,6 +62,12 @@ None.
 - **Change:** Reviewer review returned ready with zero blockers for draft 2cc8fb63a348a0b6612691af9488e3685d3cc782.
 - **Reason:** The plan handles both readiness orders.
 - **Impact:** Check a delayed disk-feature response and retain dashboard readiness state.
+
+### 2026-11-29 - Isolate Command Center denial
+
+- **Change:** The independent reviewer approved the revised plan at 4105f92a7301d44152d34e1d914438294791e3d1 with zero blockers.
+- **Reason:** The initial implementation review found that a console-only denial redirected the entire workspace.
+- **Impact:** Back Office owns page denial. Test a console-only HTTP 403 and check that Back Office remains usable.
 
 ## References
 
@@ -84,7 +90,7 @@ Required skill: write-chris-street-style-code
 | Behavior | Render both groups in one page. Redirect the old URL to the Command Center section. Apply the current site shell to both groups. |
 | Invariants | Preserve DOM control IDs, existing API calls, role gates, capability conditions and protected action confirmation. |
 | Boundary/API | Keep both incoming page URLs valid. Load each module once. The protected APIs retain their existing contracts. |
-| Effects and failures | Keep sensitive data hidden before role verification. Preserve current access denial, retry and error handling. |
+| Effects and failures | Keep sensitive data hidden before role verification. Preserve retry behavior and fail-closed Command Center denial. Keep Back Office available after a console-only denial. |
 | Tests and evidence | Update ViewControllerTest, nav-messages-link.test.js, a11y-markup.test.js and feature-stylesheets.test.js for the workspace and redirect. |
 | Verification | Run the website tests and JavaScript syntax checks for AC-1 and AC-3. Inspect the layout for AC-2. |
 
