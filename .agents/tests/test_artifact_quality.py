@@ -12,7 +12,13 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
-from artifact_quality import project_of, validate_implementation_plan_text, validate_test_report_text
+from artifact_quality import (
+    CURRENT_PLAN_FORMAT,
+    plan_format_of,
+    project_of,
+    validate_implementation_plan_text,
+    validate_test_report_text,
+)
 from builder_hub import markdown_links
 from project_registry_fixture import write_project_registry
 
@@ -292,6 +298,14 @@ None.
 
         self.assertEqual(validate_test_report_text(report), [])
 
+    def test_markdown_input_headings_remain_part_of_report_evidence(self) -> None:
+        report = self.local_execution_report(
+            "Local command: `./render-markdown source.md`.",
+            "```markdown\n## Example heading\nThe source text.\n```",
+            "```html\n<h2>Example heading</h2>\n```",
+        )
+        self.assertEqual(validate_test_report_text(report), [])
+
     def test_empty_fenced_blocks_do_not_prove_runtime_data(self) -> None:
         report = self.local_execution_report(
             "Local command: `./exporter source.csv result.json`.",
@@ -519,6 +533,27 @@ LOG_ENTRY = """- Change: Read the secret through `Environment` instead of `Syste
 """
 
 
+def plan_with_required_sections(v2_plan: str) -> str:
+    heading_changes = {
+        "Document Status": "Status of Change",
+        "Objective": "Overview",
+        "Background": "Problem",
+        "Non-Goals": "Non Goals",
+        "Acceptance Criteria": "Requirements",
+        "Inputs": "References",
+        "Task Breakdown": "Tasks Instructions",
+        "Test Plan": "Verification",
+        "Implementation Log": "Implementation Notes",
+    }
+    plan = v2_plan.replace("task-contract-v2", "task-contract-v3")
+    for old_heading, new_heading in heading_changes.items():
+        plan = plan.replace(f"## {old_heading}\n", f"## {new_heading}\n")
+    return plan.replace("## Expected Changes", "## Decisions\nReject startup without a secret.\n\n## Expected Changes")
+
+
+V3_PLAN = plan_with_required_sections(LIVING_PLAN)
+
+
 class LivingPlanTests(unittest.TestCase):
     save_script = ROOT / ".agents/skills/write-implementation-plan/scripts/save_implementation_plan.py"
     log_script = ROOT / ".agents/skills/write-implementation-plan/scripts/log_plan_change.py"
@@ -537,6 +572,68 @@ class LivingPlanTests(unittest.TestCase):
 
     def test_living_plan_passes(self) -> None:
         self.assertEqual(self.errors_for(LIVING_PLAN), [])
+        self.assertEqual(self.errors_for(V3_PLAN), [])
+
+    def test_v3_plan_requires_a_title_outside_fenced_examples(self) -> None:
+        for replacement in ("", "#   ", "### Sample title", "```markdown\n# Sample title\n```",
+                            "# First title\n\n# Second title"):
+            with self.subTest(replacement=replacement):
+                invalid = V3_PLAN.replace("# Sample Living Plan", replacement)
+                self.assertTrue(self.errors_for(invalid))
+
+    def test_v3_plan_requires_content_in_each_named_section(self) -> None:
+        sections = ("Status of Change", "Overview", "Problem", "Goals", "Non Goals", "Requirements",
+                    "Design", "Decisions", "Open Questions", "Verification", "Implementation Notes",
+                    "References", "Tasks Instructions", "Branch", "Assumptions", "Expected Changes",
+                    "Rollback or Recovery", "Risks", "Outcome", "Project", "Plan Format")
+        for section in sections:
+            for heading in ("", f"## {section}\n  \n"):
+                with self.subTest(section=section, heading=heading):
+                    invalid = re.sub(rf"(?ms)^## {re.escape(section)}\n.*?(?=^## |\Z)", heading, V3_PLAN)
+                    self.assertTrue(self.errors_for(invalid))
+
+    def test_example_headings_do_not_satisfy_missing_plan_sections(self) -> None:
+        for fence in ("```", "~~~"):
+            with self.subTest(fence=fence):
+                invalid = V3_PLAN.replace("## Decisions\nReject startup without a secret.",
+                                          f"{fence}markdown\n## Decisions\nExample decision.\n{fence}")
+                self.assertIn("missing required section: Decisions", self.errors_for(invalid))
+
+    def test_v3_allows_extra_sections_and_rejects_ambiguous_required_sections(self) -> None:
+        with_ledger = V3_PLAN + "\n## Delivery Ledger\nTask 1 is ready.\n"
+        self.assertEqual(self.errors_for(with_ledger), [])
+        duplicate = with_ledger + "\n## Decisions\nAllow development secrets.\n"
+        self.assertTrue(any("Decisions" in error for error in self.errors_for(duplicate)))
+
+    def test_example_task_cannot_supply_the_only_task_instructions(self) -> None:
+        fenced_task = V3_PLAN.replace("### Task 1", "```markdown\n### Task 1")
+        fenced_task = fenced_task.replace("\n## Verification", "\n```\n\n## Verification")
+        errors = self.errors_for(fenced_task)
+        self.assertTrue(any("task" in error.lower() for error in errors), errors)
+
+    def test_v3_requires_valid_state_tasks_notes_and_verification_for_each_requirement(self) -> None:
+        cases = (
+            ("ready-for-execution", "finished", "status"),
+            ("ready-for-execution", "READY-FOR-EXECUTION", "status"),
+            ("ready-for-execution", "`ready-for-execution`", "status"),
+            ("ready-for-execution", "- ready-for-execution", "status"),
+            ("ready-for-execution", "ready-for-execution\nImplementation starts tomorrow.", "status"),
+            ("AC-2: Starting with", "AC-3: Starting with", "Requirements"),
+            ("AC-2: Start locally", "Start locally", "Verification"),
+            ("Symbols: `App.requiredSecret`", "Symbols:", "Symbols"),
+            ("No entries yet.", "### 2026-10-04 - Config change\n- Change: Required the secret.", "Reason"),
+            ("No entries yet.", "Work started today.", "Implementation Notes"),
+        )
+        for original, replacement, diagnostic in cases:
+            with self.subTest(diagnostic=diagnostic):
+                errors = self.errors_for(V3_PLAN.replace(original, replacement))
+                self.assertTrue(any(diagnostic.lower() in error.lower() for error in errors), errors)
+
+        complete = V3_PLAN.replace("ready-for-execution", "complete")
+        self.assertTrue(self.errors_for(complete))
+        missing_result = complete.replace("Pending.", "AC-1 met.")
+        self.assertTrue(any("AC-2" in error for error in self.errors_for(missing_result)))
+        self.assertEqual(self.errors_for(complete.replace("Pending.", "AC-1 met. AC-2 met.")), [])
 
     def test_living_plan_requires_each_section(self) -> None:
         for section in ("Background", "Non-Goals", "Acceptance Criteria", "Design", "Expected Changes",
@@ -544,6 +641,17 @@ class LivingPlanTests(unittest.TestCase):
             with self.subTest(section=section):
                 errors = self.errors_for(self.without_section(section))
                 self.assertIn(f"missing required section: {section}", errors)
+
+    def test_v3_literal_edits_accept_markdown_code_and_reject_pending_active_ranges(self) -> None:
+        task = VALID_PLAN.split("## Task Breakdown\n", 1)[1].split("## Code Changes\n", 1)[0]
+        task = task.replace("```java", "~~~markdown").replace("```", "~~~")
+        task = task.replace("String secret = requiredSecret();", "#### Code Edit example\n## Example heading")
+        before, rest = V3_PLAN.split("## Tasks Instructions\n", 1)
+        _, after = rest.split("## Verification\n", 1)
+        plan = before + "## Tasks Instructions\n" + task + "## Verification\n" + after
+        self.assertEqual(self.errors_for(plan), [])
+        pending = plan.replace("ready-for-execution", "in-progress").replace("42-58", "line range pending file inspection")
+        self.assertTrue(any("line range pending" in error for error in self.errors_for(pending)))
 
     def test_acceptance_criteria_must_be_sequential(self) -> None:
         criteria_lines = ("- AC-1: Starting without `JWT_SECRET` exits with a redacted error.\n"
@@ -585,9 +693,11 @@ class LivingPlanTests(unittest.TestCase):
             write_project_registry(Path(directory))
             plans = Path(directory) / "docs/implementation-plans"
             cases = (
-                ("Living", LIVING_PLAN, 0),
-                ("Incomplete", LIVING_PLAN.replace("Symbols: `App.requiredSecret`", "Symbols:"), 1),
+                ("Living", V3_PLAN, 0),
+                ("Incomplete", V3_PLAN.replace("Symbols: `App.requiredSecret`", "Symbols:"), 1),
+                ("Previous", LIVING_PLAN, 1),
                 ("Contract", v1_plan, 1),
+                ("Unversioned", VALID_PLAN, 1),
             )
             for title, content, expected in cases:
                 with self.subTest(title=title):
@@ -606,6 +716,25 @@ class LivingPlanTests(unittest.TestCase):
             self.assertEqual(replaced.returncode, 0, replaced.stdout + replaced.stderr)
             self.assertIn("Ship it.", existing_v1_plan.read_text(encoding="utf-8"))
 
+    def test_overwrite_preserves_v3_format_and_allows_edits_to_v2(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            write_project_registry(root)
+            plans = root / "docs/implementation-plans"
+            plans.mkdir(parents=True)
+            target = plans / "2099-04-05-09-30-builder-existing.md"
+            arguments = ("--root", directory, "--date", "2099-04-05", "--title", "Existing", "--overwrite")
+            target.write_bytes(V3_PLAN.encode("utf-8"))
+            refused = self.run_script(self.save_script, *arguments, stdin=LIVING_PLAN)
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertEqual(target.read_bytes(), V3_PLAN.encode("utf-8"))
+
+            target.write_bytes(LIVING_PLAN.encode("utf-8"))
+            edited_v2 = LIVING_PLAN.replace("Pending.", "Local verification pending.")
+            replaced = self.run_script(self.save_script, *arguments, stdin=edited_v2)
+            self.assertEqual(replaced.returncode, 0, replaced.stdout + replaced.stderr)
+            self.assertEqual(target.read_text(encoding="utf-8"), edited_v2)
+
     def test_save_cli_names_the_project_in_new_plans(self) -> None:
         unlabeled_plan = LIVING_PLAN.replace("## Project\nbuilder\n\n", "")
         with tempfile.TemporaryDirectory() as directory:
@@ -613,9 +742,9 @@ class LivingPlanTests(unittest.TestCase):
             write_project_registry(root, active=("home-lab",), retired=("old-shop",))
             plans = root / "docs/implementation-plans"
             refusals = (
-                ("Unlabeled", unlabeled_plan, "need a Project section"),
-                ("Unknown", LIVING_PLAN.replace("## Project\nbuilder", "## Project\nstranger"), "Unknown project"),
-                ("Retired", LIVING_PLAN.replace("## Project\nbuilder", "## Project\nold-shop"), "retired"),
+                ("Unlabeled", V3_PLAN.replace("## Project\nbuilder\n\n", ""), "Project"),
+                ("Unknown", V3_PLAN.replace("## Project\nbuilder", "## Project\nstranger"), "Unknown project"),
+                ("Retired", V3_PLAN.replace("## Project\nbuilder", "## Project\nold-shop"), "retired"),
             )
             for title, content, expected_message in refusals:
                 with self.subTest(title=title):
@@ -625,7 +754,7 @@ class LivingPlanTests(unittest.TestCase):
                     self.assertIn(expected_message, result.stderr)
             self.assertFalse(plans.exists())
 
-            standalone_plan = LIVING_PLAN.replace("## Project\nbuilder", "## Project\n`home-lab`")
+            standalone_plan = V3_PLAN.replace("## Project\nbuilder", "## Project\n`home-lab`")
             # The second title already starts with the project, so it names the same file instead of doubling it.
             for title in ("Router upgrade", "Home lab router upgrade"):
                 with self.subTest(title=title):
@@ -672,17 +801,36 @@ class LivingPlanTests(unittest.TestCase):
             self.assertTrue(updated_plan.startswith(expected_prefix))
             self.assertEqual(validate_implementation_plan_text(updated_plan), [])
 
-    def test_log_helper_creates_missing_section_before_outcome(self) -> None:
-        v1_plan = ArtifactQualityTests().contract_plan() + "\n## Outcome\nPending.\n"
+    def test_v3_log_append_preserves_notes_fenced_examples_and_other_bytes(self) -> None:
+        example = "```markdown\n# Sample title\n## Status of Change\ndraft\n\n## Implementation Notes\nExample text.\n```"
+        notes = "~~~markdown\n## Outcome\n### Sample output\nNo entries yet.\n~~~\n\nPreserve café fixture details.  "
+        initial_notes = f"{notes}\n\nNo entries yet."
+        original = V3_PLAN.replace("## Plan Format", f"{example}\n\n## Plan Format").replace("No entries yet.", initial_notes)
+        self.assertEqual(self.errors_for(original), [])
         with tempfile.TemporaryDirectory() as directory:
             plan_file = Path(directory) / "plan.md"
-            plan_file.write_text(v1_plan, encoding="utf-8", newline="\n")
-            result = self.run_script(self.log_script, "--plan", str(plan_file), "--date", "2026-10-04",
-                                     "--title", "Closed out", stdin=LOG_ENTRY)
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            updated_plan = plan_file.read_text(encoding="utf-8")
-            self.assertIn("## Implementation Log\n\n### 2026-10-04 - Closed out\n\n- Change:", updated_plan)
-            self.assertLess(updated_plan.index("## Implementation Log"), updated_plan.index("## Outcome"))
+            plan_file.write_bytes(original.replace("\n", "\r\n").encode("utf-8"))
+            expected = original.replace("ready-for-execution", "in-progress").replace(initial_notes, notes)
+            for title in ("Switched config source", "Added health retry"):
+                result = self.run_script(self.log_script, "--plan", str(plan_file), "--date", "2026-10-04",
+                                         "--title", title, "--status", "in-progress", stdin=LOG_ENTRY)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                entry = f"### 2026-10-04 - {title}\n\n{LOG_ENTRY.strip()}"
+                expected = expected.replace("## Outcome\nPending.", f"{entry}\n\n## Outcome\nPending.")
+                self.assertEqual(plan_file.read_bytes(), expected.replace("\n", "\r\n").encode("utf-8"))
+
+    def test_log_helper_creates_missing_section_before_outcome_in_older_formats(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            plan_file = Path(directory) / "plan.md"
+            for name, original in (("v1", ArtifactQualityTests().contract_plan()), ("unversioned", VALID_PLAN)):
+                with self.subTest(plan_format=name):
+                    outcome = "## Outcome\nPending.\n"
+                    plan_file.write_bytes((original + "\n" + outcome).encode("utf-8"))
+                    result = self.run_script(self.log_script, "--plan", str(plan_file), "--date", "2026-10-04",
+                                             "--title", "Closed out", stdin=LOG_ENTRY)
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    entry = f"## Implementation Log\n\n### 2026-10-04 - Closed out\n\n{LOG_ENTRY}\n"
+                    self.assertEqual(plan_file.read_bytes(), (original + "\n" + entry + outcome).encode("utf-8"))
 
     def test_log_helper_leaves_plan_unchanged_when_result_is_invalid(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
@@ -813,12 +961,15 @@ class PresentationFormTests(unittest.TestCase):
         self.assertEqual(validate_test_report_text(report), [])
 
     def test_reference_examples_validate(self) -> None:
-        self.assertEqual(validate_implementation_plan_text(self.plan_example.read_text(encoding="utf-8")), [])
+        plan_example = self.plan_example.read_text(encoding="utf-8")
+        self.assertEqual(plan_format_of(plan_example), CURRENT_PLAN_FORMAT)
+        self.assertEqual(validate_implementation_plan_text(plan_example), [])
         self.assertEqual(validate_test_report_text(self.report_example.read_text(encoding="utf-8")), [])
 
     def test_helpers_store_utf8_stdin_unchanged(self) -> None:
         marked_text = "✅ Met — café"
-        plan = pretty_living_plan().replace("shared development secret.", f"shared development secret. {marked_text}")
+        plan = plan_with_required_sections(pretty_living_plan()).replace(
+            "shared development secret.", f"shared development secret. {marked_text}")
         report = self.report_run_by("- **Local command:** `./export-tool in.csv`").replace("PASS:", f"{marked_text} PASS:")
         scripts = ROOT / ".agents/skills"
         with tempfile.TemporaryDirectory() as directory:

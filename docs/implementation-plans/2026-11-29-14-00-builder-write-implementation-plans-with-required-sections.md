@@ -1,14 +1,14 @@
 # Write implementation plans with the required sections
 
-## Document Status
-ready-for-execution
+## Status of Change
+in-progress
 
-## Objective
+## Overview
 
 > [!IMPORTANT]
 > Give plan authors a complete, enforceable outline in Simplified Technical English.
 
-## Background
+## Problem
 
 The user requested fourteen elements. Several existing sections serve the same purposes under different names. Decisions currently have no section of their own.
 
@@ -18,14 +18,14 @@ The user requested fourteen elements. Several existing sections serve the same p
 - Validate the format throughout the plan lifecycle (AC-2).
 - Keep older plans usable and publish the change (AC-3).
 
-## Non-Goals
+## Non Goals
 
 | Exclusion | Reason |
 |---|---|
 | Migrate unrelated historical plans | Their original records and validation contracts still apply. |
 | Change test report schemas | The request concerns plans. |
 
-## Acceptance Criteria
+## Requirements
 
 | ID | Done when |
 |---|---|
@@ -33,7 +33,7 @@ The user requested fourteen elements. Several existing sections serve the same p
 | AC-2 | New saves require a title and each named section. Requirements map to verification, notes append in order, and complete plans report results. |
 | AC-3 | Earlier formats still validate and update. Builder tests pass and the change reaches main. |
 
-## Inputs
+## References
 
 - **Request:** Rewrite write-implementation-plan and require the supplied outline.
 - **Inspected:** The plan skill and helpers, artifact_quality.py, tests, resume instructions and the no-runtime PR preflight.
@@ -55,6 +55,14 @@ None.
 
 Introduce `task-contract-v3`. Use Status of Change, Overview, Problem, Goals, Non Goals, Requirements, Design, Decisions, Open Questions, Verification, Implementation Notes, References and Tasks Instructions. Keep Branch, Assumptions, Expected Changes, Rollback or Recovery, Risks, Outcome, Project and Plan Format. Each requested section has one source of truth.
 
+## Decisions
+
+| Decision | Reason |
+|---|---|
+| Use the first H1 as the title. | The index and Markdown readers already use it. |
+| Give new plans their own format version. | Historical records must remain valid under the rules used to write them. |
+| Put numbered acceptance conditions in Requirements. | Authors can trace each requirement through Verification and Outcome without repeating it. |
+
 ## Expected Changes
 
 | Area | Change |
@@ -63,7 +71,7 @@ Introduce `task-contract-v3`. Use Status of Change, Overview, Problem, Goals, No
 | Validation, updates and tests | Select headings by format. Enforce the requested structure for new plans. |
 | Delivery and verification | Find both status headings. Use the current names in instructions. |
 
-## Task Breakdown
+## Tasks Instructions
 
 ### Task 1 - Enforce the new plan contract
 
@@ -116,7 +124,7 @@ Required skill: write-chris-street-style-code
 | **Tests and evidence** | Exercise v3 and v2 in scratch directories and run the Builder suite. |
 | **Verification** | Run the relevant native checks and review the resulting document. |
 
-## Test Plan
+## Verification
 
 **Runtime proof not applicable:** Builder has no application for this change. Exercise its Markdown helpers through their public commands.
 
@@ -136,9 +144,13 @@ Restore the previous instructions and helpers together. Preserve support for any
 |---|---|
 | A renamed heading hides a status, requirement or note. | Exercise save, resume, update, validate and hub checks against both formats. |
 
-## Implementation Log
+## Implementation Notes
 
-No entries yet.
+### 2026-11-29 - Use the new format for this plan
+
+- **Change:** Converted this plan after publishing the initial plan in v2.
+- **Reason:** The first checkpoint needed to pass the validator on main. The conversion exercises the new format on this change.
+- **Impact:** The task contracts and AC IDs stay the same. Historical plans keep their own format.
 
 ## Outcome
 
@@ -149,5 +161,4 @@ Pending.
 builder
 
 ## Plan Format
-
-task-contract-v2
+task-contract-v3

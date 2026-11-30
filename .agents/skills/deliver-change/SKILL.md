@@ -27,7 +27,7 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 1. Look for a plan that matches the request. The following command lists ready, active and blocked plans.
 
    ```bash
-   git grep -A1 "^## Document Status" -- 'docs/implementation-plans/*.md' | grep -E -- "-(ready-for-execution|in-progress|blocked)$"
+   rg --files-with-matches --multiline '^## (Status of Change|Document Status)[ \t]*\r?\n(?:[ \t]*\r?\n)*(ready-for-execution|in-progress|blocked)[ \t]*\r?$' docs/implementation-plans
    ```
 
 2. Read the latest dated session memory for the project.
@@ -46,9 +46,9 @@ Make this decision without asking the user to choose a track. Follow steps 1 and
 
 In step 3, state the change in one sentence. Apply `write-chris-street-style-code`. You do not need a new Before-Edit Brief. Run the repository's native checks. Review the full diff.
 
-In step 6, record the change, its reason and the verification results. Use the Implementation Log if the change fits an existing plan. Otherwise, use `save-session-memory` to write a dated entry.
+In step 6, record the change, its reason and the verification results. If the change fits an existing plan, append it to Implementation Notes (Implementation Log in older plans). Otherwise, use `save-session-memory` to write a dated entry.
 
-Reassess the scope if you reach a fourth file or encounter a data, schema, security or deployment change. If the change no longer qualifies, return to step 2. Also return to step 2 if the repository cannot resolve a design question. Use `write-implementation-plan` to record work already done in the Implementation Log.
+Reassess the scope if you reach a fourth file or encounter a data, schema, security or deployment change. If the change no longer qualifies, return to step 2. Also return to step 2 if the repository cannot resolve a design question. Use `write-implementation-plan` to record work already done in Implementation Notes.
 
 ## Where Things Are Published
 
@@ -72,7 +72,7 @@ python .agents/skills/deliver-change/scripts/triage_github_comments.py --repo <o
 
 Set the completion condition. Builder delivery requires a push to `origin/main`. Spoke delivery requires a merge. Include deployment only when the request authorizes it under Builder instructions. External closure requires a source issue.
 
-**Done when** you can state the plan's Objective, Acceptance Criteria and Branch from the evidence.
+**Done when** you can state the intended outcome, requirements and branch from the evidence.
 
 ### 2. Plan
 
@@ -86,10 +86,10 @@ Skip this step for a fast-track change. Otherwise, draft the plan with `write-im
 2. For a spoke, create the branch or worktree with step 1 of `publish-spoke-changes`.
 3. Apply `write-chris-street-style-code`. Reuse the task's Before-Edit Brief from the plan.
 4. Make the changes in the task. If the work diverges from the plan, use `write-implementation-plan` update mode at that point.
-5. Run the checks in the Test Plan. Review the full diff with `write-chris-street-style-code` review mode.
+5. Run the checks under Verification (Test Plan in older plans). Review the full diff with `write-chris-street-style-code` review mode.
 6. For a spoke, commit the reviewed changes on the branch. For Builder, commit them in step 5.
 
-**Done when** the checks pass and the review finds no blockers. For planned work, the diff must match Expected Changes or the Implementation Log.
+**Done when** the checks pass and the review finds no blockers. For planned work, the diff must match Expected Changes or a dated plan entry.
 
 ### 4. Verify
 
@@ -100,7 +100,7 @@ For an application change, finish these actions before you create any PR, includ
 3. Use `write-test-report` to record the results and the candidate commit.
 4. Publish the report in Builder.
 
-If the change has no runnable application, record the specific reason in the plan's Test Plan. For a fast-track change without a plan, use the dated entry. Keep the native check results.
+If the change has no runnable application, record the specific reason under Verification (Test Plan in older plans). For a fast-track change without a plan, use the dated entry. Keep the native check results.
 
 **Done when** the published report identifies the candidate commit, or the change record explains why runtime proof does not apply.
 

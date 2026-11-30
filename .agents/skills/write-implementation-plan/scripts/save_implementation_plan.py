@@ -106,9 +106,13 @@ def main() -> int:
         print(error, file=sys.stderr)
         return 2
     is_replacing_existing_plan = args.overwrite and plan_file.exists()
-    if plan_format_of(body) != CURRENT_PLAN_FORMAT and not is_replacing_existing_plan:
-        print(f"New implementation plans must use Plan Format {CURRENT_PLAN_FORMAT}", file=sys.stderr)
-        return 1
+    if plan_format_of(body) != CURRENT_PLAN_FORMAT:
+        if not is_replacing_existing_plan:
+            print(f"New implementation plans must use Plan Format {CURRENT_PLAN_FORMAT}", file=sys.stderr)
+            return 1
+        if plan_format_of(plan_file.read_text(encoding="utf-8")) != plan_format_of(body):
+            print("An overwrite must keep the existing format or use the current format.", file=sys.stderr)
+            return 1
     if project is None and not is_replacing_existing_plan:
         print("New implementation plans need a Project section naming builder, a registered spoke "
               "or an active project from spokes.json", file=sys.stderr)

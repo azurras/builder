@@ -1,6 +1,6 @@
 interface:
   display_name: "Write Implementation Plan"
-  short_description: "Create, update, review or validate living plans"
-  default_prompt: "Use $write-implementation-plan to plan, update, review or validate the living implementation plan; keep its log and outcome current through closure."
+  short_description: "Write, update, review or validate a Builder plan"
+  default_prompt: "Use $write-implementation-plan to write or maintain a Builder plan with verifiable requirements, inspected task instructions and evidence for the outcome."
 policy:
   allow_implicit_invocation: true

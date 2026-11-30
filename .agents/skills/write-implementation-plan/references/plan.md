@@ -1,91 +1,89 @@
 # Plan Mode
 
-Save Markdown under `docs/implementation-plans/YYYY-MM-DD-HH-MM-project-title.md` at the active Builder root; `HH-MM` is the local time the plan is first saved, so several plans on one day sort in creation order. The helper takes the project from the plan's Project section and adds it to the filename unless the title already starts with it. Use the user's local date and time, a concise lowercase slug, and `--overwrite` only after reading an existing file and intentionally replacing its complete contents. `--overwrite` replaces the plan with the same date and title whatever time its name carries, including older names without one.
-
 ## What a Plan Is
 
-A plan is the single living record of one change. A separate spec is not a prerequisite: requirements, acceptance criteria and design live here. A reader who opens the plan at any point should learn why the change exists, what is in and out of scope, what will change, how it will be proven, what happened along the way and how it ended. Link relevant historical memory entries when useful.
-
-New plans use `## Plan Format` with value `task-contract-v2`; the save helper refuses any other format for a new file. Existing `task-contract-v1`, unversioned and legacy plans remain valid historical records; do not migrate them. When an in-flight v1 plan needs a log, [update mode](update.md) adds one.
+A plan records one change from the request through its authorized completion. The implementer uses it to do the work. The reviewer uses it to compare the result with the requirements. Check existing plans and the small-change rule in AGENTS.md before you create a plan.
 
 ## Sections
 
-Start with a `# Title` that names the outcome, then write the sections in this order. Keep each short; a small change gets a small plan, and a change AGENTS.md defines as small needs none: log it in the plan whose goals it serves, or in dated session memory. When a section genuinely does not apply, say so and why rather than leaving it empty. The Layout column is how a human reader sees it; [Presentation](#presentation) explains the conventions.
+Use the [section guide](../SKILL.md#write-a-new-plan) for every heading in a new plan. The [completed example](example.md) applies that guide to a real Builder change. It links to the published evidence.
 
-| Section | What good content looks like | Layout |
-|---|---|---|
-| Document Status | `draft`, `ready-for-review`, `ready-for-execution`, `in-progress`, `blocked` or `complete` | The bare value on the line under the heading |
-| Objective | One or two sentences: the outcome, not the activity | `> [!IMPORTANT]` callout |
-| Background | Why now: the problem, its evidence and who asked | Prose; a numbered list for several causes |
-| Goals | Outcomes we commit to, each with how we will know (point to acceptance criteria) | Bullets ending in `(AC-N)` |
-| Non-Goals | Tempting adjacent work we will not do, each with the reason; this is the scope fence reviewers enforce | Table: Not doing, Why |
-| Acceptance Criteria | Numbered `AC-1`, `AC-2`, ... observable, testable statements of done, including the delivery boundary (merged, deployed, closed) | Table: ID, Done when |
-| Inputs | Request, issue, user decisions and the files read, with the inspected commit | Bullets with bold labels |
-| Branch | Branch and base, or the Builder checkout and commit | One line |
-| Assumptions | Facts relied on but not proven; each is a risk if wrong | Bullets |
-| Open Questions | Unresolved decisions and who owns them, or None | Bullets, or `None.` |
-| Design | The chosen approach, alternatives considered and why they lost, and key decisions with reasons | Prose, then a table: Alternative, Why not |
-| Expected Changes | By file or area: what will change and why; the reviewer's map of the diff | Table: File or area, Change |
-| Task Breakdown | Ordered task contracts (below) | One `###` heading and contract table per task |
-| Test Plan | For every AC ID: the native tests and the local runtime check that prove it; regressions and edge cases; reruns after runtime-affecting edits | Table: AC, Native check, Local runtime check; regressions as bullets below |
-| Rollback or Recovery | How to undo safely, including data and partial publication | Prose or numbered steps |
-| Risks | What could go wrong, its likelihood and the mitigation | Table: Risk, Likelihood, Mitigation |
-| Implementation Log | `No entries yet.` until work diverges; then dated entries (see [update mode](update.md)) | Dated `###` entries with bold labels |
-| Outcome | `Pending.` until closure; then each AC with its result and evidence links, what shipped versus planned and any follow-ups | `> [!TIP]` summary (`> [!WARNING]` when an AC is not met), then a table: AC, Result, Evidence |
-| Project | One slug: `builder` for hub work, the spoke's slug for spoke work, or an active entry under `projects` in spokes.json. The save helper refuses a new plan without it or with an unknown or retired slug. Plans written before this section existed keep their names; do not add it to them | The bare slug, near the end as metadata |
-| Plan Format | `task-contract-v2` | Last, as metadata |
+Start with the problem you observed. For example, “On Windows, preflight reports a difference between two identical UTF-8 reports.” In Overview, describe the intended result in terms the user can recognize. In Goals, connect that result to its requirements.
 
-The validator requires every section to be nonempty, `AC-N` IDs to be sequential, every ID to appear in Test Plan, log entries to be well formed, and a complete plan's Outcome to report every ID. Section order is not validated.
+Write each requirement as a condition that can pass or fail. For example, “AC-1. Given a committed report containing `✅ PASS`, the helper returns the exact text.” In Verification, specify the fixture, command and expected text. In Outcome, record the text you observed and link its evidence. Keep the same ID throughout the plan.
+
+Use Design to describe how the components will work. Use Decisions to explain why you chose that design. For example, set the encoding in the shared Git helper because all report comparisons use that helper. Record the consequence of another option if it affected the choice.
+
+Record an open question only after you check the available evidence. An implementer can usually locate a file by inspecting the repository. Conflicting product requirements can require a user decision. Identify the task that depends on that decision.
+
+## Status of Change
+
+| Status | When to use it |
+|---|---|
+| `draft` | You are still inspecting targets or defining the work. |
+| `ready-for-review` | The draft contains enough detail for a reviewer to check the proposed work. |
+| `ready-for-execution` | Validation and review passed. Every decision needed to start the work has an answer. |
+| `in-progress` | Authorized implementation has started. |
+| `blocked` | An AGENTS.md gate or an unsuccessful recovery prevents further progress. Identify what must happen before work can resume. |
+| `complete` | The Outcome records actual results and evidence through the authorized completion boundary. |
 
 ## Presentation
 
-People read plans on GitHub. Present the same content so a reader can scan it:
+Keep Status of Change, Project and Plan Format as bare values on their own lines. Use bullets for separate outcomes and tables for facts with the same fields. Put long commands below the table in fenced blocks. Escape literal pipes inside table cells as `\|`.
 
-- **Tables for comparable facts.** Anything with the same shape on every row (criteria, changes, risks, results, alternatives) is a table. Keep cells to one sentence. Escape a literal pipe as `\|`; put long commands in a fenced block below the table.
-- **Callouts for what a reader must not miss.** The Objective is an `> [!IMPORTANT]` callout and the Outcome opens with `> [!TIP]` or `> [!WARNING]`. Use at most one callout per section; GitHub renders them as colored boxes and other viewers as quotes.
-- **Bold labels, not bare ones.** Write `- **Change:** ...` rather than `Change: ...`; GitHub joins consecutive bare label lines into one paragraph.
-- **Result markers.** In Outcome and other result columns, use ✅ Met, ⚠️ Partly met or ❌ Not met, followed by the evidence.
-- **Plain machine values.** Document Status, Project and Plan Format stay bare values on their own line: helpers and the resume search read them. Never add emoji, bold or extra text there. Status opens the plan because readers ask where it stands; Project and Plan Format close it as metadata.
-- **Collapse only raw output.** `<details>` is for long logs or pasted output, never for sections a reviewer must read.
+Use one `> [!IMPORTANT]` callout for the Overview and one summary callout for the final Outcome. Use `> [!TIP]` for success or `> [!WARNING]` when work remains. Result markers such as `✅ Met` accompany the observed result. Put long raw output under `<details>` or link to the report.
 
-The validator also accepts the older bullet and bare-label forms, so existing plans need no rewrite.
+Each heading needs content. Use `None.` for an empty list, such as Open Questions. Explain why another section has no applicable work. Use `No entries yet.` in Implementation Notes and `Pending.` in Outcome until evidence exists. Remove drafting prompts, `TBD`, `TODO` and pending inspection before execution.
 
 ## Task Contracts
 
-Use sequential `### Task N - Title` headings. Every code-changing task must state `Required skill: write-chris-street-style-code` before code changes and include its task-specific Before-Edit Brief. Put the `Required skill` line under the task heading, then give these fields as a two-column table (`| Contract | Detail |`) with each label bold in the first column, as the [example](example.md) does. The validator also accepts each field as a `Label: value` line. Every field needs a nonempty value:
+In Tasks Instructions, start at `### Task 1 - Title`. Number each subsequent task in execution order. Start each title with an action. Give the implementer the steps in the order they will perform them. State the expected observation where it controls the next step.
 
-- Dependencies: preceding tasks and why, or None.
-- Files: inspected repository-relative paths; for new files name the intended path and inspected neighboring pattern.
-- Symbols: functions, types, configuration keys, or document headings to change or add.
-- Inspection: what was read and the relevant branch/commit or current checkout context. Planned targets alone are not inspection evidence.
-- Behavior: observable outcome or behavior to preserve.
-- Invariants: constraints that must remain true.
-- Boundary/API: affected interfaces and compatibility requirements.
-- Effects and failures: mutations, I/O, ownership, and expected failure handling.
-- Tests and evidence: risk-appropriate starting and final evidence.
-- Verification: concrete commands or observable acceptance checks for this task.
+For each code change, include `Required skill: write-chris-street-style-code` under the task heading. Use a two-column table with the labels below in the first column. Each label also supports the form `Label: value`. Supply a value for every field.
 
-Behavior through Tests and evidence form the five-field Before-Edit Brief. Documentation-only tasks can name headings and documentation checks. Exact line ranges and prewritten replacement code are optional; prefer inspected files and stable symbols, and use a legacy `#### Code Edit N.N` block (File, Lines, Action, Current for replace/delete/move, Proposed, fenced code, Verification) only when a literal patch clarifies a fragile edit. `TBD`, `TODO` and pending inspection cannot appear in a ready, in-progress or complete plan. Reinspect targets before editing if the checkout has changed.
+| Field | What the implementer needs |
+|---|---|
+| Dependencies | Name the prior task, its required output and why this task needs it. Use `None.` for an independent task. |
+| Files | Give repository-relative paths. For a new file, identify the existing neighboring file you used as a pattern. |
+| Symbols | Name the functions, types, configuration keys or document headings to change. |
+| Inspection | Name the revision and what you learned from the existing implementation, caller or test. |
+| Behavior | State the observable change, including the input that triggers it. |
+| Invariants | State what must remain true after the change. Include compatibility rules. |
+| Boundary/API | Name the affected interface, its callers and the contract those callers need. |
+| Effects and failures | Identify writes, external calls and resource owners. Explain what happens on failure or retry. |
+| Tests and evidence | Name the observation that exposes the defect or establishes the baseline. Define the evidence that will prove the result. |
+| Verification | Give the command or observable check and its expected result. Identify the requirement it proves. |
 
-For any change in an application repository, the Test Plan must use verify-local-app to run the candidate locally, verify its behavior and publish runtime evidence before creating a PR, including a draft PR, regardless of language. Work with no runnable application records the concrete reason runtime execution does not apply and the appropriate native checks.
+Behavior, Invariants, Boundary/API, Effects and failures, and Tests and evidence form the Before-Edit Brief. Reuse it while it still matches the inspected revision. For documentation tasks, name the headings and reader actions to check.
+
+For a fragile literal edit, you can use a `#### Code Edit N.N` block. Give the File, Lines, Action, Proposed content in a code fence, and Verification. For a replacement, deletion or move, include the Current content. Check the line range against the inspected revision.
+
+## Verification and recovery
+
+1. Assign every `AC-N` a native check or another observation that would fail if the requirement broke.
+2. For an application change, use verify-local-app to run the candidate locally. Exercise the changed behavior through its normal entry point.
+3. Record the candidate revision, actual inputs, responses and pass conditions. Publish the runtime test report before creating a PR, including a draft.
+4. After a runtime-affecting edit, rerun the affected checks before creating or updating the PR.
+5. For work without a runnable application, state the concrete reason and the native checks. In a spoke, put a standalone `**Runtime proof not applicable:** <reason>` line in Verification.
+6. Describe how to recover after a partial change. Identify the last safe state and the observation that confirms recovery.
+7. State the delivery check the request requires, such as reading the merged commit from the deployed service.
 
 ## Workflow
 
-1. Inspect repository instructions, relevant files, callers, and tests. Resolve material scope questions using existing authorization and context.
-2. Draft the plan. Use draft or blocked when inspection or execution prerequisites remain unresolved.
-3. Run review mode and correct blockers. Mechanical validation checks structure; it cannot prove that a symbol was inspected or that a proposed change is correct.
-4. Save with the helper, which validates before writing. Do not mark ready-for-execution until validation and review pass.
-5. Use the [phase finalizer](../../publish-builder-changes/references/phase-finalization.md) with the exact saved plan and intended indexes at the AGENTS.md publication checkpoint.
-6. From here on, keep the plan current with [update mode](update.md).
-
-See the [complete example](example.md).
+1. Read the request, repository instructions and applicable records. Inspect the affected files, callers and tests at the branch revision.
+2. Draft the plan with the current format. Use `draft` while resolving design or inspection gaps.
+3. Run the [validator](validation.md) and the [readiness review](review.md). Correct the findings before you set `ready-for-execution`.
+4. Save the reviewed plan with the helper below. Publish it with its index through the [phase finalizer](../../publish-builder-changes/references/phase-finalization.md).
+5. For a delivery request, follow [update mode](update.md) through closure. A planning-only request ends after publication.
 
 ## PowerShell Helper
 
-Pass complete Markdown through stdin. For an existing draft file:
+From the Builder root, set `$draftPath` to the UTF-8 Markdown draft. Supply a concise title for the filename.
 
 ```powershell
-Get-Content -Raw -LiteralPath $draftPath | python .agents/skills/write-implementation-plan/scripts/save_implementation_plan.py --root . --title 'Implementation title'
+python .agents/skills/write-implementation-plan/scripts/save_implementation_plan.py --root . --title 'Preserve Unicode in report comparisons' --body-file $draftPath
 ```
 
-Set `$draftPath` to the reviewed draft. The helper refuses accidental overwrite, refuses new plans in an older format and exits nonzero on invalid plan structure. It retains `--date`, `--time` (`HH:MM`), `--plan-dir`, and `--overwrite` for explicit requests.
+The helper reads Project from the draft and validates it before writing. The filename is `docs/implementation-plans/YYYY-MM-DD-HH-MM-project-title.md`. The date and time default to the local creation time. Use `--date`, `--time` or `--plan-dir` when the request needs them.
+
+Before using `--overwrite`, read the entire existing plan and its latest changes. The option replaces a plan with the same date and title, including older filenames without a time. Update older plans in their original format.

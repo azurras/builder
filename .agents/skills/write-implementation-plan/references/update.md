@@ -1,55 +1,49 @@
 # Update Mode
 
-A plan is only useful if it stays true. Update it as the work moves, not after.
+Read the latest saved plan before changing it. Use its existing status, task and note headings. Keep the current requirements, design and verification instructions consistent with the work.
 
 ## When to Update
 
-- **Implementation starts:** set Document Status to `in-progress`.
-- **Work diverges from the plan:** a different file, symbol, design choice, test, task order or risk than planned; a discovery that changes an assumption; an abandoned approach. Edit the affected sections so they describe current truth, and append a log entry that records the difference.
-- **Scope changes:** a new or dropped goal, non-goal or acceptance criterion. Proceed only with existing authority; expansions beyond it need the user. Log the change and who decided it.
-- **Blocked:** only after the fix attempts AGENTS.md "Fix what you hit" requires, or at one of its gates. Set `blocked` and log what you tried, what blocks it and who can unblock it.
-- **Closure:** write Outcome as a summary callout and a table with every AC ID, its result marker and evidence links (test report, commits, PR), as in [plan mode](plan.md#sections); say what shipped versus planned and any follow-ups; then set `complete`.
+- When implementation starts, set Status of Change to `in-progress`.
+- When a discovery changes a file, symbol, design, task order, test or risk, update the affected section. Append the reason to Implementation Notes.
+- When the user changes scope, record the decision source. Update the affected requirements, tasks and checks together. Follow AGENTS.md for scope outside the request.
+- When work stops at a gate or a failed recovery, set `blocked`. Record the attempt, the remaining obstacle and what will let work continue.
+- At closure, replace `Pending.` in Outcome. Report the actual result and evidence for every `AC-N`. Include the delivery readback, deviations and remaining work. Set `complete` when the authorized completion conditions hold.
 
-Routine progress that matches the plan needs no entry. Do not use the log as a diary; dated session memory records the day's work and links here.
+Routine progress belongs in dated session memory. Link to the plan for change-specific decisions.
 
 ## Log Entries
 
-Each entry is a dated `###` heading with three bold-labeled bullets:
+Append notes in the order the events occurred. Use a `### YYYY-MM-DD - Title` heading for each entry. The entry body has three fields.
 
 ```markdown
-### 2026-10-04 - Read the secret through Environment
-
-- **Change:** `App.requiredSecret` reads `Environment` instead of `System.getenv`.
-- **Reason:** Existing tests inject configuration through `Environment`.
-- **Impact:** Task 1 Symbols updated; acceptance criteria unchanged.
+- **Change:** Ran the Windows preflight check with Python's default settings.
+- **Reason:** A run with UTF-8 mode enabled hid the original decoding error.
+- **Impact:** The normal preflight command now supplies the evidence for AC-2.
 ```
 
-Change says what differs from the plan, Reason says why, and Impact names the sections, tasks or acceptance criteria that changed. Add evidence links when they exist. Entries are append-only: a correction is a new entry, never an edit to an earlier one.
+Change identifies what happened. Reason identifies the observation or decision that caused it. Impact names the affected tasks, sections or requirements. Append a correction as a new entry. Preserve earlier entries and changes made by other authors.
 
 ## Helper
 
-Pass the entry body on stdin. `--status` optionally moves Document Status in the same write:
+Set `$planPath` to the saved plan. Set `$notePath` to a UTF-8 file with the three fields above. The helper supplies the dated heading. Include `--status` to update the status with the note.
 
 ```powershell
-@'
-- **Change:** ...
-- **Reason:** ...
-- **Impact:** ...
-'@ | python .agents/skills/write-implementation-plan/scripts/log_plan_change.py --plan docs/implementation-plans/YYYY-MM-DD-HH-MM-project-title.md --title 'Short title' --status in-progress
+python .agents/skills/write-implementation-plan/scripts/log_plan_change.py --plan $planPath --title 'Check the normal Windows command' --body-file $notePath --status in-progress
 ```
 
-The helper appends at the end of Implementation Log (replacing the `No entries yet.` placeholder, or creating the section before Outcome in an older plan), preserves every other byte and line ending, validates the result and leaves the file unchanged when validation fails. Edit the other sections with ordinary file edits.
+For v3 the helper appends inside Implementation Notes. For older plans it uses Implementation Log and Document Status. It can add the log to an older plan that lacks one. It validates the result before saving. Edit other sections directly. Validate the plan after those edits.
 
 ## Umbrella Ledgers
 
-A large change split into child plans keeps an umbrella plan with a ledger table. The first cell of each row identifies the row (a slice number, for example), and another cell links each child plan with its state. When a child plan changes state, update its row with:
+When a plan tracks child plans in a table, update the row for the child that changed. Use the row's exact first cell. The text to replace must occur once in that row.
 
-```bash
-python .agents/skills/write-implementation-plan/scripts/update_ledger_row.py --plan <umbrella plan> --row <first cell> --replace "in progress: [plan](<child>.md)" --with "done: [plan](<child>.md), PR #<n> \`<sha>\`"
+```powershell
+python .agents/skills/write-implementation-plan/scripts/update_ledger_row.py --plan $planPath --row '2' --replace 'In progress' --with 'Complete'
 ```
 
-The text must occur exactly once in that row. The helper keeps every other byte, validates the plan and leaves it unchanged on failure.
+The helper preserves the rest of the plan and rejects an invalid result.
 
 ## Publication
 
-Publish plan updates with the next phase checkpoint through the [phase finalizer](../../publish-builder-changes/references/phase-finalization.md); an individual log entry does not need its own commit. The completed plan is published with the delivery memory before closure.
+Publish updates at the next [phase checkpoint](../../publish-builder-changes/references/phase-finalization.md). Publish the completed plan with the verified delivery memory before external closure. Record the actual closure readback on its work date.

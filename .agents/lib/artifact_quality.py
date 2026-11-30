@@ -6,6 +6,7 @@ import datetime as dt
 from pathlib import Path
 import re
 import shlex
+from typing import Iterator, NamedTuple
 
 from spoke_registry import SLUG_RE
 
@@ -46,8 +47,25 @@ PLAN_REQUIRED_SECTIONS = (
     "Completion Criteria",
 )
 
-# task-contract-v2 plans are living records of one change.
-CURRENT_PLAN_FORMAT = "task-contract-v2"
+CURRENT_PLAN_FORMAT = "task-contract-v3"
+
+
+class LivingPlanHeadings(NamedTuple):
+    status: str
+    requirements: str
+    tasks: str
+    verification: str
+    notes: str
+
+
+V2_HEADINGS = LivingPlanHeadings("Document Status", "Acceptance Criteria", "Task Breakdown", "Test Plan", "Implementation Log")
+V3_HEADINGS = LivingPlanHeadings("Status of Change", "Requirements", "Tasks Instructions", "Verification", "Implementation Notes")
+
+PLAN_V3_REQUIRED_SECTIONS = (
+    "Status of Change", "Overview", "Problem", "Goals", "Non Goals", "Requirements", "Design",
+    "Decisions", "Open Questions", "Verification", "Implementation Notes", "References", "Tasks Instructions",
+    "Branch", "Assumptions", "Expected Changes", "Rollback or Recovery", "Risks", "Outcome", "Project", "Plan Format",
+)
 
 PLAN_V2_REQUIRED_SECTIONS = (
     "Plan Format",
@@ -168,13 +186,47 @@ def _label(path: Path | None) -> str:
     return f"{path}: " if path else ""
 
 
+FENCE_LINE = re.compile(r"(?m)^ {0,3}(?P<fence>`{3,}|~{3,})(?P<info>[^\r\n]*)")
+
+
+def fenced_blocks(markdown: str) -> Iterator[tuple[re.Match[str], re.Match[str] | None]]:
+    opening = None
+    for boundary in FENCE_LINE.finditer(markdown):
+        fence = boundary["fence"]
+        if opening is not None:
+            if fence.startswith(opening["fence"]) and not boundary["info"].strip():
+                yield opening, boundary
+                opening = None
+        elif fence[0] == "~" or "`" not in boundary["info"]:
+            opening = boundary
+    if opening is not None:
+        yield opening, None
+
+
+def mask_fenced_code(markdown: str) -> str:
+    """Hide examples from structural checks while retaining offsets into the source."""
+    parts = []
+    cursor = 0
+    for opening, closing in fenced_blocks(markdown):
+        parts.append(markdown[cursor:opening.start()])
+        cursor = closing.end() if closing else len(markdown)
+        parts.append(re.sub(r"[^\r\n]+", lambda m: " " * len(m[0]), markdown[opening.start():cursor]))
+    parts.append(markdown[cursor:])
+    return "".join(parts)
+
+
+def markdown_section_headings(markdown: str) -> Iterator[re.Match[str]]:
+    """Yield H2 locations in the source, excluding headings inside Markdown fences."""
+    return re.finditer(r"(?m)^##[ \t]+(?P<heading>[^\r\n]+)", mask_fenced_code(markdown))
+
+
 def markdown_sections(markdown: str) -> dict[str, str]:
-    matches = list(re.finditer(r"(?m)^##\s+(.+?)\s*$", markdown))
+    matches = list(markdown_section_headings(markdown))
     sections: dict[str, str] = {}
     for index, match in enumerate(matches):
         start = match.end()
         end = matches[index + 1].start() if index + 1 < len(matches) else len(markdown)
-        sections[match.group(1).strip()] = markdown[start:end].strip()
+        sections[match["heading"].strip()] = markdown[start:end].strip()
     return sections
 
 
@@ -213,13 +265,9 @@ def _matches_any(value: str, patterns: tuple[str, ...]) -> bool:
     return any(re.search(pattern, value, re.IGNORECASE) for pattern in patterns)
 
 
-FENCED_BLOCK_RE = re.compile(r"^(?P<fence>`{3,}|~{3,})[^\n]*\n(?P<body>.*?)^(?P=fence)[ \t]*$",
-                             re.MULTILINE | re.DOTALL)
-
-
 def _has_nonempty_fenced_block(value: str) -> bool:
-    """Real runtime input or output pasted as a fenced block; wording alone cannot satisfy it."""
-    return any(match.group("body").strip() for match in FENCED_BLOCK_RE.finditer(value))
+    return any(closing is not None and value[opening.end():closing.start()].strip()
+               for opening, closing in fenced_blocks(value))
 
 
 def _labeled_field_pattern(label: str) -> str:
@@ -257,10 +305,14 @@ PLAN_TASK_FIELDS = (
 
 
 def _validate_legacy_code_edits(
-    task: str, status: str, path: Path | None, errors: list[str]
+    task: str, status: str, path: Path | None, errors: list[str], *, current_plan: bool = False
 ) -> None:
-    code_edit_blocks = re.split(r"(?m)^####\s+Code Edit\s+", task)[1:]
-    for ordinal, block in enumerate(code_edit_blocks, start=1):
+    fields = mask_fenced_code(task) if current_plan else task
+    headings = list(re.finditer(r"(?m)^####[ \t]+Code Edit[ \t]+", fields))
+    for ordinal, heading in enumerate(headings, start=1):
+        end = headings[ordinal].start() if ordinal < len(headings) else len(task)
+        block = fields[heading.end():end]
+        literal_block = task[heading.end():end]
         if not re.search(r"(?m)^-\s*File:\s*`?[^`\n]+`?\s*$", block):
             errors.append(f"{_label(path)}Code Edit {ordinal} missing File")
         line_match = re.search(r"(?m)^-\s*Lines:\s*(.+?)\s*$", block)
@@ -272,7 +324,7 @@ def _validate_legacy_code_edits(
             pending = lines == "line range pending file inspection"
             if not concrete_line and not pending:
                 errors.append(f"{_label(path)}Code Edit {ordinal} has invalid Lines value {lines!r}")
-            if pending and status in {"ready-for-execution", "complete"}:
+            if pending and (status in {"ready-for-execution", "complete"} or current_plan and status == "in-progress"):
                 errors.append(f"{_label(path)}Code Edit {ordinal} has line range pending in {status} plan")
         action = ""
         action_match = re.search(r"(?m)^-\s*Action:\s*(.+?)\s*$", block)
@@ -288,17 +340,19 @@ def _validate_legacy_code_edits(
             errors.append(f"{_label(path)}Code Edit {ordinal} missing Proposed")
         if "Verification:" not in block:
             errors.append(f"{_label(path)}Code Edit {ordinal} missing Verification")
-        if block.count("```") < 2:
+        has_code = _has_nonempty_fenced_block(literal_block) if current_plan else literal_block.count("```") >= 2
+        if not has_code:
             errors.append(f"{_label(path)}Code Edit {ordinal} must include fenced code")
 
 
 def _validate_task_contracts(
-    breakdown: str, status: str, path: Path | None, errors: list[str]
+    breakdown: str, status: str, path: Path | None, errors: list[str], section: str = "Task Breakdown"
 ) -> bool:
     """Validate each ordered task; return whether any task uses a contract."""
-    headings = list(re.finditer(r"(?m)^###[ \t]+Task[ \t]+(\d+)\b[^\n]*", breakdown))
+    instructions = mask_fenced_code(breakdown)
+    headings = list(re.finditer(r"(?m)^###[ \t]+Task[ \t]+(\d+)\b[^\n]*", instructions))
     if not headings:
-        errors.append(f"{_label(path)}Task Breakdown must include ordered task headings")
+        errors.append(f"{_label(path)}{section} must include ordered task headings")
     numbers = [int(heading.group(1)) for heading in headings]
     if numbers != list(range(1, len(numbers) + 1)):
         errors.append(f"{_label(path)}Task headings must be sequential starting at Task 1")
@@ -306,10 +360,11 @@ def _validate_task_contracts(
     has_contract = False
     for index, heading in enumerate(headings):
         end = headings[index + 1].start() if index + 1 < len(headings) else len(breakdown)
-        task = breakdown[heading.end():end]
+        task = instructions[heading.end():end]
         label = f"{_label(path)}Task {heading.group(1)}"
         if re.search(r"(?m)^####[ \t]+Code Edit[ \t]+", task):
-            _validate_legacy_code_edits(task, status, path, errors)
+            _validate_legacy_code_edits(breakdown[heading.end():end], status, path, errors,
+                                        current_plan=section == V3_HEADINGS.tasks)
             continue
         has_contract = True
         for field in PLAN_TASK_FIELDS:
@@ -329,33 +384,52 @@ def plan_format_of(markdown: str) -> str:
 
 def validate_implementation_plan_text(markdown: str, path: Path | None = None) -> list[str]:
     sections = markdown_sections(markdown)
-    if sections.get("Plan Format", "").strip() == CURRENT_PLAN_FORMAT:
-        errors = _validate_living_plan(sections, path)
+    plan_format = sections.get("Plan Format", "")
+    if plan_format == CURRENT_PLAN_FORMAT:
+        errors = _validate_living_plan(sections, V3_HEADINGS, PLAN_V3_REQUIRED_SECTIONS, path)
+        titles = re.findall(r"(?m)^#[ \t]+([^\r\n]*)", mask_fenced_code(markdown))
+        if len(titles) != 1 or not titles[0].strip(" \t#") or not markdown.lstrip().startswith("# "):
+            errors.append(f"{_label(path)}start the plan with one descriptive H1 title")
+        seen = set()
+        for heading in markdown_section_headings(markdown):
+            name = heading["heading"].strip()
+            if name in seen and name in PLAN_V3_REQUIRED_SECTIONS:
+                errors.append(f"{_label(path)}duplicate required section: {name}")
+            seen.add(name)
+    elif plan_format == "task-contract-v2":
+        errors = _validate_living_plan(sections, V2_HEADINGS, PLAN_V2_REQUIRED_SECTIONS, path)
     else:
         errors = _validate_task_contract_v1_plan(sections, path)
     _validate_project_shape(markdown, path, errors)
     return errors
 
 
-def _validate_living_plan(sections: dict[str, str], path: Path | None) -> list[str]:
+def _validate_living_plan(
+    sections: dict[str, str], headings: LivingPlanHeadings, required: tuple[str, ...], path: Path | None
+) -> list[str]:
     errors: list[str] = []
-    _require_sections(sections, PLAN_V2_REQUIRED_SECTIONS, errors, path)
-    for section in PLAN_V2_REQUIRED_SECTIONS:
+    _require_sections(sections, required, errors, path)
+    for section in required:
         if section in sections and not sections[section].strip():
             errors.append(f"{_label(path)}{section} must not be empty")
-    status = _plain_status(sections.get("Document Status", ""))
+    status_field = sections.get(headings.status, "")
+    status = status_field if headings == V3_HEADINGS else _plain_status(status_field)
     if status not in PLAN_STATUSES:
         errors.append(f"{_label(path)}invalid or empty plan status {status!r}")
 
-    _validate_task_contracts(sections.get("Task Breakdown", ""), status, path, errors)
-    criterion_ids = _acceptance_criterion_ids(sections.get("Acceptance Criteria", ""), path, errors)
-    test_plan = sections.get("Test Plan", "")
+    _validate_task_contracts(sections.get(headings.tasks, ""), status, path, errors, headings.tasks)
+    criterion_ids = _acceptance_criterion_ids(sections.get(headings.requirements, ""), path, errors, headings.requirements)
+    test_plan = mask_fenced_code(sections.get(headings.verification, ""))
     for criterion_id in criterion_ids:
         if not re.search(rf"\b{criterion_id}\b", test_plan):
-            errors.append(f"{_label(path)}Test Plan does not cover {criterion_id}")
-    _validate_log_entries(sections.get("Implementation Log", ""), path, errors)
+            errors.append(f"{_label(path)}{headings.verification} does not cover {criterion_id}")
+    notes = mask_fenced_code(sections.get(headings.notes, ""))
+    _validate_log_entries(notes, path, errors, headings.notes)
+    if headings == V3_HEADINGS and headings.notes in sections and not re.search(r"(?m)^###[ \t]+", notes):
+        if "No entries yet." not in (line.strip() for line in notes.splitlines()):
+            errors.append(f"{_label(path)}{headings.notes} needs a dated entry or 'No entries yet.'")
 
-    outcome = sections.get("Outcome", "")
+    outcome = mask_fenced_code(sections.get("Outcome", ""))
     if status == "complete":
         if re.match(r"(?i)\s*pending\b", outcome):
             errors.append(f"{_label(path)}complete plan Outcome must not be pending")
@@ -365,20 +439,20 @@ def _validate_living_plan(sections: dict[str, str], path: Path | None) -> list[s
     return errors
 
 
-def _acceptance_criterion_ids(criteria: str, path: Path | None, errors: list[str]) -> list[str]:
-    numbers = [int(number) for number in re.findall(r"(?m)^[ \t]*(?:[-*|][ \t]*)?\**AC-(\d+)\b", criteria)]
+def _acceptance_criterion_ids(criteria: str, path: Path | None, errors: list[str], section: str) -> list[str]:
+    numbers = [int(number) for number in re.findall(r"(?m)^[ \t]*(?:[-*|][ \t]*)?\**AC-(\d+)\b", mask_fenced_code(criteria))]
     if not numbers:
-        errors.append(f"{_label(path)}Acceptance Criteria must define AC-1 and onward")
+        errors.append(f"{_label(path)}{section} must define AC-1 and onward")
     elif numbers != list(range(1, len(numbers) + 1)):
-        errors.append(f"{_label(path)}Acceptance Criteria IDs must be sequential starting at AC-1")
+        errors.append(f"{_label(path)}{section} IDs must be sequential starting at AC-1")
     return [f"AC-{number}" for number in numbers]
 
 
-def _validate_log_entries(log: str, path: Path | None, errors: list[str]) -> None:
+def _validate_log_entries(log: str, path: Path | None, errors: list[str], section: str) -> None:
     headings = list(re.finditer(r"(?m)^###[ \t]+(.*)$", log))
     for index, heading in enumerate(headings):
         title = heading.group(1).strip()
-        label = f"{_label(path)}Implementation Log entry {title!r}"
+        label = f"{_label(path)}{section} entry {title!r}"
         date_match = re.match(r"(\d{4}-\d{2}-\d{2}) - \S", title)
         try:
             dt.date.fromisoformat(date_match.group(1) if date_match else "")

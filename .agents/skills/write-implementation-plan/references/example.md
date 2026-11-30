@@ -1,121 +1,143 @@
-# Require the JWT Signing Secret
+# Preserve Unicode when preflight compares published reports
 
-## Document Status
+## Status of Change
+
 complete
 
-## Objective
+## Overview
 
 > [!IMPORTANT]
-> The application refuses to start without an explicit JWT signing secret.
+> A developer on Windows can use the normal spoke preflight command to check a published report that contains Unicode.
 
-## Background
-Example issue 42: `SecurityConfig` falls back to a hard-coded `dev-secret` when `JWT_SECRET` is unset, so a misconfigured deployment signs tokens with a public value.
+## Problem
+
+Preflight compared the local UTF-8 report with text from `git show`. On Windows, the shared Git helper used the system encoding to decode that text. A report containing `✅ PASS` appeared different from its published copy. The same command passed in Python UTF-8 mode.
 
 ## Goals
-- No code path signs tokens with a built-in secret (AC-1).
-- Correctly configured environments are unaffected (AC-2).
 
-## Non-Goals
+- Let the developer compare Unicode reports without a special Python option (AC-1, AC-2).
+- Publish the corrected helper and its regression test to Builder (AC-3).
 
-| Not doing | Why |
+## Non Goals
+
+| Excluded work | Reason |
 |---|---|
-| Rotating existing production secrets | Owned by operations and unaffected by this code change |
-| Moving secrets to a vault | A separate infrastructure decision with its own issue |
+| Change the published report or its result markers | The report already contains the intended text. |
+| Change every subprocess in Builder | The affected comparison uses the shared Git helper. |
 
-## Acceptance Criteria
+## Requirements
 
 | ID | Done when |
 |---|---|
-| AC-1 | Starting without `JWT_SECRET` fails at startup with an error that names the variable and not its value |
-| AC-2 | Starting with `JWT_SECRET` set serves `/actuator/health` with 200 |
-| AC-3 | The change is merged to `main` and issue 42 is closed with the test report linked |
-
-## Inputs
-- **Story:** Example issue 42.
-- **Inspected:** repository `example-app` at `main` `abc1234`: `SecurityConfig`, its callers and `SecurityConfigTest`.
-
-## Branch
-`codex/issue-42-require-secret` from `main`.
-
-## Assumptions
-- All configuration loads through Spring's `Environment`, so one lookup covers every entry point.
-
-## Open Questions
-None.
+| AC-1 | The shared helper returns the exact text `✅ PASS` from a committed UTF-8 report in a temporary Git repository. |
+| AC-2 | The normal Windows preflight command accepts the published Unicode report with Python's default settings. |
+| AC-3 | Builder `origin/main` contains the corrected helper and its regression test. |
 
 ## Design
-Replace the fallback with a required lookup that fails during context startup.
 
-| Alternative | Why not |
+Set `encoding="utf-8"` when the shared helper opens the Git subprocess in text mode. The preflight comparison then receives the same characters from Git and the local report. Retain the existing return value and Git error handling.
+
+## Decisions
+
+| Choice | Reason |
 |---|---|
-| Log a warning and keep the fallback | The app would still run insecurely |
-| Generate a random secret per start | Tokens would break across restarts and instances |
+| Set the encoding in `spoke_state.git`. | Preflight and the other text callers share this decoding boundary. |
+| Keep the normal Python invocation. | Requiring `-X utf8` on each invocation leaves the default command vulnerable to the same false comparison. |
 
-## Expected Changes
+## Open Questions
 
-| File or area | Change |
-|---|---|
-| `src/main/java/example/SecurityConfig.java` | `jwtSecret()` requires `JWT_SECRET` |
-| `src/test/java/example/SecurityConfigTest.java` | Regression for the missing secret |
-| Local run configuration | Documents the required variable |
+None.
 
-## Task Breakdown
+## Verification
 
-### Task 1 - Require the signing secret
+**Runtime proof not applicable:** This Builder change affects a Git helper. The test and the preflight CLI exercise its interfaces directly.
+
+| ID | Check | Expected result |
+|---|---|---|
+| AC-1 | Run the native regression test with one committed UTF-8 report. | Reading the blob through the helper returns `✅ PASS`. |
+| AC-2 | Run normal preflight on Windows against the published spoke report listed in References. | The command exits 0 and reports that the local report matches Builder `origin/main`. |
+| AC-3 | Run the hub check. After publication, read the helper and the test from `origin/main`. | The hub check passes. The published commit contains both files. |
+
+## Implementation Notes
+
+### 2026-10-05 - Check the normal Python invocation
+
+- **Change:** Ran the candidate preflight with Python's default settings on Windows.
+- **Reason:** The earlier run with `-X utf8` hid the decoding error.
+- **Impact:** The default invocation confirmed the published report matched, which supplied the evidence for AC-2.
+
+## References
+
+This example uses the results of a completed Builder change.
+
+- The [original plan](../../../../docs/implementation-plans/2026-10-05-08-21-builder-decode-git-output-as-utf-8-for-spoke-preflight.md) records the request and the inspection at `4f6c75d`.
+- The [Builder test report](../../../../docs/test-reports/2026-10-05-08-25-builder-decode-git-output-as-utf-8-for-spoke-preflight.md) identifies the input report and records the commands, candidate and output.
+
+## Tasks Instructions
+
+### Task 1 - Decode Git text as UTF-8
 
 Required skill: write-chris-street-style-code
 
+1. Create a temporary Git repository in the test. Commit a UTF-8 report with the text `✅ PASS`.
+2. Read the committed blob with `spoke_state.git`. Assert that the returned text equals the marker.
+3. Set the text encoding on the shared subprocess call. Run the regression test.
+4. Run preflight on Windows with the published input report and the candidate checkout from References. Use the normal Python invocation.
+5. Check the hub. Publish the verified change. Compare the published helper and test with the verified commit.
+
 | Contract | Detail |
 |---|---|
-| **Dependencies** | None |
-| **Files** | `src/main/java/example/SecurityConfig.java`; `src/test/java/example/SecurityConfigTest.java` |
-| **Symbols** | `SecurityConfig.jwtSecret`, `SecurityConfig.validateSecret` |
-| **Inspection** | Read `SecurityConfig`, its two callers and `SecurityConfigTest` at `abc1234` |
-| **Behavior** | Missing `JWT_SECRET` fails context startup; a present value is used unchanged |
-| **Invariants** | No built-in secret remains; the secret value never appears in errors or logs |
-| **Boundary/API** | `jwtSecret()` signature unchanged; environment variable name unchanged |
-| **Effects and failures** | Startup throws `IllegalStateException` naming the variable |
-| **Tests and evidence** | Failing regression for the missing secret first, then passing; existing tests still pass |
-| **Verification** | `./gradlew test --tests SecurityConfigTest` |
+| **Dependencies** | None. |
+| **Files** | Edit `.agents/lib/spoke_state.py`. Add `.agents/skills/publish-spoke-changes/tests/test_spoke_state.py` in the spoke publication skill's tests. |
+| **Symbols** | Change `spoke_state.git`. Add `GitOutputEncodingTest.test_git_preserves_unicode_in_a_committed_report`. |
+| **Inspection** | At `4f6c75d`, preflight used the shared Git helper to read the published report. The helper omitted the text encoding. |
+| **Behavior** | A committed report preserves its Unicode characters when the helper reads it. |
+| **Invariants** | Keep whitespace trimming and the error for a nonzero Git exit code. Preserve the report bytes. |
+| **Boundary/API** | Keep the signature `git(repo, *args) -> str`. Existing text callers use the same arguments. |
+| **Effects and failures** | The comparison reads the published report. The test owns its temporary repository and removes it after the check. Strict decoding rejects invalid UTF-8. |
+| **Tests and evidence** | The initial default-mode comparison reported a false difference. Save the regression result and the default-mode preflight output for the candidate. |
+| **Verification** | Run `python -m unittest discover -s .agents/skills/publish-spoke-changes/tests -v`. Check the exact text for AC-1 and the preflight output for AC-2. |
 
-## Test Plan
+## Branch
 
-| AC | Native check | Local runtime check |
-|---|---|---|
-| AC-1 | `SecurityConfigTest.rejectsMissingSecret` | Start without `JWT_SECRET` with verify-local-app; capture the startup error |
-| AC-2 | Full `./gradlew test` | Start with `JWT_SECRET=local-test-secret`; `GET /actuator/health` returns 200 |
-| AC-3 | CI passes on the PR | Merge and closure readback |
+Builder `main`, based on `origin/main` at `4f6c75d`.
+
+## Assumptions
+
+Git emits the committed report as UTF-8. The temporary-repository check exercises that assumption with the same Git command that preflight uses.
+
+## Expected Changes
+
+| File | Change |
+|---|---|
+| `.agents/lib/spoke_state.py` | Set the encoding on the existing subprocess call. |
+| `.agents/skills/publish-spoke-changes/tests/test_spoke_state.py` | Add the regression test for a committed Unicode marker. |
 
 ## Rollback or Recovery
-Revert the merge commit; no data or schema changes.
+
+If the change breaks another Git caller, revert the helper change and its regression test together. Run the affected caller and the hub check. A rollback restores the earlier Windows limitation. The original report needs no repair.
 
 ## Risks
 
-| Risk | Likelihood | Mitigation |
-|---|---|---|
-| Developers without `JWT_SECRET` cannot start the app locally | Medium | The run configuration sets it and the error names it |
-
-## Implementation Log
-
-### 2026-10-04 - Fail in the bean, not at first use
-
-- **Change:** The check moved from `jwtSecret()` callers into a `@PostConstruct` validation on `SecurityConfig`.
-- **Reason:** One caller is lazy, so a missing secret only failed on the first login instead of at startup (AC-1).
-- **Impact:** Task 1 Symbols now include `SecurityConfig.validateSecret`; Expected Changes unchanged.
+| Risk | Mitigation |
+|---|---|
+| A Git diagnostic uses a different encoding. Strict decoding could fail before the helper returns the Git error. | Check the existing Git consumers and preserve the error path. If a caller fails, capture its input and use the recovery procedure. |
 
 ## Outcome
 
 > [!TIP]
-> Shipped as planned except the startup validation hook recorded in the log. No follow-ups.
+> Windows preflight accepted the published report under Python's default settings. Builder published the correction in `8d7e2b5`.
 
-| AC | Result | Evidence |
+| ID | Result | Evidence |
 |---|---|---|
-| AC-1 | ✅ Met | Startup fails with "JWT_SECRET is required"; test report `2026-10-04-example-app-require-jwt-secret.md` |
-| AC-2 | ✅ Met | Health returned 200 with the secret set; same report |
-| AC-3 | ✅ Met | Merged in PR 43; issue 42 closed with the report linked |
+| AC-1 | ✅ Met. The helper returned the committed Unicode marker. | Case 1 in the [test report](../../../../docs/test-reports/2026-10-05-08-25-builder-decode-git-output-as-utf-8-for-spoke-preflight.md#response-received). |
+| AC-2 | ✅ Met. Preflight exited 0 and reported the published report as identical. | Case 2 in the [test report](../../../../docs/test-reports/2026-10-05-08-25-builder-decode-git-output-as-utf-8-for-spoke-preflight.md#response-received). |
+| AC-3 | ✅ Met. Builder read back the helper and the test from `origin/main`. | The [original outcome](../../../../docs/implementation-plans/2026-10-05-08-21-builder-decode-git-output-as-utf-8-for-spoke-preflight.md#outcome) records the published commit. |
 
 ## Project
-example-app
+
+builder
 
 ## Plan Format
-task-contract-v2
+
+task-contract-v3

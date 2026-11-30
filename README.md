@@ -46,7 +46,7 @@ Plans and reports name their project in a `## Project` section, and their indexe
 | Skill | Role |
 |---|---|
 | deliver-change | Delivery, coordination, spoke registration and inspection, GitHub comment triage and closure |
-| write-implementation-plan | Living plans: creation, updates and implementation log, readiness review and validation |
+| write-implementation-plan | Write and update plans with testable requirements, task instructions and verification. Review plans for readiness. |
 | [write-simplified-technical-english](.agents/skills/write-simplified-technical-english/SKILL.md) | Write clear instructions and report results with their supporting evidence |
 | save-session-memory | Dated work records |
 | write-test-report | Save or validate runtime evidence |
