@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+blocked
 
 ## Overview
 
@@ -81,6 +81,12 @@ None.
 - **Reason:** Date inputs and the build identifier extended past the 390px viewport.
 - **Impact:** Repeat the desktop and phone browser checks on the new commit. Check all Back Office tabs for horizontal overflow.
 
+### 2026-11-30 - Record the protected deployment failure
+
+- **Change:** PR #1643 merged as 8c810a8384c405d6caf70afcea55a31b66c51ca4. The main build and CodeQL passed. Production still serves 8273c35 and readiness returns UP.
+- **Reason:** The production auto-status reports CHECK_FAILED with PROTECTED_PRECONDITION. The current Windows session cannot read the protected error log and cannot query the task state.
+- **Impact:** A production administrator must inspect the poller error and correct the protected precondition. Then read back the merged revision and check the legacy route.
+
 ## References
 
 - User request in this chat.
@@ -148,7 +154,13 @@ Revert through the normal spoke PR process if a regression requires rollback. Ch
 
 ## Outcome
 
-Pending.
+> [!WARNING]
+> The verified change merged. Production still serves the prior release because its deployment check fails before release validation.
+
+- AC-1. The desktop and phone checks passed. The admin tools menu has one entry. The old route opens the Command Center section in either loading order.
+- AC-2. The shared site shell displays both sections. All four administration tabs and Command Center fit the 390px viewport. The desktop check used 1440px.
+- AC-3. The browser checks passed for queues, operation controls, disk tools, telemetry, log controls and recovery challenge cancellation. A console-only HTTP 403 leaves Back Office available. The signed-out case and the USER role fixture reach /404.
+- AC-4. The independent review found zero blockers. The [candidate report](../test-reports/2026-11-30-09-01-christopherbell-dev-combined-back-office-and-command-center.md) names f8efec5. [PR #1643](https://github.com/azurras/christopherbell.dev/pull/1643) merged as 8c810a8 after required checks passed. The [main build](https://github.com/azurras/christopherbell.dev/actions/runs/46447467328) passed. Production readback remains pending.
 
 ## Project
 
