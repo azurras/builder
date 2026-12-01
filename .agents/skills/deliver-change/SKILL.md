@@ -1,13 +1,13 @@
 ---
 name: deliver-change
-description: Run the dev loop (deliver-change) from request through independent plan and implementation reviews, verification, publication and closure. Also use it for small changes, handoffs or repository inspection.
+description: Use for every request handled through Builder, including spoke work, questions, status, planning, reviews, inspection, publication and full delivery. The dev loop selects the procedure, specialist skills and completion boundary.
 ---
 
 # Deliver Change
 
 **Dev loop** is another name for `deliver-change`. Use the same workflow and scope rules with either name.
 
-Use the request to decide where to stop. [Builder instructions](../../../AGENTS.md) define who can authorize work, what evidence you need and where to publish it.
+Select the route from the requested outcome before invoking specialist skills. For a limited request, use only the procedure and authority needed to reach its stop condition. [Builder instructions](../../../AGENTS.md) define who can authorize work, what evidence you need and where to publish it.
 
 Use [Write Simplified Technical English](../write-simplified-technical-english/SKILL.md) for technical handoffs, delivery summaries and issue closure comments.
 
@@ -17,12 +17,16 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 |---|---|---|
 | Deliver, fix or build something small | Use the [fast track](#fast-track). | You reach the completion condition from step 1. |
 | Deliver, fix or build any other change | Follow steps 1 through 11. | You reach the completion condition from step 1. |
+| Question or status check | Answer from the available facts. Use read-only inspection when evidence is needed. | You provide the answer or report the current status. |
+| Publish only | Use the applicable publication skill for existing work. Confirm its scope, authority and required evidence. | You verify the requested publication or report the specific gate that prevents it. |
 | Plan only | Follow steps 1 through 4. | You publish the independently reviewed plan. |
 | Review a PR | Use [Review Pull Request](../review-pull-request/SKILL.md). | You return the review comments. Post them only when authorized. |
 | Review code quality | Use [Review Code Quality](../review-code-quality/SKILL.md). | You report findings for the requested code. |
 | Review other code or a plan | Use the review mode of `write-chris-street-style-code` for code or `write-implementation-plan` for plans. | You report the findings. Leave the files and publication state unchanged. |
 | Locate, clone, register, inspect or snapshot a spoke | Follow [Repository Inspection](references/repository-inspection.md) for the requested operation. | You have the command result. Inspection is read-only. |
 | Close only | Follow [Closure](references/closure.md) with the existing delivery evidence. | You report the closure result. Do not repeat development. |
+
+For any other limited request, use the specialist skill that owns the operation or answer directly. If the requested outcome needs implementation, use the applicable delivery route. A request to publish existing work authorizes that publication within its scope. Implementation and unrelated publication require their own applicable authority and gates.
 
 ## Resume
 

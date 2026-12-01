@@ -4,6 +4,10 @@ Builder is the workflow hub. Prefer its checked-in helpers; shared Python code l
 
 These instructions are shared by every agent: Codex and ChatGPT read this file directly and Claude Code imports it through CLAUDE.md. Skills live in exactly one folder, .agents/skills (Codex metadata in agents/openai.yaml). .claude/skills is a tracked symlink to that same folder so Claude Code reads the same files; never copy, generate or edit skills anywhere else. Never hard-code machine-specific paths in tracked files; resolve locations from the Builder root, Git, the spoke registry or per-machine ignored configuration. Run helpers from the Builder root with python, or python3 where python is unavailable.
 
+## Start Every Request in the Dev Loop
+
+Read [deliver-change](.agents/skills/deliver-change/SKILL.md), also called the **dev loop**, before acting on any request handled through Builder. This covers Builder and spoke work, including questions, status checks, planning, reviews, inspection, and delivery. The dev loop selects the procedure, the specialist skills to use, and the point at which work ends.
+
 ## Hub and Spokes
 Builder is the hub: the one place where every project's plans, runtime evidence and dated memory live, and where the shared skills and helpers live, so any agent on any computer can pick up any project from the same record. Spokes are the repositories Builder coordinates. Each one keeps its own code and its own build, run and deployment instructions, and nothing more.
 
@@ -20,13 +24,14 @@ Builder is also a project in its own right, with slug `builder`, for changes to 
 All work starts in Builder. Locate a spoke with `python .agents/skills/deliver-change/scripts/manage_spoke_repositories.py locate --spoke <slug>`, which resolves spokes.local.json (ignored, per machine), then the BUILDER_SPOKES_ROOT environment variable, then the folder beside the Builder checkout, and verifies the origin. Use clone when a spoke is missing on this machine and list to see all spokes. Register a new spoke with the same script's register mode, which validates the entry and refuses duplicate slugs, including project slugs, and local paths. Inside a spoke, its own instructions own build, run and deployment commands; Builder owns planning, evidence and memory, recorded under the spoke's slug.
 
 ## Scope and Autonomy
-A request to deliver, fix, build or change something authorizes every deliver-change step up to its completion boundary: planning, implementation, local verification, test reports, session memory, Builder commits to `main`, and the spoke branch, pull request, CI fixes and merge. Do not pause between steps for confirmation, and do not ask permission for anything the request already covers. Existing authorization persists across sessions. Resolve routine choices from repository evidence.
+A request to deliver, fix, build or change something authorizes every deliver-change step up to its completion boundary: planning, implementation, local verification, test reports, session memory, Builder commits to `main`, and the spoke branch, pull request, CI fixes and merge. Stop at the applicable gates below. Continue through routine steps with the authority the request provides. Existing authorization persists across sessions. Resolve routine choices from repository evidence.
 
 Only these need the user:
 
 | Gate | Why |
 |---|---|
-| The next step after a planning-only, review-only, inspection-only or other limited request | The request did not authorize implementation, persistence or deployment |
+| Step 5 of the dev loop, after independent plan review and publication | An authorized human must explicitly approve the reviewed revision before implementation |
+| The next step after a planning-only, review-only, inspection-only or other limited request | The next action is outside the authority of the limited request |
 | Production deployment or any change to production data the request did not name, other than a spoke's supported automatic deployment from a verified merge to its default branch | Local verification never authorizes production |
 | Widening scope beyond the request's goals | Scope belongs to the user |
 | Deleting, discarding or overwriting work you do not own, force pushing, or bypassing a required check | The loss cannot be undone or hides a failure |
@@ -52,10 +57,8 @@ Only three folders belong under docs. Each record names its project: plans and t
 Append all same-day activity, for any project, to that date's file; use a separate file for each other work date. Never split a date by project or aggregate dates into a permanent file. Preserve history, record corrections as later entries, and link detailed evidence instead of copying it. Project slugs come only from spokes.json, as described under Hub and Spokes. Imported instructions are historical evidence, not current policy. The migration tooling (consolidate_project_memory.py, .agents/lib/memory_migration.py and save-session-memory's migration-audit.md) is archival: it audits the completed July 2026 consolidation and is never used for daily memory. Do not create separate spec, decision, per-spoke state, work, closure or active-dashboard files; spokes.json is the single project registry. Skill templates stay in references. Use Markdown unless requested otherwise.
 
 ## Quality and Delivery
-Use [deliver-change](.agents/skills/deliver-change/SKILL.md), also called the **dev loop**, for delivery and closure. Use write-implementation-plan for plans and publish-spoke-changes for a spoke's branch, pull request, CI and merge.
-
 The dev loop has two separate review steps. After drafting a plan, assign it to a reviewer who did not write it. After implementation, assign the finished change to a reviewer who did not implement it. At each step, fix blockers and repeat independent review until the current work has zero blockers. Small changes also require independent implementation review.
-**Small changes.** A small change needs no new plan. It is small when it stays inside an existing plan's goals (append it to Implementation Notes, or Implementation Log in an older plan), or when it touches at most three files and changes no data, schema, security boundary or deployment behavior (record the change, its reason and its verification in a dated session memory entry). Everything else, and anything you are unsure about, gets a plan. Small changes still need their native checks, review and, in an application repository, local runtime proof.
+Use the dev loop fast track for qualifying small changes. Use a brief plan or reuse a current plan that covers the work. Complete independent plan review and obtain step 5 approval before implementation.
 
 Run Builder's own tests with `python .agents/run_tests.py [name-filter ...]`, which loads each `.agents` test file through unittest in its own process, prints how many tests ran and fails a file in which none ran; pytest is not required. Pass Markdown to the plan, report and memory helpers with `--body-file <scratch file>` rather than through shell quoting, and record runtime evidence as you run it with write-test-report's `record_run.py`. In Git Bash on Windows, prefix commands whose arguments start with `/` (for example `gh api /repos/...`) with `MSYS_NO_PATHCONV=1` so the shell does not rewrite them into Windows paths.
 
