@@ -13,12 +13,12 @@ Use for registered spokes only; Builder publishes through publish-builder-change
 
 | deliver-change step | This skill |
 |---|---|
-| 4. Implement | Use step 1 to create the branch before the first edit. |
-| 5. Independent implementation review | Commit the reviewed content after the independent reviewer reports zero blockers. |
-| 6. Verify | Use step 2 to publish the verification report for HEAD. |
-| 7. Publish | Follow steps 3 to 8 and Cleanup. |
+| 5. Implement | Use step 1 to create the branch before the first edit. |
+| 6. Independent implementation review | Commit the reviewed content after the independent reviewer reports zero blockers. |
+| 7. Verify | Use step 2 to publish the verification report for HEAD. |
+| 8. Publish | Follow steps 3 to 8 and Cleanup. |
 
-Reuse the complete report from dev loop step 6 when it names the current HEAD. If a CI fix, review correction or conflict resolution changes the implementation, return to dev loop step 5. Obtain independent review of the updated change before verifying and pushing it again.
+Reuse the complete report from dev loop step 7 when it names the current HEAD. If a CI fix, review correction or conflict resolution changes the implementation, return to dev loop step 6. Obtain independent review of the updated change before verifying and pushing it again.
 
 ## Steps
 

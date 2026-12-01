@@ -16,7 +16,7 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 | Request | Procedure | Stop when |
 |---|---|---|
 | Deliver, fix or build something small | Use the [fast track](#fast-track). | You reach the completion condition from step 1. |
-| Deliver, fix or build any other change | Follow steps 1 through 9. | You reach the completion condition from step 1. |
+| Deliver, fix or build any other change | Follow steps 1 through 10. | You reach the completion condition from step 1. |
 | Plan only | Follow steps 1 through 3. | You publish the independently reviewed plan. |
 | Review a PR | Use [Review Pull Request](../review-pull-request/SKILL.md). | You return the review comments. Post them only when authorized. |
 | Review code quality | Use [Review Code Quality](../review-code-quality/SKILL.md). | You report findings for the requested code. |
@@ -37,7 +37,7 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 4. Continue the matching plan. Leave unrelated plans alone.
 5. Resume at the first step that lacks current evidence. Evidence is stale if the files or commit it covers have changed. Reuse evidence that still applies.
 
-Check the independent verdicts for the plan and implementation. If a material plan change affects the work ahead, repeat step 3 before that work. If the implementation changes after review, return to step 5 with the updated diff. A status update or the addition of a review result alone does not invalidate a verdict.
+Check the independent verdicts for the plan and implementation and the human approval for the current plan. If a material plan change affects the work ahead, repeat steps 3 and 4 before that work. If the implementation changes after review, return to step 6 with the updated diff. Changes limited to status or evidence records keep the existing verdict and approval valid.
 
 ## Fast Track
 
@@ -46,13 +46,9 @@ Use the request and the target files to decide whether the change qualifies. Eit
 - The change fits the goals of an existing plan.
 - The change affects at most three files. It changes no data, schema, security boundary or deployment behavior.
 
-Make this decision without asking the user to choose a track. Follow step 1 and steps 4 through 9. Skip steps 2 and 3 only when there is no new or materially revised plan. If you rely on a previous plan, verify its independent verdict or obtain one in step 3.
+Keep the plan brief and proportional to the change. Reuse a current plan and its evidence when they cover the work. If no plan covers the work, create one in step 2. Complete independent review and obtain human approval for the applicable plan before implementation.
 
-In step 4, state the change in one sentence. Apply `write-chris-street-style-code`. You do not need a new Before-Edit Brief. Run the repository's native checks. Send the finished diff for independent review in step 5, including when the change has no plan.
-
-In step 8, record the change, its reason, the review verdict and verification results. If the change fits an existing plan, append it to Implementation Notes (Implementation Log in older plans). Otherwise, use `save-session-memory` to write a dated entry.
-
-Reassess the scope if you reach a fourth file or encounter a data, schema, security or deployment change. If the change no longer qualifies, return to step 2. Also return to step 2 if the repository cannot resolve a design question. Use `write-implementation-plan` to record work already done in Implementation Notes.
+Reassess the scope if you reach a fourth file, encounter a data, schema, security or deployment change, or find a design question the repository cannot resolve. If the plan needs a material revision, record work already done in Implementation Notes and repeat steps 3 and 4 before implementing the revised work.
 
 ## Where Things Are Published
 
@@ -93,26 +89,34 @@ Draft the plan with `write-implementation-plan`. Validate it and save it locally
 
 **Done when** the independent verdict covers the current plan and the ready plan is on Builder `origin/main`.
 
-### 4. Implement
+### 4. Human approval of the plan
 
-1. If the change follows the full plan procedure, set the plan status to `in-progress`.
+After step 3 passes, give the requester the reviewed plan at its current revision and the independent review verdict. Ask for explicit approval to implement that revision. Keep implementation on hold until the requester or another human authorized to approve the work approves that plan after review. A prior request to deliver the change, a review verdict, a plan status or silence cannot clear this gate.
+
+If the approver requests material changes, revise and validate the plan, repeat step 3, then request approval of the revised plan. Record the approver, date, approved revision and approval reference in the plan's Implementation Notes (Implementation Log in older plans).
+
+**Done when** the plan records explicit human approval given after independent review of the revision that will guide implementation.
+
+### 5. Implement
+
+1. Confirm steps 3 and 4 cover the current plan, then set its status to `in-progress`.
 2. For a spoke, create the branch or worktree with step 1 of `publish-spoke-changes`.
 3. Apply `write-chris-street-style-code`. Reuse the task's Before-Edit Brief from the plan.
-4. Make the changes in the task. If the work diverges from the plan, use `write-implementation-plan` update mode. Return to step 3 before doing work that depends on a material plan revision.
+4. Make the changes in the task. If the work diverges from the plan, use `write-implementation-plan` update mode. Repeat steps 3 and 4 before doing work that depends on a material plan revision.
 5. Run the planned native checks. Collect their results and the full scoped diff, including new files.
 
 **Done when** the implementation is ready for independent inspection and its native checks pass. For planned work, the diff must match Expected Changes or a dated plan entry.
 
-### 5. Independent implementation review
+### 6. Independent implementation review
 
 1. Assign the complete change to a reviewer who did not implement it or write its fixes. Use the [review handoff](references/coordination.md#independent-review).
 2. Have the reviewer compare the implementation with the requirements and native check results. For code changes, use [Review Code Quality](../review-code-quality/SKILL.md). For documentation, verify the instructions, links and affected workflows.
 3. If the reviewer reports a blocker, the implementer fixes it and reruns affected checks. Send the updated change and results back to the independent reviewer. Repeat until the reviewer reports zero blockers on the current implementation.
-4. Record the verdict. For a spoke, commit the reviewed content on the branch for local verification. Builder commits the reviewed content in step 7.
+4. Record the verdict. For a spoke, commit the reviewed content on the branch for local verification. Builder commits the reviewed content in step 8.
 
 **Done when** the independent verdict covers the implementation that will enter verification. A self-review, passing tests or an unanswered review request cannot clear this step.
 
-### 6. Verify
+### 7. Verify
 
 For an application change, finish these actions before you create any PR, including a draft.
 
@@ -121,29 +125,29 @@ For an application change, finish these actions before you create any PR, includ
 3. Use `write-test-report` to record the results and the candidate commit.
 4. Publish the report in Builder.
 
-If the change has no runnable application, record the specific reason under Verification (Test Plan in older plans). For a fast-track change without a plan, use the dated entry. Keep the native check results.
+If the change has no runnable application, record the specific reason under Verification (Test Plan in older plans). Keep the native check results.
 
 **Done when** the published report identifies the candidate commit, or the change record explains why runtime proof does not apply.
 
-### 7. Publish
+### 8. Publish
 
 Use the publication procedure for the target repository. For a spoke PR, include the local verification evidence. Wait for the required CI checks. Fix failures within scope.
 
-If verification, CI or conflict resolution changes the implementation, repeat step 5 before publishing the update. If an edit affects runtime, repeat the affected checks with `verify-local-app`. Update the report with `write-test-report` before you push again. Merge the PR only after the required checks pass. Verify the merge on the remote.
+If verification, CI or conflict resolution changes the implementation, repeat step 6 before publishing the update. If an edit affects runtime, repeat the affected checks with `verify-local-app`. Update the report with `write-test-report` before you push again. Merge the PR only after the required checks pass. Verify the merge on the remote.
 
 For an authorized deployment, use the supported deployment procedure. Verify the result.
 
 **Done when** Builder `origin/main` contains the change commit or the spoke PR shows `MERGED`. If delivery includes deployment, you must also verify it.
 
-### 8. Record
+### 9. Record
 
 For planned work, record the result of each acceptance criterion in the plan's Outcome. Link the evidence for each result. Set the plan status to `complete`.
 
-Use `save-session-memory` for the dated delivery entry. Link the plan when one exists. Record the proposed closure. Publish the completed plan and dated entry with the phase finalizer. For a small change, follow the [fast-track recording instructions](#fast-track).
+Use `save-session-memory` for the dated delivery entry. Link the plan. Record the proposed closure. Publish the completed plan and dated entry with the phase finalizer.
 
 **Done when** Builder `origin/main` contains the required records.
 
-### 9. Close
+### 10. Close
 
 If a source issue exists and you have authority to update it, follow [Closure](references/closure.md). If there is no source issue, external closure does not apply.
 

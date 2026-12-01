@@ -1,6 +1,6 @@
 interface:
   display_name: "Deliver Change"
-  short_description: "Run the dev loop with independent reviews of plans and changes"
-  default_prompt: "Use $deliver-change to run the dev loop. Obtain independent reviews of the plan and the finished change. Resolve blockers before continuing."
+  short_description: "Run the dev loop with independent reviews and human plan approval"
+  default_prompt: "Use $deliver-change to run the dev loop. Resolve independent plan review blockers, then obtain explicit human approval of the reviewed plan before implementation. Obtain an independent review of the finished change and resolve its blockers before continuing."
 policy:
   allow_implicit_invocation: true
