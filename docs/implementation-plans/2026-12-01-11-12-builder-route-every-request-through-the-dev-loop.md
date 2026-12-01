@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+complete
 
 ## Overview
 
@@ -57,6 +57,18 @@ None.
 - Reason: The dev loop requires an independent verdict before publication.
 - Impact: Publish the reviewed plan and request human approval in step 5.
 
+### 2026-12-01 - Human plan approval
+
+- Change: The requester approved the published plan at bc85e7d1b156b23ce9827bb21a0e2ed1dd559e5c in the current Codex chat.
+- Reason: Step 5 requires explicit human approval after independent review and publication.
+- Impact: Implementation can start for the approved scope.
+
+### 2026-12-01 - Independent implementation review
+
+- Change: The independent reviewer reported ready with zero blockers on AGENTS.md blob cfe2d6d, skill blob add429d, and metadata blob c55d57f at baseline bc85e7d.
+- Reason: The dev loop requires independent review of the finished change.
+- Impact: The reviewed routing was eligible for publication after native checks passed.
+
 ## References
 
 - User request in the current Codex chat to make the dev loop the central skill for every request.
@@ -104,7 +116,10 @@ An agent could interpret central routing as permission to implement a limited re
 
 ## Outcome
 
-Pending.
+- AC-1. Met. The root instructions, skill and discovery metadata direct every Builder and spoke request through the dev loop. Hub validation and all 11 skill consolidation tests passed.
+- AC-2. Met. Independent review confirmed the stop conditions for questions, status, planning, review, inspection, and publish-only requests.
+- AC-3. Met. Independent review confirmed step 5 for standard and fast-track implementation and for material revisions. Builder main reported delivery commit bd1b375ef374d911c156331df997e1718755492b in the remote readback.
+- Runtime proof does not apply to these instruction and metadata files. There is no source issue to close.
 
 ## Project
 
