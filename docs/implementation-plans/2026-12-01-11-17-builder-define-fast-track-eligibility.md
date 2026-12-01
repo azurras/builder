@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+complete
 
 ## Overview
 
@@ -57,6 +57,18 @@ None.
 - Reason: The dev loop requires independent review before plan publication.
 - Impact: The reviewed plan can proceed to step 5 for human approval.
 
+### 2026-12-01 - Human approval
+
+- Change: The requester replied “approved” in this chat for the published plan at 9f18dc50887f2ff406550d2c5792a48e9d1109c2.
+- Reason: Step 5 requires approval after independent review and publication.
+- Impact: Begin full-loop implementation because the change defines a shared workflow gate.
+
+### 2026-12-01 - Implementation review and publication
+
+- Change: Independent reviewer track_implementation_review returned ready with zero blockers on skill blob cacb26d52156ea21eaa9ec7c32aa62e3e56763de.
+- Reason: Review checked the routing examples, limited requests, and escalation against the approved plan.
+- Impact: The reviewed skill was published and verified on Builder main.
+
 ## References
 
 - Current chat request to clarify fast-track and full-loop eligibility.
@@ -101,7 +113,8 @@ File count alone can hide a consequential change. Apply the full-loop triggers b
 
 ## Outcome
 
-Pending.
+- AC-1 met. The independent reviewer classified the label fix and localized fix with test as eligible when all checks pass. The permission change, migration, four-file refactor and uncertain compatibility change require the full loop.
+- AC-2 met. The fourth-file scenario pauses affected work and material revisions repeat steps 3 through 5. A read-only review keeps its limited route. The hub check and all 11 skill consolidation tests passed. The remote readback confirmed [the implementation commit](https://github.com/azurras/builder/commit/d91ecd8678a6e6c8b06855f889a69e6c42a300df).
 
 ## Project
 
