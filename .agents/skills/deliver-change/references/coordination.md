@@ -15,7 +15,7 @@ The reviewer can inspect a local draft or change before publication. Supply the 
 
 Ask the reviewer to give their name, the revision inspected, each blocker's location and required correction, and any warnings or gaps. Require a final verdict of `ready` or `not ready` and a blocker count. When the author fixes a blocker, send the full revised work and updated checks for another review. Continue only after an independent reviewer reports `ready` with zero blockers for the current work.
 
-Record the reviewer's name, revision, verdict and any remaining warnings in the plan's Implementation Notes. After plan review passes, follow [Human approval of the plan](../SKILL.md#4-human-approval-of-the-plan) before implementation.
+Record the reviewer's name, revision, verdict and any remaining warnings in the plan's Implementation Notes. After publishing the reviewed plan, follow [Human approval of the plan](../SKILL.md#5-human-approval-of-the-plan) before implementation.
 
 ## Handoff
 
