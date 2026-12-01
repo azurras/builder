@@ -88,6 +88,7 @@ Use a private staging name with separate tunnel credentials and restricted acces
 
 | Choice | Reason and alternative considered |
 |---|---|
+| Use the full Builder dev loop | The migration changes persistent data, service permissions and production deployment across the website, worker, database and host. These components must transfer together at cutover. |
 | Dedicated Linux VM on the Windows host | Preserves the existing machine and an explicit pre-login startup chain. The inspected computer reports a hypervisor and a running VM management service. Docker Desktop with user sign-in adds a session dependency. A dedicated Linux machine can use the same guest deployment later if availability requires it. |
 | One Compose stack with separate services | The worker and database have distinct permissions, limits, upgrade and recovery needs. A single container couples their failure and storage lifecycles. |
 | Build once in CI and promote by digest | Removes the production compiler/build cache dependency. Retains source SHA, CI gating, candidate restore, promotion checks and an independently recoverable release agent. |
@@ -143,6 +144,18 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** The revised cutover sequence and recovery drills cover startup writes. The media tests cover queue entries and undo records created before the copy, including reverse migration, empty-host recovery and stale-file rejection.
 - **Impact:** The plan is ready for implementation to begin with the read-only inventory. Capacity, recovery objectives, rehearsal results and owner authorization still gate production cutover.
 
+### 2026-12-01 - Correct the delivery track and implementation handoff
+
+- **Change:** Recorded the full dev loop under Decisions. This entry corrects the earlier note titled “Record independent approval after both fixes.” That verdict established technical readiness. Human approval to implement is pending.
+- **Reason:** Builder now requires the delivery track and its rationale in the plan. Step 5 requires an authorized person to approve the published revision after independent review.
+- **Impact:** Task 1 can begin after the approval record is complete. Production cutover retains its separate rehearsal and owner-authorization requirements.
+
+### 2026-12-01 - Record technical readiness under the current dev loop
+
+- **Change:** Independent reviewer `/root/independent_migration_review` returned `ready` with zero blockers on plan blob `bd43384c0d3aadf5bbcc9e788e2e27318860977b` against Builder `5a7acd55` and application `8c810a83`.
+- **Reason:** The reviewer confirmed the full dev loop decision and the human approval procedure, verified the cutover and Music recovery safeguards, and passed the native plan validator and diff check.
+- **Impact:** The reviewed plan is ready to publish. Implementation awaits explicit human approval of the published revision under step 5.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
@@ -153,7 +166,7 @@ For routine candidate proof use the exact test profile and disposable loopback M
 
 ## Tasks Instructions
 
-Execute these tasks after implementation is authorized. Use the inspected base below for all Inspection fields. Refresh the base before each slice. If the feature contract changed, update its inventory and tests before editing. Record the result of each exit check in the living plan. Give independently shippable changes their own linked plan, implementation review and test report.
+Before Task 1, obtain explicit human approval to implement the independently reviewed, published plan revision. Record the approver, date, approved revision and approval reference in Implementation Notes. A material revision requires another independent review, publication and human approval before the affected work begins. Use the inspected base below for all Inspection fields. Refresh the base before each slice. If the feature contract changed, update its inventory and tests before editing. Record the result of each exit check in the living plan. Give independently shippable changes their own linked plan, implementation review and test report.
 
 ### Task 1 - Baseline the running service and agree on acceptance limits
 
