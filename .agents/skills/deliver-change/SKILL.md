@@ -15,8 +15,8 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 
 | Request | Procedure | Stop when |
 |---|---|---|
-| Deliver, fix or build something small | Use the [fast track](#fast-track). | You reach the completion condition from step 1. |
-| Deliver, fix or build any other change | Follow steps 1 through 11. | You reach the completion condition from step 1. |
+| Implementation meets every fast-track condition | Use the [fast track](#fast-track). | You reach the completion condition from step 1. |
+| Any other implementation, including uncertain cases | Follow steps 1 through 11. | You reach the completion condition from step 1. |
 | Question or status check | Answer from the available facts. Use read-only inspection when evidence is needed. | You provide the answer or report the current status. |
 | Publish only | Use the applicable publication skill for existing work. Confirm its scope, authority and required evidence. | You verify the requested publication or report the specific gate that prevents it. |
 | Plan only | Follow steps 1 through 4. | You publish the independently reviewed plan. |
@@ -45,14 +45,26 @@ Check the independent verdicts for the plan and implementation and the human app
 
 ## Fast Track
 
-Use the request and the target files to decide whether the change qualifies. Either condition is sufficient.
+Choose the track in step 1 for the whole requested outcome. Recheck it when resuming implementation or when the diff grows. Record the track and a brief reason in the plan.
 
-- The change fits the goals of an existing plan.
-- The change affects at most three files. It changes no data, schema, security boundary or deployment behavior.
+Use the **full dev loop** for any change to persistent data or schema, security or permissions, public interfaces or compatibility, build or deployment behavior, or shared workflow gates. Also use it when changes across components must ship together.
 
-Keep the plan brief and proportional to the change. Reuse a current plan and its evidence when they cover the work. If no plan covers the work, create one in step 2. Complete independent review and obtain human approval for the applicable plan before implementation.
+Otherwise, use the **fast track** only when all of these conditions hold.
 
-Reassess the scope if you reach a fourth file, encounter a data, schema, security or deployment change, or find a design question the repository cannot resolve. If the plan needs a material revision, record work already done in Implementation Notes and repeat steps 3 through 5 before implementing the revised work.
+- The request has one bounded outcome in one repository.
+- At most three deliverable files change. Count source, tests, configuration, documentation and generated files that form part of the deliverable. Count a rename once. Exclude routine updates to the plan, report, session memory and their indexes.
+- The design is known, and a concrete check can verify the outcome.
+- Reverting the scoped change will undo its effects.
+
+Use the full loop if any condition fails or remains uncertain. Both tracks follow steps 1 through 11, including independent plan and implementation reviews, publication of the reviewed plan, step 5 human approval and applicable runtime checks. Keep a fast-track plan brief. In a full-loop plan, describe affected boundaries, dependencies, verification and recovery in the detail the work requires. Either track can reuse a plan and evidence that still cover the work.
+
+| Change | Track and reason |
+|---|---|
+| Correct a label, or fix a local bug in one source file and add its regression test | Fast track when the fix is known, reversible and meets the other conditions. The test counts toward the three files. |
+| Change one permission rule already covered by a plan, or introduce a schema migration | Full loop because the change affects access or stored data. |
+| Refactor four files, or change a public response whose compatibility is uncertain | Full loop because the refactor exceeds the file limit or the response affects a public interface. |
+
+If a fast-track change grows to a fourth deliverable file or otherwise stops qualifying, pause the affected implementation. Record what changed and update the existing plan for the full loop. Repeat steps 3 through 5 before doing work that depends on a material revision.
 
 ## Where Things Are Published
 
