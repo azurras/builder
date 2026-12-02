@@ -246,6 +246,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** The failing assertion waited for both common-pool tasks to enter a latch. The same targeted test passed on the two-CPU guest with common-pool parallelism explicitly set to two.
 - **Impact:** Keep the full Linux Java suite result open. Give the competing-moves fixture independent workers and verify the intended race on a constrained guest before adding the whole suite as a CI gate.
 
+### 2026-12-02 - Record Linux Java and browser-side test results
+
+- **Change:** PR #1646 passed the hosted Linux image job and merged as 146000a931560e480c47ca489fac7cd99671629f. The Survive race fixture now has a dedicated two-thread executor in local commit 71da6d78f724d79540a52beeb299e7352e3e8e21. Independent review returned ready with zero blockers on the fixture.
+- **Reason:** The previous fixture could wait for two workers on a two-CPU guest with only one available common-pool worker. The fix keeps the original mutation and persistence assertions.
+- **Impact:** The two-CPU Linux rerun had zero failures across 126 library tests and 2,245 website tests, with 155 website skips. Node 24.23.0 passed all 492 JS tests after the read-only harness provided writable temporary storage. The fixture fix remains a local commit. Main-branch CI for 146000a9 must pass before the existing Windows poller deploys that merge.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
