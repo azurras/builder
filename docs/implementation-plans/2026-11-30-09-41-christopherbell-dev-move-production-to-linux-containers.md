@@ -168,6 +168,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** Production is healthy on an older release. Its deployer points to missing source and backup directories on the retiring drive. The independent backup destination and peak capacity are unverified.
 - **Impact:** Use C: for inventory and isolated fixtures. All 15 live migrations match source. Preserve additive runtime records during restore. Keep Task 1 open until a retained storage layout, independent backup destination and recovery limits are established.
 
+### 2026-12-02 - Record retained storage and fixture restore
+
+- **Change:** Checked retained storage and ran a disposable MongoDB archive/restore on C:. The restored copy matched the collection names, document counts and normalized indexes for all 17 fixture collections. Dump took 0.06 seconds and restore took 0.52 seconds for a 3,915-byte archive. Both fixture listeners and temporary database state were removed.
+- **Reason:** The initial comparison failed with the application still running and without index normalization. The repeat stopped the fixture writer and compared indexes by name. The timings establish a local tooling check for a tiny dataset.
+- **Impact:** C: is the proposed local VM volume with about 1.26 TiB free at observation. B: is a separate internal disk on the same host. No USB backup disk or SMB mapping was visible. Task 1 still needs an off-host destination and a representative restore to establish recovery limits.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
