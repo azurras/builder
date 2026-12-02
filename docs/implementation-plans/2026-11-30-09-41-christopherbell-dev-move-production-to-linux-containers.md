@@ -198,6 +198,30 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** Task 6 now writes backups to protected storage on C: and restores from that location into an empty guest.
 - **Impact:** The owner's local backup decision applies. Empty-guest recovery remains to be demonstrated on Linux.
 
+### 2026-12-02 - Record Ubuntu and Docker rehearsal startup
+
+- **Change:** Installed Ubuntu 24.04.5 LTS on the isolated Generation 2 Hyper-V rehearsal VM on C:. Installed Docker Engine 29.10.1 and Compose 5.8.1. The guest uses the Default Switch, SSH key authentication and a loopback-only HTTP fixture. Configured the VM to start with Hyper-V and shut down gracefully.
+- **Reason:** The native console helper could not launch from the retired workspace. The verified Ubuntu image and unattended installer completed on the rehearsal virtual disk. The Docker smoke container passed.
+- **Impact:** The private fixture returned its expected body after Docker daemon restart and after guest reboot. A changed boot ID and the pinned SSH identity confirmed the guest restart despite its DHCP address changing. Windows cold boot before sign-in, persistent writer fencing and the full Linux application restore remain unverified.
+
+### 2026-12-02 - Record Linux maintenance and archive restore proof
+
+- **Change:** Verified the disposable writer ran when admitted and skipped under a maintenance hold or when its volume marker was absent. After a guest reboot the hold persisted, the writer stayed blocked and the private HTTP fixture recovered. Restored the checksum-verified C: archive into MongoDB 8.3.2, FCV 8.3, in a network-disabled container using temporary memory-backed storage.
+- **Reason:** The initial restore exceeded the 512 MiB test filesystem once MongoDB reserved its minimum index-build free space. A 1 GiB allocation allowed the restore to complete without changing MongoDB limits.
+- **Impact:** The successful run took 1.85 seconds including transfer. It had 14 collections, 126 indexes, 15 applied migrations, one TARGET_ACTIVE record and one saved Survive world. The restore container was removed. This evidence covers MongoDB and a boot guard fixture. The production app writer fence, full feature matrix and Windows startup before sign-in still need proof.
+
+### 2026-12-02 - Record Linux application and admin smoke checks
+
+- **Change:** Ran the committed website artifact at 8c810a8384c405d6caf70afcea55a31b66c51ca4 on Linux with Java 25, as a non-root read-only container. A dedicated internal Docker network and shared namespace exposed only the test database on 127.0.0.1:27029. Public routes were checked through a temporary loopback relay and SSH tunnel.
+- **Reason:** Actuator reported the expected build SHA and readiness UP. A fixture administrator signed in on desktop and saw Reports, Users and Operations. At 390 pixels the legacy Command Center link reached the combined page without horizontal overflow. Shared Folder was disabled in this run.
+- **Impact:** Linux JVM startup, disposable test migrations and the basic signed-in admin journey passed. Both containers, their private network, the relay and fixture credentials were removed. A reproducible Linux-built image, full feature parity and production writer admission are pending.
+
+### 2026-12-02 - Record managed Linux image candidate
+
+- **Change:** Added the managed Linux image and Git-backed build command in application commit 6127aa870726b6e27bb845f8c0a7c8db663ccaa6. The independent reviewer returned ready with zero blockers on the staged files that entered that commit.
+- **Reason:** The build must exclude workstation data, derive source and revision from one Git object, and supply the existing managed release metadata at startup.
+- **Impact:** The exact committed image passed Linux build, runtime and negative metadata tests. See the [candidate report](../test-reports/2026-12-02-09-05-christopherbell-dev-build-a-managed-linux-site-image-from-git.md). CI, merge and production deployment are pending.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
