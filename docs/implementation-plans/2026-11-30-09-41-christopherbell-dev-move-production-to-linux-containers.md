@@ -16,7 +16,7 @@ The production runbook binds the web app, MongoDB, tunnel, media worker and rele
 ## Goals
 
 - Preserve public, account, admin and scheduled behavior, on-disk state and feature switches (AC-1, AC-3 through AC-7).
-- Recover from host restarts, failed releases and lost storage with evidence an operator can read (AC-2, AC-8 through AC-11).
+- Recover from host restarts, failed releases and loss of the guest while C: remains available with evidence an operator can read (AC-2, AC-8 through AC-11).
 - Move traffic once, establish a single writer and prove the running release before retiring Windows services (AC-10 through AC-12).
 
 ## Non Goals
@@ -24,7 +24,7 @@ The production runbook binds the web app, MongoDB, tunnel, media worker and rele
 | Exclusion | Reason |
 |---|---|
 | UI redesign, product removals, enabling optional features or a database major upgrade | These would obscure regressions caused by moving platforms. The existing unified admin interface and site CSS are acceptance fixtures. |
-| A second physical host, cloud migration or Kubernetes deployment | The requested topology retains Windows startup on the current machine. A second location for backups addresses loss of that machine. |
+| A second physical host, cloud migration or Kubernetes deployment | The requested topology retains Windows startup on the current machine. The owner selected local backups on C: and accepts the shared hardware failure risk. |
 | Provisioning, production access changes, copying live data or switching traffic during planning | The current request ends at the reviewed and published plan. Future implementation and cutover are distinct actions. |
 
 ## Requirements
@@ -72,7 +72,7 @@ Collect a Windows baseline and replay the same fixture data, roles and normal en
 | Survive | Load a saved character and world, resume a session, exercise supported multiplayer/combat and reconnect flows, check progression after restart. Compare the features present in the baseline. |
 | Unified Back Office and Command Center | Open existing deep links, compare every admin tab and tool against the Windows inventory with current site CSS, verify unauthorized and signed-in roles, health, release SHA, physical CPU/GPU/disk/memory/temperature availability, trend history, plain log search/pagination, restart and power cancellation. |
 | Shared Folder | Browse, upload/resume, concurrent mutation, download/range, rename/move/delete/recycle/restore, quotas/free space, preview, audit and permission failures. Compare bytes and metadata for case, Unicode and long names. |
-| Music, Radio and media | Browse catalog, scan, artwork, playlists, stream/seek, radio tick, transcode known samples, cancel or restart a running job. Queue tracks and make an undoable metadata edit on the source before copy. After transfer, play the queued item and undo the edit using the preserved backup. Repeat on separate fixtures for reverse migration and blank-host restore. A changed source must retain its conflict. Compare formats and timing tolerance. Exercise combined backend, frontend, Music and Shared Folder flags including fully disabled. |
+| Music, Radio and media | Browse catalog, scan, artwork, playlists, stream/seek, radio tick, transcode known samples, cancel or restart a running job. Queue tracks and make an undoable metadata edit on the source before copy. After transfer, play the queued item and undo the edit using the preserved backup. Repeat on separate fixtures for reverse migration and empty-guest restore. A changed source must retain its conflict. Compare formats and timing tolerance. Exercise combined backend, frontend, Music and Shared Folder flags including fully disabled. |
 | Federation, email and public discovery | Verify stable actor URLs and key fingerprints, WebFinger/NodeInfo, local delivery/inbox/outbox fixtures and retry/idempotence, allowed peers and outbound time fence. Match current switches. Use sink mail and a test peer in isolated environments. |
 | Operations | Install/verify startup, deploy, auto-status/diagnostics, backup/restore, migration and inventory, rollback, ops requests, sensors, media tooling and credential rotation. Map every additional prod.cmd verb from source with its use case, permissions, failure and Linux equivalent. |
 
@@ -80,7 +80,7 @@ Collect a Windows baseline and replay the same fixture data, roles and normal en
 
 Record effective production values by name, location, reader, rotation owner and a non-secret identity check. Include database credentials, JWT signing, federation encryption/key material, SMTP, connector and GitHub credentials. Deliver secrets as protected mounted files or service credentials with the minimum reader set. Restore existing signing/encryption material before first use. Test rotation, expiry, revocation and recovery in staging. Store recovery material outside the VM, encrypted under separately recoverable keys.
 
-Pre-copy large immutable files while Windows serves. During an approved write freeze, drain requests, queues, app schedulers, worker, external file editors, deployments and database writers. Record the fence and last completed jobs. Take a consistent logical Mongo archive plus all required filesystem state. Final-sync changes and deletions using a dry-run manifest before applying them to the destination. Include file sizes, hashes, application IDs, timestamps, ownership mapping, private jobs and retention. Classify each cache as durable or reproducible. Rebuild only those proven reproducible. Music revision tokens include the filesystem file key, which can change on copy even when contents and timestamps match. Capture source path, durable track ID, observed revision and content hash while fenced. Before writer admission, match each proven unchanged destination file to its new revision. Update a stored reference only if it matched the source revision before copy and the destination content hash matches. Reconcile catalog entries, persisted radio queue revisions, eligible metadata undo records, backup file references and other disk-bound references identified in discovery. Preserve prior conflicts and the original undo deadline. Record the transformation in a scoped, idempotent ledger. Apply and verify the same procedure for reverse migration and empty-host restore. Halt on ambiguous identity or unexplained divergence. Fail on unexplained skipped files, stale data, case collisions or incompatible permissions. Validate the destination before opening it to writes. Treat VM snapshots as a convenience. Independently restore an encrypted off-host backup to an empty guest.
+Pre-copy large immutable files while Windows serves. During an approved write freeze, drain requests, queues, app schedulers, worker, external file editors, deployments and database writers. Record the fence and last completed jobs. Take a consistent logical Mongo archive plus all required filesystem state. Final-sync changes and deletions using a dry-run manifest before applying them to the destination. Include file sizes, hashes, application IDs, timestamps, ownership mapping, private jobs and retention. Classify each cache as durable or reproducible. Rebuild only those proven reproducible. Music revision tokens include the filesystem file key, which can change on copy even when contents and timestamps match. Capture source path, durable track ID, observed revision and content hash while fenced. Before writer admission, match each proven unchanged destination file to its new revision. Update a stored reference only if it matched the source revision before copy and the destination content hash matches. Reconcile catalog entries, persisted radio queue revisions, eligible metadata undo records, backup file references and other disk-bound references identified in discovery. Preserve prior conflicts and the original undo deadline. Record the transformation in a scoped, idempotent ledger. Apply and verify the same procedure for reverse migration and empty-guest restore. Halt on ambiguous identity or unexplained divergence. Fail on unexplained skipped files, stale data, case collisions or incompatible permissions. Validate the destination before opening it to writes. Treat VM snapshots as a convenience. Independently restore an encrypted backup from C: to an empty guest.
 
 Use a private staging name with separate tunnel credentials and restricted access. Suppress production email, federation delivery, imports, deployment requests, telemetry callbacks and scheduled mutations there. At cutover, persist the Windows fence across reboot. Route the public hostname to a maintenance responder that cannot access production state. Verify the connector and the intended image on an isolated clone. Overlapping connectors for one tunnel cannot reliably select an origin. Once the final restore is verified and all source writers are fenced, durably record Linux ownership and the release identity before admitting any process that could change the live target. MongoMigrationRunner acquires a database lease at site startup. From the handoff onward, including an interrupted start, use post-transfer recovery even if no user request succeeded. Keep Windows recoverable and fenced during the agreed observation window.
 
@@ -118,7 +118,7 @@ Use a private staging name with separate tunnel credentials and restricted acces
 | AC-7 | Through restricted ingress, test trusted and untrusted forwarded addresses, secure cookies/HSTS, redirect URLs, IP limiting, SMTP sink, authenticated discovery and configured peers. Pause/restart job owners and inspect claims, retries and external delivery counts. |
 | AC-8 | Drive the release timer through unchanged main, requests-only, missing CI, failing CI, CI-green main, wrong digest, concurrent poll and candidate failure. Only the verified release promotes. GitHub deployment status, active manifest, Command Center and actuator agree on the expected SHA for an application release. |
 | AC-9 | Interrupt promotion before and after publication, expire a token, lose registry access and cause a schema incompatibility. Confirm current cached image, durable hold, bounded retries, actionable diagnostics, and enforcement of the compatible rollback path. |
-| AC-10 | Restore data, files, credentials and active/previous image manifests on an empty VM without access to its predecessor. Measure restore time, newest recoverable write and capacity. Compare normal and peak web latency, media throughput, backup duration and resource headroom with Task 1 thresholds. |
+| AC-10 | Restore data, files, credentials and active/previous image manifests on an empty VM without access to its predecessor VM, using the protected archive on C:. Measure restore time, newest recoverable write and capacity. Compare normal and peak web latency, media throughput, backup duration and resource headroom with Task 1 thresholds. |
 | AC-11 | On representative data, interrupt both sides of the ownership handoff and interrupt live application startup before any HTTP response. Prove the correct recovery branch each time. Fail back after unique Linux file and DB changes. The recovered authority retains both, serves the expected SHA, and has exactly one scheduler, worker and release agent set. Repeat the agreed checks at authorized production cutover. |
 | AC-12 | Verify this plan's published Git blob. For later implementation, complete native checks before starting the committed candidate. Publish the candidate test report in Builder before opening any PR, including a draft, and rerun affected checks after runtime edits. At closeout read readiness, public content and actuator identity through the actual domain and record the agreed observation results. |
 
@@ -173,6 +173,30 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Change:** Checked retained storage and ran a disposable MongoDB archive/restore on C:. The restored copy matched the collection names, document counts and normalized indexes for all 17 fixture collections. Dump took 0.06 seconds and restore took 0.52 seconds for a 3,915-byte archive. Both fixture listeners and temporary database state were removed.
 - **Reason:** The initial comparison failed with the application still running and without index normalization. The repeat stopped the fixture writer and compared indexes by name. The timings establish a local tooling check for a tiny dataset.
 - **Impact:** C: is the proposed local VM volume with about 1.26 TiB free at observation. B: is a separate internal disk on the same host. No USB backup disk or SMB mapping was visible. Task 1 still needs an off-host destination and a representative restore to establish recovery limits.
+
+### 2026-12-02 - Record C drive backup destination
+
+- **Change:** The owner chose C: for the migration backup in this chat. Use a protected directory outside the VM and its virtual disks. Keep A: excluded.
+- **Reason:** There is no designated off-host backup destination. The owner explicitly chose local storage.
+- **Impact:** Rehearse recovery into an empty guest from a verified C: archive. The VM and backup share the physical disk. Recovery from loss of C: is outside the approved backup scope.
+
+### 2026-12-02 - Record initial MongoDB archive on C drive
+
+- **Change:** Created a 6,910,300-byte online MongoDB archive in the protected migration backup directory on C:. The archive passed the native restore dry run. Recomputing SHA-256 matched the saved sidecar.
+- **Reason:** The owner selected C: for backup. This initial capture establishes the local backup path and verifies that MongoDB tools can read the archive.
+- **Impact:** Use a new backup during the cutover write freeze. The online archive does not establish a consistent cutover point, empty-guest recovery time or filesystem parity.
+
+### 2026-12-02 - Record successful isolated production archive restore
+
+- **Change:** Restored the verified C: production archive into a disposable MongoDB instance on a non-production loopback port and a separate restore namespace.
+- **Reason:** An actual restore verifies more than a dry run. MongoDB restored the archive in 2.25 seconds. The restored copy had 14 collections, 126 indexes, 15 applied migrations, one TARGET_ACTIVE ledger entry and one saved Survive world.
+- **Impact:** The documented local archive is recoverable in the Windows rehearsal. Both fixture processes and the temporary database files were removed. Linux guest setup, write-freeze timing, media parity and full service recovery remain to be measured.
+
+### 2026-12-02 - Record independent review of local backup scope
+
+- **Change:** The independent reviewer returned ready with zero blockers on blob 628d84454cdb22a99d6a85ce7722dca338e083ec.
+- **Reason:** Task 6 now writes backups to protected storage on C: and restores from that location into an empty guest.
+- **Impact:** The owner's local backup decision applies. Empty-guest recovery remains to be demonstrated on Linux.
 
 ## References
 
@@ -279,11 +303,11 @@ Required skill: write-chris-street-style-code
 | Files | docs/operations/mongodb-backup-restore.md, mongodb-migrations.md, mongodb-collection-catalog.md and scheduled-writers.md in docs/operations/, ops/production/windows/modules/Production.DomainCollections.psm1, Production.WriterStart.psm1 and ops/production/windows/scripts/. Port orchestration under ops/production/linux/. |
 | Symbols | Get-MongoInventory, DomainCollectionManifest.js, V015, TARGET_ACTIVE, domain schema direction, candidate clone allowlist, durable cutover owner and leases. |
 | Inspection | Windows verifies archive SHA, dry run and actual restore to an exact generated clone. Schema-direction and writer-start guards control which binary may run. |
-| Behavior | Port backup, inventory, verifiable restore and cleanup, guarded schema publication and restart recovery. Map every protected ledger, manifest, role, service account, credential and volume. Test durable ownership after guest crash. Configure encrypted off-host backups with retention, expiry alerts, separate key recovery and restore drills. |
+| Behavior | Port backup, inventory, verifiable restore and cleanup, guarded schema publication and restart recovery. Map every protected ledger, manifest, role, service account, credential and volume. Test durable ownership after guest crash. Configure encrypted backups in protected storage on C: outside the VM with retention, expiry alerts, separate key recovery and restore drills. |
 | Invariants | Keep one authoritative writer set. Preserve migration history and catalog/index definitions, rollback eligibility and exact database scope. A failed check retains the prior verified backup. Production data restoration needs separate approval. |
 | Boundary/API | DB, filesystem and key manifests share a recorded freeze point. Keep test-profile bootstrap separate from guarded release-candidate clones. |
 | Effects and failures | Use minimum-privilege credentials per role, with maintenance identity for migration. On mismatch stop unready, retain evidence and verify the exact cleanup target. Prevent TTL/background expiry from invalidating comparisons by measuring/controlling it within the consistency boundary. |
-| Tests and evidence | Use representative disposable fixtures for normal tests. Rehearse a separately authorized restricted backup restore on an empty host with no external delivery. Compare metadata, seeded identities, hashes, keys and file access. Reconcile and exercise pre-copy music queue and undo fixtures on a fresh filesystem. Verify a second run leaves the same mapping and any unexplained conflict blocks admission. |
+| Tests and evidence | Use representative disposable fixtures for normal tests. Rehearse a separately authorized restricted backup restore in an empty guest with no external delivery. Compare metadata, seeded identities, hashes, keys and file access. Reconcile and exercise pre-copy music queue and undo fixtures on a fresh filesystem. Verify a second run leaves the same mapping and any unexplained conflict blocks admission. |
 | Verification | Intentionally omit a fixture index and file, corrupt a backup, interrupt each schema transition and restart. Each failure blocks admission or resumes from recorded safe state. Verify compatible and incompatible recovery (AC-6, AC-9, AC-10, AC-11). |
 
 ### Task 7 - Automate verified deployment, delegated requests and ingress
@@ -322,14 +346,14 @@ Required skill: write-chris-street-style-code
 
 | Field | Contract |
 |---|---|
-| Dependencies | Task 8 passing report, owner-approved production window, named duty operator, off-host recovery access and explicit go/no-go. |
+| Dependencies | Task 8 passing report, owner-approved production window, named duty operator, access to the protected C: backup and explicit go/no-go. |
 | Files | docs/operations/linux-production.md, docs/operations/windows-production.md, .github/workflows/production-watch.yml and Builder plan/report records. |
 | Symbols | Write freeze, final archive/checksum manifest, first Linux write, connector route, active writer count, release identity, observation window. |
 | Inspection | Current Windows services and deployment poller start unattended. They need a persistent inhibit during the rollback window to prevent split writes after reboot. |
 | Behavior | Pre-copy, announce maintenance, fence traffic and writers on Windows, disable automatic reactivation and attest zero writers. Take final consistent archive and delta. Restore and compare. Switch ingress to the isolated maintenance responder. Verify routing there and prove the candidate SHA against the clone. Persist Linux ownership before releasing the live target fence for any app, migration process or worker. Start the live app behind maintenance with external actions held. Verify live readiness and SHA, admit user traffic, then enable the baseline job owners, delivery and deployment. Validate from outside and via authenticated journeys. |
 | Invariants | Every acknowledged write has one authoritative home. Preserve rollback artifacts, secret custody and a single connector destination. Keep external health and operator diagnostics during transition. |
 | Boundary/API | Operators and users keep the existing domain and normal entry points. Production closure requires public actuator identity, ready state, scoped login/admin smoke and intact operations. |
-| Effects and failures | If an exit criterion fails, invoke the stage-specific recovery below. Make the retirement decision only after soak, job cycles, a subsequent successful automatic deployment and off-host restore evidence. |
+| Effects and failures | If an exit criterion fails, invoke the stage-specific recovery below. Make the retirement decision only after soak, job cycles, a subsequent successful automatic deployment and empty-guest restore evidence. |
 | Tests and evidence | Monitor request errors, job lag/duplicates, media queue, disk growth, backup age, release alerts, email/federation and physical metrics against baseline. Record any corrective action and its retest. |
 | Verification | Record each AC result and evidence, including signed-out startup on the actual host in an authorized window. Archive fallback configurations, remove old services/credentials only with owner authorization and verify final traffic/backup/alerts (AC-2, AC-7 through AC-12). |
 
@@ -339,7 +363,7 @@ Builder owns this planning record on `main`, inspected at `d255f4f8f998a0175fe78
 
 ## Assumptions
 
-- The intended production host can dedicate a guest and a separate backup destination. The inspected computer reports about 32 GiB installed RAM, a present hypervisor and a running Hyper-V VM management service. Verify host identity, peak free resources and actual storage throughput in Task 1.
+- The intended production host can dedicate a guest and a protected backup directory on C: outside the guest. The inspected computer reports about 32 GiB installed RAM, a present hypervisor and a running Hyper-V VM management service. Verify host identity, peak free resources and actual storage throughput in Task 1.
 - Existing URLs, credentials, enabled flags and externally used file access are compatibility requirements. Confirm effective settings, external shares/mounts, client apps and backup retention with their owners. Repository defaults describe supported behavior only.
 - Existing application tests are useful behavioral fixtures. Windows-only tests can remain for their platform, but a skipped test cannot establish Linux parity. Replace each platform-only proof with a comparable Linux check or an observed host-adapter result.
 
@@ -358,7 +382,7 @@ Builder owns this planning record on `main`, inspected at `d255f4f8f998a0175fe78
 2. **While maintenance serves traffic and before the ownership handoff.** Hold both origins and all external jobs. Require positive evidence that the Windows fence held since the final copy, the handoff never committed and no live Linux app, migration or worker was admitted. If any evidence is missing, use step 3. Restore the old route, remove only the Windows hold, verify identity and resume its writers.
 3. **Once Linux ownership is recorded, a live writer start is attempted, or the boundary is uncertain.** Stop admission and drain/fence all writers. Preserve a verified backup of Linux DB, files, private jobs, keys and release state. Reconcile outbound delivery cursors and pending host actions. Recompute destination revision mappings from verified content and test pre-transfer media references on the recovery target before resuming service. Prefer forward repair. If Windows must resume, rehearse reverse restore to a clean compatible target, verify new DB and file writes and identities, then transfer routing and writer ownership. An earlier Windows copy alone cannot recover those writes. Production data replacement requires explicit authorization.
 4. **After an incompatible schema migration.** Keep the service unready and retain backup, ledger, locks and prior release metadata. Use the guarded forward-recovery procedure. An older binary may resume only after a verified compatible data restore and an authorized decision on the resulting recovery point.
-5. **After total guest or host loss.** Provision a replacement from the recorded configuration, retrieve secrets from independent custody, restore the last consistent off-host backup, verify manifests and reconcile disk-bound revision references, run guarded startup and attach the tunnel. Measure restored write timestamp and elapsed recovery time. Close recovery only after external health, SHA, authenticated smoke and unique writer ownership pass.
+5. **After guest loss with C: intact.** Provision a replacement from the recorded configuration, retrieve secrets from protected storage outside the guest, restore the last consistent backup from C:, verify manifests and reconcile disk-bound revision references, run guarded startup and attach the tunnel. Measure restored write timestamp and elapsed recovery time. Close recovery only after external health, SHA, authenticated smoke and unique writer ownership pass.
 
 ## Risks
 
@@ -370,7 +394,7 @@ Builder owns this planning record on `main`, inspected at `d255f4f8f998a0175fe78
 | Proxy topology changes client identity or session/federation continuity. | Check direct and connector paths, forwarded headers, cookie and actor key continuity, rate limits and mail delivery. Gate routing on the result. |
 | A timer, worker or connector reactivates on the old host. | Use a persistent hold, disable its startup path, monitor owner identities and rehearse a reboot with both systems present. |
 | Root cause is hidden in privileged logs, or diagnostics leak private data. | Use an operator account to inspect an injected failure and scan exported evidence for fixture secrets and personal data. Maintain protected raw logs with explicit access and retention. |
-| One physical host fails or the selected restore exceeds the outage allowance. | Keep encrypted backups and keys in independent custody, retain an offline runbook and demonstrate recovery on an empty replacement. Revisit hosting if measured availability falls outside the owner's limits. |
+| C: fails or the selected restore exceeds the outage allowance. | Keep encrypted backups and recovery keys outside the guest. Demonstrate recovery on an empty guest while C: is available. Loss of C: can destroy both copies. |
 
 ## Outcome
 
