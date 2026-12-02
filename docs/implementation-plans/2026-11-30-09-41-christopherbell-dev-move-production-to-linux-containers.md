@@ -252,6 +252,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** The previous fixture could wait for two workers on a two-CPU guest with only one available common-pool worker. The fix keeps the original mutation and persistence assertions.
 - **Impact:** The two-CPU Linux rerun had zero failures across 126 library tests and 2,245 website tests, with 155 website skips. Node 24.23.0 passed all 492 JS tests after the read-only harness provided writable temporary storage. The fixture fix remains a local commit. Main-branch CI for 146000a9 must pass before the existing Windows poller deploys that merge.
 
+### 2026-12-02 - Record Shared Folder and Survive Linux proof
+
+- **Change:** Rebased the Survive concurrency fixture fix to 693f243. Linux Java suites and image smoke passed on the exact candidate. Opened PR #1647 with the [published report](../test-reports/2026-12-02-15-27-christopherbell-dev-give-the-survive-race-test-two-dedicated-workers.md). In a separate candidate run, enabled Shared Folder and used a read-only app container with disposable writable storage.
+- **Reason:** The portable private boundary rejects a direct mount point as its configured root. The initial fixture failed to start. Pre-created subdirectories beneath the mounted parent allowed readiness while retaining the boundary checks.
+- **Impact:** A signed-in test administrator saw the Shared Folder audit and recycle panels and could list a seeded file. The mobile Command Center redirect also passed. Fixture credentials, temporary relay, containers and private network were removed. Preserve the parent-mount layout in production and test worker, upload and download flows separately.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
