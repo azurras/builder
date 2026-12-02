@@ -234,6 +234,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** The scheduled task was healthy but both configured deployment paths pointed to the retiring A: drive.
 - **Impact:** The Windows delivery path can advance while Linux rehearsal continues. The image merge uses the existing Windows runtime and does not switch production traffic to Linux.
 
+### 2026-12-02 - Record parallel Linux image CI proof
+
+- **Change:** Added a parallel Linux image verification job to CI Build in application commit 338b07d0461511c2c1be57cbb65ff60c38095ac4. The existing Windows job remains in the workflow. Independent review returned ready with zero blockers.
+- **Reason:** The Linux runner must exercise the supported Git-backed image build and check the image revision, managed release metadata and non-root UID.
+- **Impact:** The committed workflow command and resulting application passed in the rehearsal VM. The [test report](../test-reports/2026-12-02-15-11-christopherbell-dev-check-the-linux-image-in-ci.md) is published. PR #1646 awaits hosted CI and deployment-aware merge. Public production was confirmed UP on the image recipe merge 6235c95 before queuing this PR.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
