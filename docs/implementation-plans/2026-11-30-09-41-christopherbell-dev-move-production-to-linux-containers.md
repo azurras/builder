@@ -258,6 +258,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** The portable private boundary rejects a direct mount point as its configured root. The initial fixture failed to start. Pre-created subdirectories beneath the mounted parent allowed readiness while retaining the boundary checks.
 - **Impact:** A signed-in test administrator saw the Shared Folder audit and recycle panels and could list a seeded file. The mobile Command Center redirect also passed. Fixture credentials, temporary relay, containers and private network were removed. Preserve the parent-mount layout in production and test worker, upload and download flows separately.
 
+### 2026-12-02 - Record Linux upload finalization blocker
+
+- **Change:** The signed-in Linux rehearsal downloaded a seeded file and matched its bytes. Upload session creation returned 201 and the chunk write returned 200. Completion returned 503. A repeat with both directories beneath one mount and executable temporary storage still failed to publish the upload.
+- **Reason:** PortableSharedFolderPrivateBoundary.moveOut rejects production path-based moves unless a retained provider mutation capability is available. The test-only path move is a fixture seam. A Linux production mutation boundary needs its own implementation and parity checks.
+- **Impact:** Shared Folder upload finalization remains a cutover blocker. Keep the current failure behavior and do not use the test seam in production. Verify protected publication, conflict and retry handling, and the media worker before the timed handoff and rollback rehearsal. Removed the rehearsal containers, scratch database, relay and fixture credentials.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
