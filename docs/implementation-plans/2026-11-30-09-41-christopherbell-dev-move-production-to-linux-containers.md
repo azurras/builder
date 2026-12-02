@@ -222,6 +222,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** The build must exclude workstation data, derive source and revision from one Git object, and supply the existing managed release metadata at startup.
 - **Impact:** The exact committed image passed Linux build, runtime and negative metadata tests. See the [candidate report](../test-reports/2026-12-02-09-05-christopherbell-dev-build-a-managed-linux-site-image-from-git.md). CI, merge and production deployment are pending.
 
+### 2026-12-02 - Record production-profile rehearsal and image pull request
+
+- **Change:** Started image commit 6127aa870726b6e27bb845f8c0a7c8db663ccaa6 with prod,deploy-smoke against a separate temporary database restored from the C: archive. Both containers shared an isolated network namespace with no external network. Scheduling, mail, federation, disk features and physical sensor/power actions were disabled.
+- **Reason:** The exact candidate must also pass the recurring managed schema guard against a real restored ledger. Readiness returned UP and actuator identified the expected SHA.
+- **Impact:** The app and memory-backed restore container were removed. PR #1645 is open with the published candidate report. Current Windows production still serves 8273c35 while origin/main is 8c810a8, so the supported deployment-aware merge queue cannot advance.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
