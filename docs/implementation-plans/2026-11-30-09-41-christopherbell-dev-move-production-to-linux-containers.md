@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -155,6 +155,18 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Change:** Independent reviewer `/root/independent_migration_review` returned `ready` with zero blockers on plan blob `bd43384c0d3aadf5bbcc9e788e2e27318860977b` against Builder `5a7acd55` and application `8c810a83`.
 - **Reason:** The reviewer confirmed the full dev loop decision and the human approval procedure, verified the cutover and Music recovery safeguards, and passed the native plan validator and diff check.
 - **Impact:** The reviewed plan is ready to publish. Implementation awaits explicit human approval of the published revision under step 5.
+
+### 2026-12-01 - Record human approval and start the inventory
+
+- **Change:** On 2026-12-01 the requester (Christopher) explicitly approved implementing published Builder revision `7945ee97a318b63bffd3a508dd5f27c6ef4ab604`. Approval reference: the reply “approved” in this Builder chat immediately following the revision-specific step 5 approval request.
+- **Reason:** The published revision records the independent review verdict and the required full dev loop. The requester approved that revision after publication.
+- **Impact:** Implementation begins with Task 1, the read-only production inventory. The separate owner decisions for provisioning and production cutover still apply.
+
+### 2026-12-01 - Record Windows inventory and retiring disk constraint
+
+- **Change:** Established the Windows baseline and completed the source inventory draft. The owner excluded the retiring A: drive from all migration work and accepts planned downtime.
+- **Reason:** Production is healthy on an older release. Its deployer points to missing source and backup directories on the retiring drive. The independent backup destination and peak capacity are unverified.
+- **Impact:** Use C: for inventory and isolated fixtures. All 15 live migrations match source. Preserve additive runtime records during restore. Keep Task 1 open until a retained storage layout, independent backup destination and recovery limits are established.
 
 ## References
 
