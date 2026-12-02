@@ -240,6 +240,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** The Linux runner must exercise the supported Git-backed image build and check the image revision, managed release metadata and non-root UID.
 - **Impact:** The committed workflow command and resulting application passed in the rehearsal VM. The [test report](../test-reports/2026-12-02-15-11-christopherbell-dev-check-the-linux-image-in-ci.md) is published. PR #1646 awaits hosted CI and deployment-aware merge. Public production was confirmed UP on the image recipe merge 6235c95 before queuing this PR.
 
+### 2026-12-02 - Record Linux Java suite portability finding
+
+- **Change:** GitHub passed the Linux image job on PR #1646. Ran the existing Java suites in a two-CPU Linux container. The library suite ran 126 tests with zero failures. The website suite ran 2,245 tests with 155 skips and one failure in SavedSurviveServiceTest.competingProcessesCannotOverwriteAnAcknowledgedMove.
+- **Reason:** The failing assertion waited for both common-pool tasks to enter a latch. The same targeted test passed on the two-CPU guest with common-pool parallelism explicitly set to two.
+- **Impact:** Keep the full Linux Java suite result open. Give the competing-moves fixture independent workers and verify the intended race on a constrained guest before adding the whole suite as a CI gate.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
