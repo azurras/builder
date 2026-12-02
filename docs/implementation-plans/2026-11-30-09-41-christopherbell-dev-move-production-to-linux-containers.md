@@ -228,6 +228,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** The exact candidate must also pass the recurring managed schema guard against a real restored ledger. Readiness returned UP and actuator identified the expected SHA.
 - **Impact:** The app and memory-backed restore container were removed. PR #1645 is open with the published candidate report. Current Windows production still serves 8273c35 while origin/main is 8c810a8, so the supported deployment-aware merge queue cannot advance.
 
+### 2026-12-02 - Record Windows deployer recovery and image merge
+
+- **Change:** The first Windows path repair stopped at an existing backup directory. The retry preserved that directory and used a new protected native backup directory on C:. The Windows poller deployed 8c810a8, confirmed by the public actuator endpoint. The deployment-aware queue merged image PR #1645 as 6235c95411baeb5f7fc1eab7d9f49ea1ea3fbebd.
+- **Reason:** The scheduled task was healthy but both configured deployment paths pointed to the retiring A: drive.
+- **Impact:** The Windows delivery path can advance while Linux rehearsal continues. The image merge uses the existing Windows runtime and does not switch production traffic to Linux.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
