@@ -32,7 +32,7 @@ This change does not move live traffic, read production Music, or write a produc
 
 ## Design
 
-Reuse MusicFileRevision with a retained file handle and the existing rooted filesystem boundary. Build source and destination inventories with the native Java runtime on each side. Pair entries by durable track ID and exact relative path. Record size, complete SHA-256, revision and stable identity observations. Check before and after hashing. Reject invalid or missing identities and aliases. Record the protected Music backup and artwork files needed for existing references. Validate the recorded backup checksum and read access before accepting eligible undo.
+Reuse MusicFileRevision with a retained file handle and the existing rooted filesystem boundary. Build source and destination inventories with the native Java runtime on each side. Pair entries by durable track ID and exact relative path. Record size, complete SHA-256, revision and stable identity observations. Check before and after hashing. Windows may return a null BasicFileAttributes file key. Preserve that value when calculating the existing application token. Establish the independent transfer identity from the file ID and volume identity on a held Windows handle. Reuse the Windows native boundary. On Linux, use the stable filesystem key. Reject missing transfer identities or aliases. Record the protected Music backup and artwork files needed for existing references. Validate the recorded backup checksum and read access before accepting eligible undo.
 
 Make reconciliation an offline operations command. Bind the preview to the database identity, source and destination inventories and parent transfer fence. Require an independent digest and approved transfer ID for apply. Store the inventory and journal under the protected C drive backup root or inside the disposable guest. Report counts and digest values. Keep the same logical Mongo schema and domain envelopes.
 
@@ -69,6 +69,12 @@ None.
 - **Reason:** Undo must retain current catalog, disk, backup and expiry checks after a transfer. The review also confirmed explicit source resolution for interrupted edits.
 - **Impact:** The plan is ready for implementation approval. Test the open Undo control across the transfer and keep the existing migration guard in place.
 
+### 2026-12-03 - Record Windows and ext4 identity observations
+
+- **Change:** A generated Windows file returned a null Java file key. The ext4 copy returned a key with the same 37 bytes and modification timestamp. The plan now separates the application revision from the native transfer identity.
+- **Reason:** The existing token formula must remain compatible when Java returns null. A retained Windows handle can prove the native volume and file ID used to bind the hashed bytes.
+- **Impact:** The independent reviewer returned ready with zero blockers on plan blob 2641b331d4c23b008ce6f872164b8f22eefc2c2e. Bind the native identity and bytes to the same handle in implementation.
+
 ## References
 
 - [Parent Linux migration plan](2026-11-30-09-41-christopherbell-dev-move-production-to-linux-containers.md).
@@ -86,7 +92,7 @@ Required skill: write-chris-street-style-code
 | Dependencies | Approved migration scope and fixed native replay fixtures. |
 | Files | website/src/main/java/dev/christopherbell/music/catalog/MusicFileRevision.java, music/playback/MusicPlaybackService.java, sharedfolder/fs and neighboring operation entry points. |
 | Symbols | MusicFileRevision.observe, playback held-handle validation, MusicTrack.path and metadata backup checksum. |
-| Inspection | At 2bd0471 the token includes JVM fileKey text and millisecond modification time. Playback already uses a held, revalidated handle. |
+| Inspection | At 2bd0471 the token includes JVM fileKey text and millisecond modification time. A generated file returned a null Java key on Windows and a non-null key on ext4. Windows native file IDs remain a separate identity requirement. |
 | Behavior | Generate bounded, durable revision inventories without starting the website. Hash complete source and destination files. |
 | Invariants | Do not follow links, cross unexpected mounts, or accept incomplete inventory evidence. Use no A drive paths. |
 | Boundary/API | Consume approved roots and track paths. Return a protected versioned manifest and redacted result. |
@@ -132,7 +138,7 @@ Spoke azurras/christopherbell.dev. Inspected revision 2bd04719a2f588b897cb1d30ec
 
 ## Assumptions
 
-The parent plan can stop every writer before the final capture. Use the fixture fence in development. Require the real fence evidence before transfer. The filesystem providers expose stable identities. Verify this in Task 1.
+The parent plan can stop every writer before the final capture. Use the fixture fence in development. Require the real fence evidence before transfer. The filesystem providers expose stable native identities even when Java BasicFileAttributes has no file key. Verify the held-handle identity and the separate application token on each platform in Task 1.
 
 ## Expected Changes
 
