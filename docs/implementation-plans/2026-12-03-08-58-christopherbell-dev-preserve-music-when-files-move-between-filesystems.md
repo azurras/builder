@@ -81,6 +81,12 @@ None.
 - **Reason:** The independent review returned ready with zero blockers after the Windows file identity clarification.
 - **Impact:** Begin isolated implementation and rehearsal with generated files. Production transfer remains separately authorized.
 
+### 2026-12-03 - Record merged Music transfer and Windows release hold
+
+- **Change:** PR #1651 merged as b89095146f7a6e2c97243ae5e18a7d9a06bff0dd after the separate CLI artifact passed CI. Post-merge CI passed.
+- **Reason:** The initial hosted run rejected direct Mongo access in the website archive. The verified follow-up packaged the command separately and retained the architecture rules.
+- **Impact:** The standard Windows status reports CHECK_FAILED and PROTECTED_PRECONDITION before release validation. The live website reports healthy on the prior release. Production readback remains pending. A read-only Windows elevation prompt was opened to identify the protected check.
+
 ## References
 
 - [Parent Linux migration plan](2026-11-30-09-41-christopherbell-dev-move-production-to-linux-containers.md).
