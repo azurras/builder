@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -61,6 +61,18 @@ Integrate only the new-file path. Persist the existing finalization lease and st
 - **Change:** Independent reviewer /root/review returned ready with zero blockers on blob 336094bc4f8866a200e83928154ad95ede67d916 against site main 215a431. The reviewer also ran the plan validator.
 - **Reason:** The revised recovery contract verifies journal identity through retained directories and requires both directory syncs. The negative checks cover same-name substitution and repeated sync failures.
 - **Impact:** The plan is ready for publication and explicit implementation approval. The non-root Docker ext4 probe passed no-overwrite publication and both directory syncs under the normal container security settings.
+
+### 2026-12-02 - Record owner approval for Linux upload implementation
+
+- **Change:** Christopher explicitly approved implementing published revision 19f140a6c8cead21a96b33ca3213239a7617b1c5 in this chat on December 2, 2026.
+- **Reason:** Approval follows independent review and publication of the new-file upload plan.
+- **Impact:** Begin the Linux provider and journal integration in an isolated branch. Existing production settings stay in effect.
+
+### 2026-12-02 - Record reviewed Linux upload implementation proof
+
+- **Change:** The independent reviewer returned ready with zero blockers after checking the native provider, service integration, tests and documentation. Candidate e77b0bd6b27fc74a5a5d6df061bf0475faa7e19c passed focused Linux and Windows tests and the exact committed Linux browser round trip.
+- **Reason:** The provider checks ext4 and the guarded no-overwrite operation before activation. Interrupted finalization preserves identity and requires directory sync before completion. An unsuccessful finalization save cannot report success.
+- **Impact:** The [candidate report](../test-reports/2026-12-02-19-50-christopherbell-dev-finalize-new-shared-folder-uploads-safely-on-linux.md) covers new-file publication. Full Linux parity and cutover remain pending.
 
 ## References
 
