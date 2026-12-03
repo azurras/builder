@@ -6,19 +6,19 @@
 
 ## Branch
 
-`codex/music-revision-transfer-20261203` at `2840a2276b9ebbf00e3f1a3d52bd9820975781e7`.
+`codex/music-revision-transfer-20261203` at `e8a42a66e62dc5726a7e38c2bd9b53208d4b9abd`.
 
 ## Pass / Fail
 
 > [!TIP]
-> **4 of 4 passed** on candidate `2840a22`.
+> **4 of 4 passed** on candidate `e8a42a6`.
 
 | # | Test case | Result | Why |
 |---|---|---|---|
 | 1 | Windows and ext4 transfer | ✅ PASS | Native capture and apply succeeded in both directions. The return transfer kept both verified Undo tokens. |
 | 2 | Refusal and resume | ✅ PASS | A changed file was rejected before writes. The approved journal resumed from an already-applied row, and exact replay was a no-op. A stale return-token collision failed preview in Java. |
 | 3 | Signed-in browser Undo | ✅ PASS | The original Undo control sent its pre-transfer token and restored exact original bytes. The destination served range playback and artwork. |
-| 4 | Focused native checks | ✅ PASS | The focused Java tests and Checkstyle passed. Six optional Mongo contract fixtures were skipped in the Windows suite. |
+| 4 | Focused native checks | ✅ PASS | The offline tests, website architecture tests and offline Checkstyle passed. |
 
 ## Test Cases
 
@@ -38,9 +38,9 @@
 
 ## Local Run Details
 
-- **Local command:** `gradlew.bat :website:bootJar -PreleaseVersion=0.0.0-dev.2840a2276b9ebbf00e3f1a3d52bd9820975781e7`
-- **Transfer commands:** `java -jar website.jar music-transfer source`, `destination`, `preview` and `apply` against the generated trees.
-- **Native checks:** Website Gradle tests filtered to Music, FencedFileFingerprintTest and MusicRevisionReconcilerTest, with checkstyleMain and checkstyleTest.
+- **Local command:** `gradlew.bat :website:bootJar :website:musicTransferJar -PreleaseVersion=0.0.0-dev.e8a42a66e62dc5726a7e38c2bd9b53208d4b9abd`
+- **Transfer commands:** `java -jar music-transfer.jar source`, `destination`, `preview` and `apply` against the generated trees.
+- **Native checks:** Isolated testMusicTransfer, checkstyleMusicTransfer and checkstyleMusicTransferTest. The website architecture tests LegacyMongoAccessBaselineTest and ModularMonolithArchitectureTest passed.
 - **Cleanup:** Stopped fixture websites, databases and relays. Removed the generated playback files and test credentials.
 
 ## Data Sent
@@ -59,8 +59,8 @@ Original signed-in Undo request with the pre-transfer token.
 Forward and reverse preview: Proposed changes: 3.
 Partial apply replay: Newly updated records: 2. Exact repeat: Newly updated records: 0.
 ext4 capture and Windows apply preserved the original revision and both verified Undo tokens.
-Browser transfer: Source files: 5. Destination files: 5. Newly updated records: 5.
-version=0.0.0-dev.2840a2276b9ebbf00e3f1a3d52bd9820975781e7
+Browser transfer: Source files: 5. Destination files: 5. Newly updated records: 4.
+version=0.0.0-dev.e8a42a66e62dc5726a7e38c2bd9b53208d4b9abd
 Destination 206 range and artwork passed.
 Original Undo sent its source token and restored exact bytes.
 ```
@@ -70,7 +70,7 @@ Original Undo sent its source token and restored exact bytes.
 - Independent review reported zero code blockers on the candidate after collision and journal durability fixes.
 - Versioned queue records advanced once. The rewrite preserved the stale entry and track preferences.
 - The browser recovery used a fresh test startup. Only the generated Music collection was restored after readiness. No migration or lease records were changed. The original UI Undo button was revealed after its display timer elapsed, without replacing its captured token or handler.
-- The CLI harness completed its assertions. Its final cleanup call returned a missing transient unit because the SSH relay had already expired.
+- First candidate 2840a22 failed three hosted architecture checks because the transfer CLI was in the website runtime. The reviewed revision split the CLI into its own JAR and Gradle tests without relaxing those checks. Both archives were inspected. The architecture suite, standalone tests, two-way rehearsal and browser Undo were rerun on the new candidate.
 - The simulated partial apply used the exact reviewed after image for one row. It did not simulate physical power loss.
 
 ## Bugs / Follow-ups
