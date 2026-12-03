@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -76,6 +76,12 @@ None.
 - **Change:** The verified website target uses Ubuntu 26.04's signed FFmpeg 8.0.1-3ubuntu2 package. It checks executable hashes and a dependency manifest when Music is enabled.
 - **Reason:** The pinned Temurin runtime is Ubuntu 26.04. Its native package has the required ABI. The Ubuntu 24.04 worker package remains dedicated to Shared Folder.
 - **Impact:** Independent implementation review found zero code blockers for 0880c9cca37d9bacfa88b8069329452c42d2d06e. Verify the tool identity, supported formats and browser journeys against this exact image before publication.
+
+### 2026-12-03 - Verify Music and Radio merge and release readback
+
+- **Change:** PR #1650 merged as 2e0a0d1229b5be6d017ff79a39f073bce916ad60. Production readback confirmed the release. The optional Linux Music target was exercised on generated media.
+- **Reason:** Both tool configurations, catalog, playback, Radio, metadata edit, scoped fixture restore and undo passed. The isolated Mongo contract suite and Windows checks passed.
+- **Impact:** Keep production flags and traffic under the existing Windows deployment. The next slice preserves native Music revisions across filesystems. The parent rehearsal still needs an in-place production-profile restart and full transfer.
 
 ## References
 
@@ -158,7 +164,12 @@ Stop the disposable Music candidate and preserve the fixture database and file e
 
 ## Outcome
 
-Pending.
+[PR #1650](https://github.com/azurras/christopherbell.dev/pull/1650) merged as 2e0a0d1229b5be6d017ff79a39f073bce916ad60. Production release readback passed.
+
+- AC-1 passed. Both targets built. The enabled Linux image rejects changed or missing tools. Disabled and Windows behavior passed.
+- AC-2 passed. Signed-in catalog, artwork, playlists, byte ranges and Radio queue passed. The flag matrix preserved the existing routes.
+- AC-3 passed. Metadata edit accepted JPEG artwork. A stale edit returned 409. Undo in a fresh process with the restored fixture records returned the original bytes.
+- AC-4 passed. The independently reviewed candidate passed 79 focused tests and CI. The [published test report](../test-reports/2026-12-03-08-56-christopherbell-dev-run-music-and-radio-in-the-linux-website-container.md) names the candidate and records the rehearsal. The parent covers actual storage transfer and an in-place production-profile restart.
 
 ## Project
 

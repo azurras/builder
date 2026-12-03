@@ -270,6 +270,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** Both Linux changes passed their committed candidate rehearsals and hosted checks. The media rehearsal exercised signed-in playback, progressive output, byte ranges, cache reuse, process isolation, and recovery.
 - **Impact:** New-file upload finalization and the Linux playback worker are available for the migration rehearsal. Enabling the Linux worker, Music and Radio parity, full storage capacity and the timed authority handoff remain cutover work.
 
+### 2026-12-03 - Record Linux Music and Radio delivery
+
+- **Change:** PR #1650 merged as 2e0a0d1229b5be6d017ff79a39f073bce916ad60. Production readback confirmed the release. The optional Linux Music target was exercised on generated media.
+- **Reason:** Both tool configurations, catalog, playback, Radio, metadata edit, scoped fixture restore and undo passed. The isolated Mongo contract suite and Windows checks passed.
+- **Impact:** Keep production flags and traffic under the existing Windows deployment. The next slice preserves native Music revisions across filesystems. The parent rehearsal still needs an in-place production-profile restart and full transfer.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.
