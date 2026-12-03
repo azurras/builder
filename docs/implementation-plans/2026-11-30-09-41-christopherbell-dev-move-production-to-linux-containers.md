@@ -276,6 +276,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** Both tool configurations, catalog, playback, Radio, metadata edit, scoped fixture restore and undo passed. The isolated Mongo contract suite and Windows checks passed.
 - **Impact:** Keep production flags and traffic under the existing Windows deployment. The next slice preserves native Music revisions across filesystems. The parent rehearsal still needs an in-place production-profile restart and full transfer.
 
+### 2026-12-03 - Record Music transfer delivery and Windows deployer recovery
+
+- **Change:** Restored the guarded Windows deployment root ACL to SYSTEM and Administrators. The extra entry belonged to the operator account. Confirmed the website runs as SYSTEM and verified the configured root, lock directory and TARGET_ACTIVE schema marker.
+- **Reason:** The exact ACL admission check blocked the automatic rollout before release validation.
+- **Impact:** The automatic deployer recovered. Production readback confirmed b89095146f7a6e2c97243ae5e18a7d9a06bff0dd. The Music transfer operations remain scoped to disposable fixture rehearsal.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.

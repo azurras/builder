@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -87,6 +87,12 @@ None.
 - **Reason:** The initial hosted run rejected direct Mongo access in the website archive. The verified follow-up packaged the command separately and retained the architecture rules.
 - **Impact:** The standard Windows status reports CHECK_FAILED and PROTECTED_PRECONDITION before release validation. The live website reports healthy on the prior release. Production readback remains pending. A read-only Windows elevation prompt was opened to identify the protected check.
 
+### 2026-12-03 - Verify the deployed Music transfer revision
+
+- **Change:** Restored the guarded Windows deployment root ACL to SYSTEM and Administrators. The extra entry belonged to the operator account. Confirmed the website runs as SYSTEM and verified the configured root, lock directory and TARGET_ACTIVE schema marker.
+- **Reason:** The exact ACL admission check blocked the automatic rollout before release validation.
+- **Impact:** The automatic deployer recovered. Production readback confirmed b89095146f7a6e2c97243ae5e18a7d9a06bff0dd. The Music transfer operations remain scoped to disposable fixture rehearsal.
+
 ## References
 
 - [Parent Linux migration plan](2026-11-30-09-41-christopherbell-dev-move-production-to-linux-containers.md).
@@ -168,7 +174,12 @@ Keep the destination fenced if reconciliation stops. Compare the journal and act
 
 ## Outcome
 
-Pending.
+[PR #1651](https://github.com/azurras/christopherbell.dev/pull/1651) merged as b89095146f7a6e2c97243ae5e18a7d9a06bff0dd. The automatic Windows release passed production readback.
+
+- AC-1 passed. Windows and ext4 captured matching content and distinct native identities. The modified copy was refused before writes.
+- AC-2 passed. The rehearsal preserved stale references and kept an already-open Undo action usable. Undo restored the exact original bytes.
+- AC-3 passed. The journal resumed from an exact after image. A second apply updated zero records. Return-volume token collisions failed preview.
+- AC-4 passed. Forward, reverse and isolated restore checks passed with the separately packaged command. The [runtime report](../test-reports/2026-12-03-16-25-christopherbell-dev-preserve-music-when-files-move-between-filesystems.md) records committed evidence and remaining production integration.
 
 ## Project
 
