@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -74,6 +74,12 @@ None.
 - **Change:** A generated Windows file returned a null Java file key. The ext4 copy returned a key with the same 37 bytes and modification timestamp. The plan now separates the application revision from the native transfer identity.
 - **Reason:** The existing token formula must remain compatible when Java returns null. A retained Windows handle can prove the native volume and file ID used to bind the hashed bytes.
 - **Impact:** The independent reviewer returned ready with zero blockers on plan blob 2641b331d4c23b008ce6f872164b8f22eefc2c2e. Bind the native identity and bytes to the same handle in implementation.
+
+### 2026-12-03 - Record Music transfer implementation approval
+
+- **Change:** Christopher approved the published Music transfer plan at Builder revision eff371d.
+- **Reason:** The independent review returned ready with zero blockers after the Windows file identity clarification.
+- **Impact:** Begin isolated implementation and rehearsal with generated files. Production transfer remains separately authorized.
 
 ## References
 
