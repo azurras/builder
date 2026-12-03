@@ -6,12 +6,12 @@
 
 ## Branch
 
-`codex/linux-upload-publication-20261202` at `e77b0bd6b27fc74a5a5d6df061bf0475faa7e19c`.
+`codex/linux-upload-publication-20261202` at `2914d6857e8637c2d8583e005ab9aed27d3f3c65`.
 
 ## Pass / Fail
 
 > [!TIP]
-> **4 of 4 passed** on candidate `e77b0bd`.
+> **4 of 4 passed** on candidate `2914d68`.
 
 | # | Test case | Result | Why |
 |---|---|---|---|
@@ -38,7 +38,7 @@
 
 ## Local Run Details
 
-- **Local command:** `bash ops/production/linux/build-image.sh cbelldev-upload-candidate:e77b0bd6b27fc74a5a5d6df061bf0475faa7e19c`
+- **Local command:** `bash ops/production/linux/build-image.sh cbelldev-upload-candidate:2914d6857e8637c2d8583e005ab9aed27d3f3c65`
 - **Base URL:** http://127.0.0.1:8080 in the private namespace.
 - **Native commands:** Linux Gradle website test task filtered to LinuxUploadPublicationTest and SharedFolderUploadServiceTest. Windows Gradle website test task filtered to SharedFolderUploadServiceTest and PortableSharedFolderPrivateBoundaryTest.
 - **Working directory:** Rehearsal checkout for Linux and an isolated worktree for Windows.
@@ -63,9 +63,9 @@ SharedFolderUploadServiceTest > linuxPublicationReportsConflictWhenCompletionCan
 SharedFolderUploadServiceTest > linuxPublicationRecoversAcrossRestart > PREPARED PASSED
 SharedFolderUploadServiceTest > linuxPublicationRecoversAcrossRestart > SOURCE_MOVED PASSED
 {"status":"UP"}
-version=0.0.0-dev.e77b0bd6b27fc74a5a5d6df061bf0475faa7e19c
+version=0.0.0-dev.2914d6857e8637c2d8583e005ab9aed27d3f3c65
 Shared Folder upload/download round trip matched file bytes
-Windows focused Gradle tests: BUILD SUCCESSFUL
+Windows focused Gradle tests and checkstyleTest: BUILD SUCCESSFUL
 ```
 
 ## Evidence
@@ -75,6 +75,8 @@ Windows focused Gradle tests: BUILD SUCCESSFUL
 - The first Linux unit attempt used a group-writable fixture directory. Changing that fixture directory to owner-only write access satisfied the provider's intended guard.
 
 ## Bugs / Follow-ups
+
+Candidate e77b0bd failed hosted Checkstyle for two fully qualified test references. Independent review passed the import-only correction. Linux native recovery tests were run on e77b0bd. The unchanged runtime was rebuilt and the browser round trip passed on 2914d68. Windows style and focused tests also passed on 2914d68.
 
 Replacement uploads, media workers and production cutover remain separate. The Linux provider is opt-in.
 
