@@ -264,6 +264,12 @@ For routine candidate proof use the exact test profile and disposable loopback M
 - **Reason:** PortableSharedFolderPrivateBoundary.moveOut rejects production path-based moves unless a retained provider mutation capability is available. The test-only path move is a fixture seam. A Linux production mutation boundary needs its own implementation and parity checks.
 - **Impact:** Shared Folder upload finalization remains a cutover blocker. Keep the current failure behavior and do not use the test seam in production. Verify protected publication, conflict and retry handling, and the media worker before the timed handoff and rollback rehearsal. Removed the rehearsal containers, scratch database, relay and fixture credentials.
 
+### 2026-12-03 - Record Linux upload and media delivery
+
+- **Change:** PR #1649 merged as 2bd04719a2f588b897cb1d30ec5066da5483df29. Production readback confirmed that revision. PR #1648 merged as 493e4ad8e6675fb651ab21690829153c4b2d6d66 and is an ancestor of the live revision.
+- **Reason:** Both Linux changes passed their committed candidate rehearsals and hosted checks. The media rehearsal exercised signed-in playback, progressive output, byte ranges, cache reuse, process isolation, and recovery.
+- **Impact:** New-file upload finalization and the Linux playback worker are available for the migration rehearsal. Enabling the Linux worker, Music and Radio parity, full storage capacity and the timed authority handoff remain cutover work.
+
 ## References
 
 - User request in this Builder chat, 2026-11-30. Plan a Linux production migration with all current functionality, better operations where justified, Windows boot recovery and automatic releases.

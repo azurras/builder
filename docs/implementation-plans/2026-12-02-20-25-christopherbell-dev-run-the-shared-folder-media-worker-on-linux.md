@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -69,6 +69,12 @@ Build from a pinned Ubuntu base and verified package sources. Pin the tested FFm
 - **Reason:** Approval followed independent review and publication.
 - **Impact:** Begin implementing the Linux worker against disposable jobs and media fixtures. The production wiring and feature activation remain separate.
 
+### 2026-12-03 - Verify media worker merge and release readback
+
+- **Change:** Merged candidate e5ee53a11cbe520472682d7a41f2ac4048ec510c through PR #1649 at 2bd04719a2f588b897cb1d30ec5066da5483df29.
+- **Reason:** Independent review found zero code blockers. The signed-in rehearsal, worker fixture tests and Windows compatibility checks passed. Hosted build, Linux image, dependency review and CodeQL passed.
+- **Impact:** Production readback confirmed the merged site revision. The Linux worker is ready for migration rehearsal under the parent plan.
+
 ## References
 
 - [Parent migration](2026-11-30-09-41-christopherbell-dev-move-production-to-linux-containers.md)
@@ -118,7 +124,13 @@ Stop the Linux worker and preserve its queue, status and cache. Verify any parti
 
 ## Outcome
 
-Pending.
+[PR #1649](https://github.com/azurras/christopherbell.dev/pull/1649) merged as `2bd04719a2f588b897cb1d30ec5066da5483df29`. Production serves the merged site revision.
+
+- AC-1 passed. Signed-in audio and video produced fragmented outputs. Video streamed while buffering. Both profiles returned 206 byte-range responses and reused the cache.
+- AC-2 passed. The Linux fixtures covered invalid inputs, modified tools, source changes, deadline, cancellation, output caps and low storage.
+- AC-3 passed. Interruptions on both sides of the atomic rename preserved a single ready output and exact repeats preserved its identity.
+- AC-4 passed. Separate UIDs exchanged job files. The worker had read-only originals, no network route and no app-private path. An external media reference was rejected.
+- AC-5 passed. Hosted checks, 77 Windows Pester tests and focused Java checks passed. The [candidate report](../test-reports/2026-12-02-20-44-christopherbell-dev-run-the-shared-folder-media-worker-on-linux.md) records the exact Linux image evidence before the PR.
 
 ## Project
 
