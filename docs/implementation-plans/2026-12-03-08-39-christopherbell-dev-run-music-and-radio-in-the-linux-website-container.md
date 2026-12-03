@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -64,6 +64,18 @@ None.
 - **Change:** Independent review returned ready with zero blockers for plan blob 7399681bc3b562ce4b86c7abbc510144671e669d against site revision 2bd0471. The reviewer reran the native validator.
 - **Reason:** The plan covers enabled and disabled startup, Music and Radio journeys, metadata edit and undo, Windows compatibility and candidate verification.
 - **Impact:** The plan is ready for implementation approval. Qualify the pinned tools on the actual Linux JRE base. Keep edit staging, backups and tracks on one ext4 filesystem in rehearsal.
+
+### 2026-12-03 - Record Music and Radio implementation approval
+
+- **Change:** Christopher explicitly approved the published Music and Radio plan at Builder revision 7059fd4e01369c03ecbffe0b436701eded929cbf.
+- **Reason:** Independent review reported zero blockers and Builder published the validated plan.
+- **Impact:** Start the approved Music and Radio implementation and isolated rehearsal.
+
+### 2026-12-03 - Qualify the native FFmpeg package for the website image
+
+- **Change:** The verified website target uses Ubuntu 26.04's signed FFmpeg 8.0.1-3ubuntu2 package. It checks executable hashes and a dependency manifest when Music is enabled.
+- **Reason:** The pinned Temurin runtime is Ubuntu 26.04. Its native package has the required ABI. The Ubuntu 24.04 worker package remains dedicated to Shared Folder.
+- **Impact:** Independent implementation review found zero code blockers for 0880c9cca37d9bacfa88b8069329452c42d2d06e. Verify the tool identity, supported formats and browser journeys against this exact image before publication.
 
 ## References
 
