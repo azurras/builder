@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -62,6 +62,12 @@ Build from a pinned Ubuntu base and verified package sources. Pin the tested FFm
 - **Change:** Independent reviewer /root/review returned ready with zero blockers on plan blob d8ea9a3f3ae61323bfe7910a24f2ae880c4b976d against site main 215a431. The reviewer reran the validator.
 - **Reason:** The plan covers the existing queue contract, restart recovery, pinned tools, process isolation and live fixture output.
 - **Impact:** The plan is ready for explicit implementation approval. During implementation, test the app and worker identities separately and verify that FFmpeg cannot read other originals or unrelated private files.
+
+### 2026-12-02 - Record media worker implementation approval
+
+- **Change:** Christopher explicitly approved published media worker plan revision 84e015cbb45b8109422c9440b366cf56b1e14394 in this chat on December 2, 2026.
+- **Reason:** Approval followed independent review and publication.
+- **Impact:** Begin implementing the Linux worker against disposable jobs and media fixtures. The production wiring and feature activation remain separate.
 
 ## References
 
