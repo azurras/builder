@@ -30,7 +30,6 @@ Only these need the user:
 
 | Gate | Why |
 |---|---|
-| Step 5 of the dev loop, after independent plan review and publication | An authorized human must explicitly approve the reviewed revision before implementation |
 | The next step after a planning-only, review-only, inspection-only or other limited request | The next action is outside the authority of the limited request |
 | Production deployment or any change to production data the request did not name, other than a spoke's supported automatic deployment from a verified merge to its default branch | Local verification never authorizes production |
 | Widening scope beyond the request's goals | Scope belongs to the user |
@@ -58,7 +57,7 @@ Append all same-day activity, for any project, to that date's file; use a separa
 
 ## Quality and Delivery
 The dev loop has two separate review steps. After drafting a plan, assign it to a reviewer who did not write it. After implementation, assign the finished change to a reviewer who did not implement it. At each step, fix blockers and repeat independent review until the current work has zero blockers. Small changes also require independent implementation review.
-Use the dev loop fast track for qualifying small changes. Use a brief plan or reuse a current plan that covers the work. Complete independent plan review and obtain step 5 approval before implementation.
+Use the dev loop fast track for qualifying small changes. Use a brief plan or reuse a current plan that covers the work. Complete independent plan review and publish the reviewed plan. Continue authorized implementation without asking for plan approval.
 
 Run Builder's own tests with `python .agents/run_tests.py [name-filter ...]`, which loads each `.agents` test file through unittest in its own process, prints how many tests ran and fails a file in which none ran; pytest is not required. Pass Markdown to the plan, report and memory helpers with `--body-file <scratch file>` rather than through shell quoting, and record runtime evidence as you run it with write-test-report's `record_run.py`. In Git Bash on Windows, prefix commands whose arguments start with `/` (for example `gh api /repos/...`) with `MSYS_NO_PATHCONV=1` so the shell does not rewrite them into Windows paths.
 

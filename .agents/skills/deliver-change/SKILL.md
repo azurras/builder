@@ -41,7 +41,7 @@ For any other limited request, use the specialist skill that owns the operation 
 4. Continue the matching plan. Leave unrelated plans alone.
 5. Resume at the first step that lacks current evidence. Evidence is stale if the files or commit it covers have changed. Reuse evidence that still applies.
 
-Check the independent verdicts for the plan and implementation and the human approval for the current plan. If a material plan change affects the work ahead, repeat steps 3 through 5 before that work. If the implementation changes after review, return to step 7 with the updated diff. Changes limited to status or evidence records keep the existing verdict and approval valid.
+Check the independent verdicts for the plan and implementation and verify publication of the current plan. If a material plan change affects the work ahead, repeat steps 3 through 5 before that work. If the implementation changes after review, return to step 7 with the updated diff. Changes limited to status or evidence records keep the existing verdict valid.
 
 ## Fast Track
 
@@ -56,7 +56,7 @@ Otherwise, use the **fast track** only when all of these conditions hold.
 - The design is known, and a concrete check can verify the outcome.
 - Reverting the scoped change will undo its effects.
 
-Use the full loop if any condition fails or remains uncertain. Both tracks follow steps 1 through 11, including independent plan and implementation reviews, publication of the reviewed plan, step 5 human approval and applicable runtime checks. Keep a fast-track plan brief. In a full-loop plan, describe affected boundaries, dependencies, verification and recovery in the detail the work requires. Either track can reuse a plan and evidence that still cover the work.
+Use the full loop if any condition fails or remains uncertain. Both tracks follow steps 1 through 11, including independent plan and implementation reviews, publication of the reviewed plan, a scope check and applicable runtime checks. Keep a fast-track plan brief. In a full-loop plan, describe affected boundaries, dependencies, verification and recovery in the detail the work requires. Either track can reuse a plan and evidence that still cover the work.
 
 | Change | Track and reason |
 |---|---|
@@ -111,13 +111,13 @@ Set the plan status to `ready-for-execution` and publish the reviewed plan throu
 
 **Done when** the independently reviewed plan is on Builder `origin/main`.
 
-### 5. Human approval of the plan
+### 5. Confirm scope
 
-After step 4 passes, give the requester a link to the published plan at its current revision and the independent review verdict. Ask for explicit approval to implement that revision. Keep implementation on hold until the requester or another human authorized to approve the work approves that plan after review. A prior request to deliver the change, a review verdict, a plan status or silence cannot clear this gate.
+After publication, continue authorized implementation without asking the user to approve the plan. Stop at the requested boundary for planning, review, inspection or other limited requests. Apply the authority table in AGENTS.md if the next action needs a user decision.
 
-If the approver requests material changes, revise and validate the plan, repeat steps 3 and 4, then request approval of the revised plan. Record the approver, date, approved revision and approval reference in the plan's Implementation Notes (Implementation Log in older plans).
+For material revisions, repeat independent review and publication before continuing within scope.
 
-**Done when** the plan records explicit human approval given after independent review of the revision that will guide implementation.
+**Done when** the published, reviewed plan covers the next authorized action.
 
 ### 6. Implement
 
