@@ -1,7 +1,7 @@
 # Continue the active plan in the primary checkout
 
 ## Status of Change
-ready-for-execution
+complete
 
 ## Overview
 The requester wants agents to finish authorized plan tasks in sequence without routine prompts or extra worktrees.
@@ -75,8 +75,15 @@ Revert only the guidance change and validate the hub again. No data changes.
 ## Risks
 Confusing the primary checkout with the main branch could bypass PRs. Keep feature branches explicit.
 
+### 2026-12-13 - Implementation review
+
+- **Change:** Reviewer review cleared b7a90993 against e9a0e0b with zero blockers.
+- **Reason:** The primary checkout must remain usable while preserving other work.
+- **Impact:** A busy checkout waits. A clean spoke uses a feature branch and switches back before cleanup.
+
 ## Outcome
-Pending.
+- AC-1 passed. A second authorized task resumes after closure. Inspection stops at its stated boundary. A deployment requiring new authority remains blocked. The scope check and independent reviews remain.
+- AC-2 passed. Verified branch selection, safe switching and removal of automatic worktree creation from live guidance. All 189 tests and hub validation passed. Remote main confirmed [f0f4edc](https://github.com/azurras/builder/commit/f0f4edc5ecb50a7d0d8331f058fab87b11ee62aa).
 
 ## Project
 builder
