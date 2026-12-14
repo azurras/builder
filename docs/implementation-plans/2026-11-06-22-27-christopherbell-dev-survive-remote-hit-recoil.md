@@ -1,7 +1,7 @@
 # Show nearby fighters reacting to damage
 
 ## Document Status
-ready-for-review
+ready-for-execution
 
 ## Objective
 Show a nearby adventurer recoiling after confirmed combat damage, completing the shared fight's visible exchange.
@@ -95,6 +95,12 @@ Observed health deltas coalesce damage between polls and omit a hit offset by he
 - **Change:** Integrated nearby adventurer hit feedback with confirmed local strike ownership.
 - **Reason:** Shared combat must distinguish the attacking survivor from the ally who receives damage.
 - **Impact:** Candidate 2eddf372 repeated confirmed ally damage and two completed patrols. The shared capture did not clearly show the fighters, so shared pose readability stays open. [Runtime report](../test-reports/2026-11-07-12-19-christopherbell-dev-survive-remote-hit-recoil.md)
+
+### 2026-12-13 - Independent plan review
+
+- **Change:** The independent reviewer returned ready with zero blockers for plan revision 463834f1 against main 5562cfac and [PR #1597](https://github.com/azurras/christopherbell.dev/pull/1597) at 373405a8. The current service method is describeVisiblePlayers.
+- **Reason:** The last observer capture showed quarry rock in front of the fighters. AC-1 still needs an unobstructed view of the ally during a confirmed health decrease.
+- **Impact:** Health changes between pulses can still combine. Verify the integrated candidate in two Chrome sessions with normal and reduced motion. Human approval remains pending.
 
 ## Outcome
 Pending.
