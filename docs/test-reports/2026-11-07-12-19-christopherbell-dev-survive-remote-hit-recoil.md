@@ -4,6 +4,9 @@
 Show nearby adventurers reacting to confirmed combat damage under ART-03 in the [parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md). [Implementation plan](../implementation-plans/2026-11-06-22-27-christopherbell-dev-survive-remote-hit-recoil.md).
 
 ## Branch
+Current candidate on codex/survive-recoil-finish for PR #1597: 54dffa414da4da6aa137cf0a6d1673b3e29ce539.
+
+Original run:
 `codex/survive-remote-hit-recoil` at `6cebcc6ba3f7cde52e7ba8f99b3415e71e4122b8`, including live main `125bd326`.
 
 ## Pass / Fail
@@ -73,6 +76,16 @@ Candidate `2eddf372d7c140b7f1fdaacd0b6727746861dc8e` integrates main `cec581eb` 
 ## Enemy attention integration
 Candidate `373405a8497ff0cb6864711bd0833b00b6acc9da` integrates main `2eaff192`. Survive Java tests, Checkstyle, JavaScript tests and bootJar passed. Two desktop Chrome contexts on the exact build at 127.0.0.1:64026 received one another's skill cues, observed ally HP fall from 6 to 3 and turned in both patrol assignments. The captured frame at 192 ms shows a quarry rock covering the encounter. Shared recoil readability remains open. Both listeners at 64026 and 64025 closed and disposable directories were removed.
 
+
+## Current candidate verified on 2026-12-13
+
+Candidate 54dffa414da4da6aa137cf0a6d1673b3e29ce539 includes main 5562cfac. Both loopback test servers returned the exact build version 0.0.0-dev.54dffa414da4da6aa137cf0a6d1673b3e29ce539. Survive Java, both Checkstyle tasks, 494 JavaScript tests and bootJar passed.
+
+- PASS. On 51080 with test MongoDB 51079, the party finished both patrols. Rock partly hid the ally at 275 ms. Rebuilt the same commit in the primary checkout and repeated the test with a taller viewport.
+- PASS. On 50749 with test MongoDB 50748, two Chrome contexts formed a party, accepted North Gate Patrol, joined the same bear fight, exchanged Heavy Strike and Crushing Blow cues and collected both rewards. The 1040 by 1120 window showed the entire ally leaning back 182 ms after HP fell from 6 to 3. Local frame recoil54b.png SHA256 882234663D3D23093B49D7E686AE9FEAD6E1BCFA2D5A020A1FA01773719F5DA4.
+- PASS. A separate observer with reduced motion enabled saw HP fall from 8 to 7 in a personal encounter. The fighter stayed upright in combat stance at 330 ms. Local frame recoil54-remote-reduced.png SHA256 09C44EB44E54CE262CD2E87944EC9A6E0CB7BA41CE171B98CEC0DCB5E7AE82CC.
+- PASS. The mounted regression reproduced a stale hit at 33 seconds before the fix. Return now establishes a baseline and a new loss at 34 seconds triggers recoil.
+- All four ports had zero listeners after shutdown. The helper removed both disposable database and socket directories. Camera obstruction at some angles remains possible.
 
 ## Document Status
 complete

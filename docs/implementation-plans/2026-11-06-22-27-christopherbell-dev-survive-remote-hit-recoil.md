@@ -1,7 +1,7 @@
 # Show nearby fighters reacting to damage
 
 ## Document Status
-ready-for-execution
+in-progress
 
 ## Objective
 Show a nearby adventurer recoiling after confirmed combat damage, completing the shared fight's visible exchange.
@@ -101,6 +101,12 @@ Observed health deltas coalesce damage between polls and omit a hit offset by he
 - **Change:** The independent reviewer returned ready with zero blockers for plan revision 463834f1 against main 5562cfac and [PR #1597](https://github.com/azurras/christopherbell.dev/pull/1597) at 373405a8. The current service method is describeVisiblePlayers.
 - **Reason:** The last observer capture showed quarry rock in front of the fighters. AC-1 still needs an unobstructed view of the ally during a confirmed health decrease.
 - **Impact:** Health changes between pulses can still combine. Verify the integrated candidate in two Chrome sessions with normal and reduced motion. Human approval remains pending.
+
+### 2026-12-13 - Resume the shared fight
+
+- **Change:** The requester approved published plan fd8f344 in this conversation. Merged current main 5562cfac into the PR candidate. Reviewer game_review reproduced stale damage after a hidden tab returned at e1a54ec4.
+- **Reason:** The first pulse after an absence must establish a baseline. The regression recorded a false hit at 33 seconds.
+- **Impact:** 54dffa41 clears nearby history and invalidates outstanding responses on hide. The returning pulse now establishes health and the next loss triggers a hit at 34 seconds. Reviewer game_review cleared 5562cfac..54dffa41 with zero blockers. Labels can persist until the next pulse. Survive Java, 494 JavaScript tests, Checkstyle and bootJar passed. The requester prefers one change at a time in the primary checkout. The temporary checkout was removed after the first patrol.
 
 ## Outcome
 Pending.
