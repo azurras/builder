@@ -1,7 +1,7 @@
 # Recover the Linux origin after Hyper-V address changes
 
 ## Status of Change
-ready-for-execution
+complete
 
 ## Overview
 Keep christopherbell.dev reachable after host restart or resume without requiring manual IP edits.
@@ -76,8 +76,16 @@ Disable and unregister the new Windows task and remove the timer and override. R
 ## Risks
 A wrong route can misdirect traffic. Check VM identity and host pin before changes. Missing DHCP or a stopped guest can delay recovery. Bound execution and retry without altering unrelated resources.
 
+### 2026-12-13 - Installed recovery
+
+- **Change:** Reviewer review found the simulated network checks needed real guest data. The IPv4-only query missed the MAC. The full adapter query now selects global IPv4 addresses. On Windows the VM reported no IP addresses. The fallback selects the exact adapter on the Default Switch.
+- **Reason:** Both host and guest addresses changed after restart. The guest remained healthy while its relay could not bind.
+- **Impact:** Reviewer review returned ready with zero blockers for relay.py 0ab33f7c, Recover.ps1 1b783a1a and Install.ps1 cd387808. The VM start action is Start. The protected ChristopherBellOriginRecovery task uses the installed script under Program Files. The guest runs christopherbell-origin.timer with a drop-in for christopherbell-relay.service. No private key was copied.
+
 ## Outcome
-Pending.
+- AC-1 passed. The live listener restricts access to the current gateway. Repeated checks kept the same relay process.
+- AC-2 passed. The SYSTEM task corrected a stale private test destination in under a minute without changing the public route.
+- AC-3 passed. [Runtime evidence](../test-reports/2026-12-13-19-23-christopherbell-dev-recover-hyper-v-origin.md) includes both public readiness checks and the unchanged live build. No physical reboot was performed.
 
 ## Project
 christopherbell-dev
