@@ -1,7 +1,7 @@
 # Continue authorized work after plan publication
 
 ## Status of Change
-ready-for-execution
+complete
 
 ## Overview
 Builder agents can start authorized implementation when the reviewed plan is published.
@@ -77,8 +77,15 @@ Revert the scoped guidance commit and rerun hub validation. No data changes.
 ## Risks
 A broad waiver could allow implementation after planning-only requests. Verify explicit stop conditions remain.
 
+### 2026-12-13 - Delivery
+
+- **Change:** Independent reviewer review returned ready with zero blockers on diff f1cdb46b against 602fde6.
+- **Reason:** The requester waived routine approval for reviewed plans.
+- **Impact:** Two retired skill folders held only Python caches. Moving them outside discovery restored the expected skill list. All 189 tests passed.
+
 ## Outcome
-Pending.
+- AC-1 passed. Both tracks and resumed work use the scope check. Material revisions repeat review and publication.
+- AC-2 passed. Limited requests retain their stop conditions. The authority table and independent reviews remain in effect. Hub validation and all 16 test files passed. Remote main confirmed [55dda20](https://github.com/azurras/builder/commit/55dda206638985d641e0abb74c002079231c3ac2).
 
 ## Project
 builder
