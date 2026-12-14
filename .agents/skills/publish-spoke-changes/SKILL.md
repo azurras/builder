@@ -22,7 +22,7 @@ Reuse the complete report from dev loop step 8 when it names the current HEAD. I
 
 ## Steps
 
-1. **Branch.** Fetch, then branch from the current `origin/<default>` as `<agent>/<topic>-<YYYYMMDD>`, where `<agent>` is your own lowercase agent name (`claude` for Claude Code, `codex` for Codex) and `<topic>` is a short hyphenated summary, for example `codex/remove-handoff-kit-20261004`. When the main checkout has unrelated changes or another session is using it, work in a linked worktree instead: use one your host already created for this session, or create it beside the checkout with `git -C <checkout> worktree add ../<checkout-folder>.worktrees/<topic> -b <branch> origin/<default>`. Commit only the change.
+1. **Branch.** Fetch, then branch from the current `origin/<default>` as `<agent>/<topic>-<YYYYMMDD>`, where `<agent>` is your own lowercase agent name (`claude` for Claude Code, `codex` for Codex) and `<topic>` is a short hyphenated summary, for example `codex/remove-handoff-kit-20261004`. Use the primary checkout for one change at a time. Resume a matching branch when available. If another session is working there, wait for it to finish. Preserve unrelated edits and staged files. If a safe switch is impossible, resolve the conflict within existing authority or request the missing decision. Create a linked worktree only when the user requests one. Commit only the change.
 2. **Verify and report.** Run verify-local-app against the committed HEAD and save the report with write-test-report, which names the candidate commit. Publish the report to Builder.
 3. **Preflight.** Run from the Builder root; `--fetch` fetches origin in the spoke and Builder first so the checks read current refs:
    `python .agents/skills/publish-spoke-changes/scripts/preflight_spoke_pr.py --fetch --spoke <slug> --path <checkout> --report docs/test-reports/<report>.md`
@@ -36,7 +36,7 @@ Reuse the complete report from dev loop step 8 when it names the current HEAD. I
 
 ## Cleanup
 
-After readback, delete the remote branch with `git push origin --delete <branch>` unless the repository already deleted it, remove a worktree this session created with `git -C <checkout> worktree remove <path>`, and delete the local branch. Leave worktrees and branches you did not create. To clear accumulated worktrees whose work is already merged, run `manage_spoke_repositories.py prune-worktrees --spoke <slug> --dry-run`, then without `--dry-run`; see deliver-change's repository inspection reference.
+After readback, verify the primary checkout is clean, switch back to the default branch and fast-forward it from the verified remote. Preserve unrelated changes and local commits if any of those steps cannot proceed safely. After switching away from the feature branch, delete the remote branch with `git push origin --delete <branch>` unless the repository already deleted it, remove a worktree this session created with `git -C <checkout> worktree remove <path>`, and delete the local branch. Leave worktrees and branches you did not create. To clear accumulated worktrees whose work is already merged, run `manage_spoke_repositories.py prune-worktrees --spoke <slug> --dry-run`, then without `--dry-run`; see deliver-change's repository inspection reference.
 
 ## Failures
 

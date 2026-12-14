@@ -30,6 +30,8 @@ For any other limited request, use the specialist skill that owns the operation 
 
 ## Resume
 
+Choose the next unfinished task within the authorized plan. Work on one change at a time in the primary checkout. Finish the applicable checks, reviews, publication, merge and deployment verification for each change. Resolve routine failures independently. Follow the authority table in AGENTS.md when a decision requires additional permission.
+
 1. Look for a plan that matches the request. The following command lists ready, active and blocked plans.
 
    ```bash
@@ -122,7 +124,7 @@ For material revisions, repeat independent review and publication before continu
 ### 6. Implement
 
 1. Confirm steps 3 through 5 cover the current plan, then set its status to `in-progress`.
-2. For a spoke, create the branch or worktree with step 1 of `publish-spoke-changes`.
+2. For a spoke, use a feature branch in the primary checkout with step 1 of `publish-spoke-changes`.
 3. Apply `write-chris-street-style-code`. Reuse the task's Before-Edit Brief from the plan.
 4. Make the changes in the task. If the work diverges from the plan, use `write-implementation-plan` update mode. Repeat steps 3 through 5 before doing work that depends on a material plan revision.
 5. Run the planned native checks. Collect their results and the full scoped diff, including new files.
@@ -174,6 +176,8 @@ Use `save-session-memory` for the dated delivery entry. Link the plan. Record th
 If a source issue exists and you have authority to update it, follow [Closure](references/closure.md). If there is no source issue, external closure does not apply.
 
 **Done when** you record the issue state from GitHub or establish that closure does not apply.
+
+If the request covers more work in the active plan, return to Resume for the next unfinished task without a routine confirmation. Keep separate records for independent changes. Stop at the requested boundary.
 
 ## When Something Fails
 
