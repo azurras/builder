@@ -1,7 +1,7 @@
 # Show nearby fighters reacting to damage
 
 ## Document Status
-in-progress
+complete
 
 ## Objective
 Show a nearby adventurer recoiling after confirmed combat damage, completing the shared fight's visible exchange.
@@ -108,8 +108,16 @@ Observed health deltas coalesce damage between polls and omit a hit offset by he
 - **Reason:** The first pulse after an absence must establish a baseline. The regression recorded a false hit at 33 seconds.
 - **Impact:** 54dffa41 clears nearby history and invalidates outstanding responses on hide. The returning pulse now establishes health and the next loss triggers a hit at 34 seconds. Reviewer game_review cleared 5562cfac..54dffa41 with zero blockers. Labels can persist until the next pulse. Survive Java, 494 JavaScript tests, Checkstyle and bootJar passed. The requester prefers one change at a time in the primary checkout. The temporary checkout was removed after the first patrol.
 
+### 2026-12-13 - Production delivery
+
+- **Change:** [PR #1597](https://github.com/azurras/christopherbell.dev/pull/1597) merged head 54dffa41 as acbeaa0e after all seven checks passed. Main image CI passed on retry after dependency resolution failed.
+- **Reason:** The requester authorized controlled Linux release with backup. Windows remains disabled.
+- **Impact:** Two release commands were denied before cutover. Restored the unchanged service, finished [origin recovery](2026-12-13-19-18-christopherbell-dev-recover-hyper-v-origin.md) and captured a new backup. Updated only the image and owner with writes stopped. See [delivery evidence](../session-memory/2026-12-13.md).
+
 ## Outcome
-Pending.
+- AC-1 passed. Two Chrome clients completed the same patrol. A clear frame showed recoil 182 ms after the ally dropped from 6 to 3 HP.
+- AC-2 passed. The reduced-motion observer retained the stance. Hidden-tab baseline and invalid-payload cases passed. See the [runtime report](../test-reports/2026-11-07-12-19-christopherbell-dev-survive-remote-hit-recoil.md).
+- AC-3 passed. Native checks and [main CI](https://github.com/azurras/christopherbell.dev/actions/runs/49188428930) passed. Production served acbeaa0ed8d5708638adcd387bd9204573dc99c2. Both public hostnames returned readiness UP and HTTP 200 on /survive after redirects. The broader parent plan remains open.
 
 ## Project
 christopherbell-dev
