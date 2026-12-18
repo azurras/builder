@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -58,6 +58,12 @@ None. Missing administrative access or tunnel settings block only the affected a
 - **Change:** Independent plan review returned ready with zero blockers at acbeaa0e.
 - **Reason:** The queue waits for live readback.
 - **Impact:** Start the queue in the background and verify independent guest discovery before retiring forwarding.
+
+### 2026-12-18 - Verify rollback and isolated startup
+
+- **Change:** The implementation reviewer found that failed admission prevented compatible rollback. Explicit rollback now checks the pending image, previous record, owner and MongoDB health. Normal retries remain blocked. The reviewer cleared tree f8498fdf with zero blockers.
+- **Reason:** An unhealthy candidate cannot answer a readiness probe. A separate rehearsal also exposed the test profile port guard. The final fixture starts the real application with an isolated test database on port 37171.
+- **Impact:** Commit e1576ed passed the local Compose and Windows checks. The installed commands remain inactive until the registry release. The live override preserves bind paths. The host launcher limits compressed transfers to 256 MiB.
 
 ## References
 
