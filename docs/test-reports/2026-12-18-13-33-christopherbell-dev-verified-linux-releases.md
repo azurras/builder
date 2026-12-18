@@ -133,15 +133,17 @@ exit code: 0
 
 ## Evidence
 
+- Production deployment on December 18 used the installed PowerShell launcher and the verified main CI digest. It staged the image, stopped the writer, restored a logical dump into an isolated MongoDB container and verified a Windows DPAPI checkpoint. Both public names reported readiness UP and revision e9e303303d6ee2b20cb35829406b33149e802729. A repeat invocation returned the same result. The Windows task returned 0. After the connector restart, four tunnel connections registered. With Windows Cloudflared stopped, the homepage, blog and readiness endpoints returned 200 on both names.
+
 - The website and Dockerfile did not change from e1576ed. Built that Git archive with Docker and SOURCE_REVISION=e1576eddfaa50f13c7d7f6d8c244de897619bdd4 on the local Linux guest. Ran bash ops/production/linux/test-release.sh e1576eddfaa50f13c7d7f6d8c244de897619bdd4. The process exited 0. The revised test also passed on the local guest with the 8.3.18 branch explicitly selected in a temporary copy. The website refused admission with exit 78. It became healthy with the correct owner. The isolated test profile used MongoDB on port 37171. The shell confirmed database test. The archive restored into a network-disabled container. Documents and indexes matched. The release guards passed.
-- The GitHubAutomationConfigurationTest Gradle suite and 25 ProductionSite Pester tests passed. The Windows launcher refused rollback without compatibility confirmation. Paths below use local placeholders. Candidate logs were copied to the temporary cbell-release-logs-e1576ed directory.
+- The GitHubAutomationConfigurationTest Gradle suite and 25 ProductionSite Pester tests passed. The Windows launcher refused rollback without compatibility confirmation. Paths below use local placeholders. Candidate logs were copied to the temporary cbell-release-logs-b484407 directory.
 - Case 1 started 2026-12-18T13:38:27-06:00, took 281 ms, candidate `b484407`
 - Case 2 started 2026-12-18T13:38:28-06:00, took 9312 ms, candidate `b484407`
 - Case 3 started 2026-12-18T13:38:37-06:00, took 31 ms, candidate `b484407`
 - Case 4 started 2026-12-18T13:38:37-06:00, took 234 ms, candidate `b484407`
 
 ## Bugs / Follow-ups
-Registry publication, a live switch, ingress and automatic scheduling require post-merge checks.
+The first registry push failed during publication. The publisher retry succeeded. The live deployment did not need a rollback. A physical reboot and production rollback remain untested.
 
 ## Document Status
 complete

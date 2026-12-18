@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -71,6 +71,12 @@ None. Missing administrative access or tunnel settings block only the affected a
 - **Reason:** The Ubuntu 26.04 job stopped while starting MongoDB 8.3.2. The vendor documents an incompatibility with these kernels. Capture container logs on subsequent fixture failures.
 - **Impact:** The local guest passed the isolated test with the patched fixture selected. Repeat application verification and PR preflight before updating the branch.
 
+### 2026-12-18 - Remove the forwarding dependency
+
+- **Change:** Installed the reviewed launcher and desktop shortcut, the five-minute task and guest release tools. Started the container connector with the existing protected tunnel setting. Verified four connections after restart.
+- **Reason:** The elevated host command was blocked by automatic approval review. The ordinary service command lacked access. The requester stopped Windows Cloudflared and ran the Windows disable and forwarding removal commands.
+- **Impact:** Windows Cloudflared is stopped and disabled. Both forwards are gone. The protected recovery task denied independent status access. The guest relay and timer are disabled. The relay exited on the requested termination signal. Verified zero relay listeners, a healthy site and correct public builds after removal.
+
 ## References
 
 - [Current production record](../session-memory/2026-12-13.md)
@@ -122,7 +128,14 @@ Stale addresses can select a wrong host. Require pinned SSH. A reboot can revive
 
 ## Outcome
 
-Pending.
+> [!TIP]
+> The launcher deployed e9e3033. Both hostnames served this build through the container connector with Windows Cloudflared stopped.
+
+- AC-1 ✅ Met. [PR 1655](https://github.com/azurras/christopherbell.dev/pull/1655) merged b484407 as e9e303303d6ee2b20cb35829406b33149e802729. Seven applicable checks passed. The first push created a public package but the registry denied the final manifest. A retry of the publisher in [main CI](https://github.com/azurras/christopherbell.dev/actions/runs/50374679396) succeeded with the same tested artifact. The guest pulled ghcr.io/azurras/christopherbell.dev@sha256:ab32d21feee56f5bebcbc563734efe5fc60300cde5c33a4fbf3add03009a1283 without a registry credential.
+- AC-2 ✅ Met. The launcher compared the dump with an isolated restore and checked the encrypted copy before activation. A second in-memory decryption verified the checkpoint SHA-256 c06a4f37f17880481bda2fefb864e58c4c77c343daab5c0e4c77b7b664fcec7c. Recovery tests covered corruption, writer holds, concurrent attempts and failed admission. The previous local image remains available for manual recovery. Production did not need a rollback.
+- AC-3 ✅ Met. Compose retained the existing MongoDB and file directories. The container connector registered four connections after restart. The public site passed through Linux with the Windows connector stopped. The old systemd website unit is disabled.
+- AC-4 ✅ Met. The desktop shortcut and ChristopherBellLinuxRelease task use the same launcher. Repeated invocation verified both public revisions without a second backup. The task returned 0. It runs every five minutes when the Windows user is signed in. The merge queue confirmed the live SHA. See the [test report](../test-reports/2026-12-18-13-33-christopherbell-dev-verified-linux-releases.md).
+- Limits. Keep a separate off-host recovery copy. The local checkpoint requires the Windows user and is limited to 256 MiB compressed. The verified target is Linux amd64. This release did not test a physical Windows reboot, an ARM host or a live database rollback.
 
 ## Project
 
