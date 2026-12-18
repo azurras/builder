@@ -65,6 +65,12 @@ None. Missing administrative access or tunnel settings block only the affected a
 - **Reason:** An unhealthy candidate cannot answer a readiness probe. A separate rehearsal also exposed the test profile port guard. The final fixture starts the real application with an isolated test database on port 37171.
 - **Impact:** Commit e1576ed passed the local Compose and Windows checks. The installed commands remain inactive until the registry release. The live override preserves bind paths. The host launcher limits compressed transfers to 256 MiB.
 
+### 2026-12-18 - Run the recovery test on the hosted runner
+
+- **Change:** Commit b484407 selects MongoDB 8.3.18 for the disposable test on Linux 6.19 and 7.x. The production image stays pinned. Independent review cleared tree 8d59339a with zero blockers.
+- **Reason:** The Ubuntu 26.04 job stopped while starting MongoDB 8.3.2. The vendor documents an incompatibility with these kernels. Capture container logs on subsequent fixture failures.
+- **Impact:** The local guest passed the isolated test with the patched fixture selected. Repeat application verification and PR preflight before updating the branch.
+
 ## References
 
 - [Current production record](../session-memory/2026-12-13.md)

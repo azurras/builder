@@ -4,12 +4,12 @@
 Verify [one-click Linux deployment](../implementation-plans/2026-12-18-13-20-christopherbell-dev-deploy-the-linux-website-from-a-verified-image.md).
 
 ## Branch
-`codex/linux-release-20261218` at candidate `e1576ed`
+`codex/linux-release-20261218` at candidate `b484407`
 
 ## Pass / Fail
 
 > [!TIP]
-> 4 of 4 cases passed on candidate `e1576ed`.
+> 4 of 4 cases passed on candidate `b484407`.
 
 | # | Test case | Result | Why |
 |---|---|---|---|
@@ -20,9 +20,9 @@ Verify [one-click Linux deployment](../implementation-plans/2026-12-18-13-20-chr
 
 ## Test Cases
 1. **Windows recovery checks**: command `pwsh -NoProfile -File ops/production/linux/Test-Release.ps1`
-2. **Start the isolated website**: command `pwsh -NoProfile -File ops/local/Start-Candidate.ps1 -StateFile $env:TEMP\cbell-release-e1576ed.json`
-3. **Readiness**: http `GET http://127.0.0.1:51715/actuator/health/readiness`
-4. **Homepage HTTP status**: command `curl.exe -fsS -o NUL -w %{http_code} http://127.0.0.1:51715/`
+2. **Start the isolated website**: command `pwsh -NoProfile -File ops/local/Start-Candidate.ps1 -StateFile $env:TEMP\cbell-release-b484407.json`
+3. **Readiness**: http `GET http://127.0.0.1:58512/actuator/health/readiness`
+4. **Homepage HTTP status**: command `curl.exe -fsS -o NUL -w %{http_code} http://127.0.0.1:58512/`
 
 ## App / Environment
 
@@ -33,10 +33,10 @@ Verify [one-click Linux deployment](../implementation-plans/2026-12-18-13-20-chr
 
 ## Local Run Details
 - **Local command:** `pwsh -NoProfile -File ops/production/linux/Test-Release.ps1` in `<spoke>`
-- **Local command:** `pwsh -NoProfile -File ops/local/Start-Candidate.ps1 -StateFile $env:TEMP\cbell-release-e1576ed.json` in `<spoke>`
-- **Local command:** `GET http://127.0.0.1:51715/actuator/health/readiness` in `<spoke>`
-- **Local command:** `curl.exe -fsS -o NUL -w %{http_code} http://127.0.0.1:51715/` in `<spoke>`
-- **Candidate identity:** `e1576ed`
+- **Local command:** `pwsh -NoProfile -File ops/local/Start-Candidate.ps1 -StateFile $env:TEMP\cbell-release-b484407.json` in `<spoke>`
+- **Local command:** `GET http://127.0.0.1:58512/actuator/health/readiness` in `<spoke>`
+- **Local command:** `curl.exe -fsS -o NUL -w %{http_code} http://127.0.0.1:58512/` in `<spoke>`
+- **Candidate identity:** `b484407`
 - **Cleanup:** Stop-Candidate confirmed zero listeners on both ports. Removed temporary database and sockets. Compose removed the disposable project and its volumes.
 
 ## Data Sent
@@ -50,19 +50,19 @@ pwsh -NoProfile -File ops/production/linux/Test-Release.ps1
 ### 2. Start the isolated website
 
 ```text
-pwsh -NoProfile -File ops/local/Start-Candidate.ps1 -StateFile $env:TEMP\cbell-release-e1576ed.json
+pwsh -NoProfile -File ops/local/Start-Candidate.ps1 -StateFile $env:TEMP\cbell-release-b484407.json
 ```
 
 ### 3. Readiness
 
 ```http
-GET http://127.0.0.1:51715/actuator/health/readiness
+GET http://127.0.0.1:58512/actuator/health/readiness
 ```
 
 ### 4. Homepage HTTP status
 
 ```text
-curl.exe -fsS -o NUL -w %{http_code} http://127.0.0.1:51715/
+curl.exe -fsS -o NUL -w %{http_code} http://127.0.0.1:58512/
 ```
 
 ## Response Received
@@ -72,7 +72,7 @@ curl.exe -fsS -o NUL -w %{http_code} http://127.0.0.1:51715/
 ```text
 exit code: 0
 --- stdout ---
-Verified encrypted checkpoint $env:TEMP\cbell-proof-mjkgzujn.mus\20261218-133208-d94f152912894b080bd7a377d2c1c1cc535bd5d1931b0082f3b668ab608a8a2e.tgz.dpapi
+Verified encrypted checkpoint $env:TEMP\cbell-proof-gko5ltfz.aft\20261218-133827-d94f152912894b080bd7a377d2c1c1cc535bd5d1931b0082f3b668ab608a8a2e.tgz.dpapi
 DPAPI round trip passed. Corruption refused.
 ```
 
@@ -82,15 +82,15 @@ DPAPI round trip passed. Corruption refused.
 exit code: 0
 --- stdout ---
 {
-  "baseUrl": "http://127.0.0.1:51715",
-  "candidatePid": 19124,
-  "candidatePort": 51715,
-  "mongoPid": 11472,
-  "mongoPort": 51714,
-  "testMongoRoot": "<temp>\\christopherbell-test-mongo-7d881614a1574218b5906b10ef4175b0",
-  "javaSocketRoot": "<socket-parent>\\cbell-jdk-f2506f49ff334a319d5fab6b75f7e027",
-  "candidateLog": "<temp>\\christopherbell-test-mongo-7d881614a1574218b5906b10ef4175b0\\candidate.out.log",
-  "candidateErrorLog": "<temp>\\christopherbell-test-mongo-7d881614a1574218b5906b10ef4175b0\\candidate.err.log",
+  "baseUrl": "http://127.0.0.1:58512",
+  "candidatePid": 7732,
+  "candidatePort": 58512,
+  "mongoPid": 33208,
+  "mongoPort": 58511,
+  "testMongoRoot": "<temp>\\christopherbell-test-mongo-7ef3367c22ac48b799b44c40d7193dc1",
+  "javaSocketRoot": "<socket-parent>\\cbell-jdk-e9f9466481244d958fbbf8af99d2963f",
+  "candidateLog": "<temp>\\christopherbell-test-mongo-7ef3367c22ac48b799b44c40d7193dc1\\candidate.out.log",
+  "candidateErrorLog": "<temp>\\christopherbell-test-mongo-7ef3367c22ac48b799b44c40d7193dc1\\candidate.err.log",
   "testAdministratorFile": null,
   "databaseName": "test",
   "ready": true
@@ -101,11 +101,11 @@ exit code: 0
 
 ```text
 HTTP 200 
-X-Request-Id: fc6a85dd-7f11-4657-aa85-d4c9dc504b44
+X-Request-Id: a32f02bf-5c27-4339-b92c-b0428e558514
 Set-Cookie: [REDACTED]
 X-RateLimit-Limit: 10000
 X-RateLimit-Remaining: 9999
-X-RateLimit-Reset: 1797622400
+X-RateLimit-Reset: 1797622777
 X-Content-Type-Options: nosniff
 X-XSS-Protection: 0
 Cache-Control: no-cache, no-store, max-age=0, must-revalidate
@@ -117,7 +117,7 @@ Referrer-Policy: strict-origin-when-cross-origin
 Permissions-Policy: camera=(), geolocation=(), microphone=(), payment=(), usb=()
 Content-Type: application/vnd.spring-boot.actuator.v3+json
 Transfer-Encoding: chunked
-Date: Fri, 18 Dec 2026 19:32:20 GMT
+Date: Fri, 18 Dec 2026 19:38:37 GMT
 Connection: close
 
 {"status":"UP"}
@@ -133,12 +133,12 @@ exit code: 0
 
 ## Evidence
 
-- Built the exact Git archive with Docker and SOURCE_REVISION=e1576eddfaa50f13c7d7f6d8c244de897619bdd4 on the local Linux guest. Ran bash ops/production/linux/test-release.sh e1576eddfaa50f13c7d7f6d8c244de897619bdd4. The process exited 0. The website refused admission with exit 78. It became healthy with the correct owner. The isolated test profile used MongoDB on port 37171. The shell confirmed database test. The archive restored into a network-disabled container. Documents and indexes matched. The release guards passed.
+- The website and Dockerfile did not change from e1576ed. Built that Git archive with Docker and SOURCE_REVISION=e1576eddfaa50f13c7d7f6d8c244de897619bdd4 on the local Linux guest. Ran bash ops/production/linux/test-release.sh e1576eddfaa50f13c7d7f6d8c244de897619bdd4. The process exited 0. The revised test also passed on the local guest with the 8.3.18 branch explicitly selected in a temporary copy. The website refused admission with exit 78. It became healthy with the correct owner. The isolated test profile used MongoDB on port 37171. The shell confirmed database test. The archive restored into a network-disabled container. Documents and indexes matched. The release guards passed.
 - The GitHubAutomationConfigurationTest Gradle suite and 25 ProductionSite Pester tests passed. The Windows launcher refused rollback without compatibility confirmation. Paths below use local placeholders. Candidate logs were copied to the temporary cbell-release-logs-e1576ed directory.
-- Case 1 started 2026-12-18T13:32:08-06:00, took 296 ms, candidate `e1576ed`
-- Case 2 started 2026-12-18T13:32:08-06:00, took 11812 ms, candidate `e1576ed`
-- Case 3 started 2026-12-18T13:32:20-06:00, took 47 ms, candidate `e1576ed`
-- Case 4 started 2026-12-18T13:32:20-06:00, took 233 ms, candidate `e1576ed`
+- Case 1 started 2026-12-18T13:38:27-06:00, took 281 ms, candidate `b484407`
+- Case 2 started 2026-12-18T13:38:28-06:00, took 9312 ms, candidate `b484407`
+- Case 3 started 2026-12-18T13:38:37-06:00, took 31 ms, candidate `b484407`
+- Case 4 started 2026-12-18T13:38:37-06:00, took 234 ms, candidate `b484407`
 
 ## Bugs / Follow-ups
 Registry publication, a live switch, ingress and automatic scheduling require post-merge checks.
