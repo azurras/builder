@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -58,6 +58,12 @@ None. A future macOS cutover requires separate runtime qualification.
 - **Change:** Corrected the draft input and validated the new plan. Independent review returned ready with zero blockers at e9e3033.
 - **Reason:** The first save used the previous change's scratch input.
 - **Impact:** Only the reviewed host plan enters publication.
+
+### 2026-12-19 - Verify the host commands
+
+- **Change:** Replaced the Windows protocol with public CI metadata, an optional SSH trigger and a Linux service and timer. Restic stores the coordinated files directly. An anonymous volume replaces the restore RAM disk.
+- **Reason:** The user confirmed that a future host may be Debian or macOS. Separate the host scheduler from the commands. Avoid any sign-in or key dependency on Windows.
+- **Impact:** Independent review cleared tree 15a53348 with zero blockers. The guest restored a 300 MiB random file byte for byte. Restic rejected an altered data pack. Full repository checks take longer as history grows. Monitor the maintenance interval.
 
 ## References
 
