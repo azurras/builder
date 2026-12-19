@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -116,7 +116,15 @@ Registry lag and rate limits can block updates. Fail before downtime and retry o
 
 ## Outcome
 
-Pending.
+> [!TIP]
+> Linux deployed 82d9f7f with the Windows task disabled. The verified public build uses the digest recorded by CI.
+
+- AC-1 ✅ Met. [PR 1657](https://github.com/azurras/christopherbell.dev/pull/1657) merged 0841109 as 82d9f7f3a7684a7994d6e42a8899bc8e3f1f30f0 after seven applicable checks passed. The checks at 16:11 and 16:16 Central blocked the release while [main CI](https://github.com/azurras/christopherbell.dev/actions/runs/50546178463) was incomplete. The timer later read public metadata without a token. The running image matched sha256:09b73368c727c494773787c63468a472b8da4ec5eacb8cee9b432f0e4a2adad1.
+- AC-2 ✅ Met. Restic restored and verified all 16 files from snapshot 4a29007c in a private temporary directory. The scheduled release made 54daf4aa. Full data verification passed for both. The synthetic 300 MiB recovery and damaged pack tests passed. See the [report](../test-reports/2026-12-19-16-04-christopherbell-dev-run-releases-on-the-container-host.md).
+- AC-3 ✅ Met. The isolated test exercised ownership, failed admission, explicit rollback checks, locking and invalid release metadata. Both public names reported the expected build, readiness UP and homepage HTTP 200. The optional shortcut verified the guest command. No production rollback was necessary.
+- AC-4 ✅ Met. The enabled system timer started the service at 16:21:21 Central on December 19. The service finished at 16:21:52. The installed commands are independent of Windows. The runbook covers Debian and macOS prerequisites. The installed Windows scheduled task remains disabled.
+- At 16:27:01 Central the timer ran again. It verified both names in two seconds. The healthy website retained its 22:21:40 UTC start time and the repository still held two snapshots.
+- Limits. The single guest disk holds the encrypted repository and the separate password file. Keep independent protected copies off that disk. Retention is manual. Full data checking during the maintenance interval scales with repository history. Pending main CI appears as a failed service invocation until the timer retries. The target tested was Linux amd64. No macOS or Debian host migration took place.
 
 ## Project
 

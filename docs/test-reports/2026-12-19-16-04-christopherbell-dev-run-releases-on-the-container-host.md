@@ -132,6 +132,8 @@ exit code: 0
 
 ## Evidence
 
+- After merge, Linux restored and verified all 16 files from manual snapshot 4a29007c in a private directory. The timer blocked two releases while CI was pending. With the Windows task disabled, the next run took snapshot 54daf4aa and deployed 82d9f7f from 16:21:21 to 16:21:52 Central on December 19. Both public names served the merged revision, HTTP 200 and readiness UP. Restic verified both snapshots and all four packs.
+
 - Built the candidate with ops/local/Invoke-Gradle.ps1 :website:bootJar :website:test --tests dev.christopherbell.configuration.GitHubAutomationConfigurationTest. The build passed. Logs are in the temporary cbell-host-logs-0841109 directory. The homepage returned HTTP 200.
 - Used the LF archive of candidate 0841109 on the local Linux guest. A Windows archive with CRLF in the Compose image name failed parsing. Re-exported with core.autocrlf=false. The command bash test-release.sh e9e303303d6ee2b20cb35829406b33149e802729 used the unchanged application from the verified public image with the new candidate scripts. It refused a missing owner, reached healthy with the right owner, selected database test on isolated port 37171, restored the archive with identical inventory and passed the release guards. systemd-analyze verify passed for the timer and service.
 - In a separate temporary directory ran restic init with a private random password, backed up 300 MiB from /dev/urandom and ran restic check --read-data. Snapshot 5730edc2 passed. Restored latest to an empty directory. cmp returned 0 for all 314572800 bytes. Overwrote bytes in one test data pack. The next check returned a nonzero status and reported a pack ID mismatch.
@@ -141,7 +143,7 @@ exit code: 0
 - Case 4 started 2026-12-19T16:03:36-06:00, took 218 ms, candidate `0841109`
 
 ## Bugs / Follow-ups
-The production activation and timer readback follow the verified merge.
+The timer reports an unsuccessful invocation if CI has not finished, then retries. Full repository verification can extend maintenance as snapshots accumulate.
 
 ## Document Status
 complete
