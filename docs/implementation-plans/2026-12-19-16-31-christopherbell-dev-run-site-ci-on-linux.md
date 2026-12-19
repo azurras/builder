@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -67,6 +67,12 @@ None.
 - **Change:** Supersede the proposed compatibility workflow. Run Windows tests locally and keep portable GitHub tests in CI.
 - **Reason:** The requester wants to remove unnecessary Windows code. Windows PowerShell 5.1 and native filesystem tests still serve existing features.
 - **Impact:** Windows-only checks lose automatic hosted coverage. The Linux build remains required. Document the tradeoff. Independent review of the revised plan returned ready with zero blockers at 82d9f7f.
+
+### 2026-12-19 - Verify Linux builds and local compatibility
+
+- **Change:** Switched both jobs to Ubuntu. The Debian version task needed the real Git directory for HEAD resolution. Supplied it read-only and reran successfully. Independent code review cleared tree 9e0e2ec9. Independent verification review cleared ac80dfdb with zero blockers.
+- **Reason:** Preserve portable script tests and the full Linux build. Keep the existing native Windows tests local.
+- **Impact:** Both local builds and the isolated metadata command passed. See the [test report](../test-reports/2026-12-19-16-39-christopherbell-dev-run-site-ci-on-linux.md). The WSL test copies were removed. Automatic approval denied cleanup of a temporary Windows fixture containing only synthetic files.
 
 ## References
 
