@@ -7,7 +7,7 @@ Write test reports as evidence artifacts, not chat transcripts. Start with a `# 
 - Story/Issue: the story, issue, ticket, or work item being verified.
 - Branch: the branch and the candidate commit's short SHA, as the skill's Candidate Identity section requires.
 - Pass / Fail: the verdict, placed right after Branch so it is the first thing a reader sees. Open with a callout giving the count and candidate (`> [!TIP]` when everything passed, `> [!WARNING]` for any failure, `> [!CAUTION]` when blocked), then a table: #, Test case, Result (✅ PASS, ❌ FAIL or ⏸️ BLOCKED), Why.
-- Test Cases: a numbered list matching the Pass / Fail rows, each a bold case name and the user-visible behavior, endpoint, or flow exercised.
+- Test Cases: a numbered list matching the Pass / Fail rows, each a bold case name (tagged with `[AC-N]` for planned work) and the user-visible behavior, endpoint, or flow exercised.
 - App / Environment: a Setting, Value table with the app name, runtime/configuration, database or fixture context, and relevant environment variables; include port and base URL only when applicable.
 - Local Run Details: bold-labeled bullets for the exact local command, working directory, candidate identity, process details, logs location, and cleanup. Label the invocation `**Local command:**` (or `**Local worker launch:**`, `**Local consumer run:**` for non-HTTP runs) with the command inline in backticks.
 - Data Sent: one `### N. Case name` subsection per test case, each with the actual request/UI input, command arguments, stdin, input file contents, queue message or consumer input in a fenced block (`http`, `json` or `text`).
@@ -17,7 +17,7 @@ Write test reports as evidence artifacts, not chat transcripts. Start with a `# 
 - Document Status: `draft`, `complete`, `blocked` or `superseded`, defined in the skill's Statuses table. It and Project close the report as metadata; the Pass / Fail callout carries the outcome for readers.
 - Project: one slug, the spoke whose candidate ran (or `builder`, or an active project from spokes.json). publish-spoke-changes' preflight refuses a report whose Project is not the spoke.
 
-Do not require references to specs or implementation plans. Include those links only when they are directly useful for traceability. Record deployment proof only when deployment was in scope.
+For planned work, tag each runtime test case with the plan `AC-N` IDs it proves in `Test Cases` and `Pass / Fail`, and account for any native-only `AC-N` in `Bugs / Follow-ups` so `validate_test_report.py --plan` and `preflight_spoke_pr.py --plan` can check coverage. Ad-hoc verification reports outside a plan do not need plan references. Record deployment proof only when deployment was in scope.
 
 ## Presentation
 
@@ -40,3 +40,5 @@ Every report has all eleven sections and a known status; Data Sent, Response Rec
 Pasting the real input and output as fenced blocks is the reliable form; it never depends on wording.
 
 A report whose only evidence is `npm test`, `pytest`, `./gradlew test`, `mvn test` or similar automated test output fails. Mentioning those checks is fine alongside a real local run.
+
+When `--plan <plan>` is passed to `validate_test_report.py` or `preflight_spoke_pr.py`, every `AC-N` defined in a living plan (`task-contract-v2` or `task-contract-v3`) must appear outside fenced code blocks in `Test Cases`, `Pass / Fail` or `Bugs / Follow-ups`.

@@ -43,7 +43,7 @@ Choose the next unfinished task within the authorized plan. Work on one change a
 4. Continue the matching plan. Leave unrelated plans alone.
 5. Resume at the first step that lacks current evidence. Evidence is stale if the files or commit it covers have changed. Reuse evidence that still applies.
 
-Check the independent verdicts for the plan and implementation and verify publication of the current plan. If a material plan change affects the work ahead, repeat steps 3 through 5 before that work. If the implementation changes after review, return to step 7 with the updated diff. Changes limited to status or evidence records keep the existing verdict valid.
+Check the independent verdicts for the plan, implementation and verification and verify publication of the current plan. If a material plan change affects the work ahead, repeat steps 3 through 5 before that work. If the implementation changes after review, return to step 7 with the updated diff. Changes limited to status or evidence records keep the existing verdict valid.
 
 ## Fast Track
 
@@ -58,7 +58,7 @@ Otherwise, use the **fast track** only when all of these conditions hold.
 - The design is known, and a concrete check can verify the outcome.
 - Reverting the scoped change will undo its effects.
 
-Use the full loop if any condition fails or remains uncertain. Both tracks follow steps 1 through 11, including independent plan and implementation reviews, publication of the reviewed plan, a scope check and applicable runtime checks. Keep a fast-track plan brief. In a full-loop plan, describe affected boundaries, dependencies, verification and recovery in the detail the work requires. Either track can reuse a plan and evidence that still cover the work.
+Use the full loop if any condition fails or remains uncertain. Both tracks follow steps 1 through 11, including independent plan, implementation and verification reviews, publication of the reviewed plan, a scope check and applicable runtime checks. Keep a fast-track plan brief. In a full-loop plan, describe affected boundaries, dependencies, verification and recovery in the detail the work requires. Either track can reuse a plan and evidence that still cover the work.
 
 | Change | Track and reason |
 |---|---|
@@ -145,19 +145,21 @@ For material revisions, repeat independent review and publication before continu
 For an application change, finish these actions before you create any PR, including a draft.
 
 1. Use `verify-local-app` to run the committed candidate locally.
-2. Exercise the changed behavior.
-3. Use `write-test-report` to record the results and the candidate commit.
-4. Publish the report in Builder.
+2. Complete the behavioral verification checklist in `verify-local-app`: cover every runtime-applicable `AC-N`, exercise happy and negative/error paths, prove bug reproduction before the fix when fixing a bug, inspect application logs and persisted side effects, and run real browser checks for web UI changes.
+3. Run the Break It / Edge-Case Pass in `verify-local-app` (boundary and malformed inputs, restart or reload persistence, and adjacent regressions), using an independent verifier agent when available.
+4. Use `write-test-report` to record the results, `AC-N` tags and candidate commit. Validate the report against the plan with `validate_test_report.py --plan <plan>` when a plan covers the work.
+5. Complete **independent verification review**: assign the test report, the published plan (`Requirements` and `Verification`) and the candidate commit to a reviewer who did not implement or verify the change. Use the [review handoff](references/coordination.md#independent-review). If the reviewer reports a blocker (such as an uncovered `AC-N`, missing negative path, uninspected error log or shallow check), run the missing verification, update the report and send it back for independent review. Repeat until the reviewer returns `ready` with zero blockers. Record the verdict in the plan's `Implementation Notes`.
+6. Publish the reviewed report in Builder.
 
 If the change has no runnable application, record the specific reason under Verification (Test Plan in older plans). Keep the native check results.
 
-**Done when** the published report identifies the candidate commit, or the change record explains why runtime proof does not apply.
+**Done when** the published report identifies the candidate commit and has an independent verification verdict with zero blockers, or the change record explains why runtime proof does not apply.
 
 ### 9. Publish
 
-Use the publication procedure for the target repository. For a spoke PR, include the local verification evidence. Wait for the required CI checks. Fix failures within scope.
+Use the publication procedure for the target repository. For a spoke PR, include the local verification evidence and pass `--plan <plan>` to `preflight_spoke_pr.py` when a plan covers the change. Wait for the required CI checks. Fix failures within scope.
 
-If verification, CI or conflict resolution changes the implementation, repeat step 7 before publishing the update. If an edit affects runtime, repeat the affected checks with `verify-local-app`. Update the report with `write-test-report` before you push again. Merge the PR only after the required checks pass. Verify the merge on the remote.
+If verification, CI or conflict resolution changes the implementation, repeat step 7 before publishing the update. If an edit affects runtime, repeat the affected checks with `verify-local-app`, update the report with `write-test-report` and complete independent verification review before you push again. Merge the PR only after the required checks pass. Verify the merge on the remote.
 
 For an authorized deployment, use the supported deployment procedure. Verify the result.
 

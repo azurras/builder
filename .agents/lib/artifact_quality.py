@@ -439,13 +439,37 @@ def _validate_living_plan(
     return errors
 
 
+AC_DEFINITION_RE = re.compile(r"(?m)^[ \t]*(?:[-*|][ \t]*)?\**AC-(\d+)\b")
+REPORT_COVERAGE_SECTIONS = ("Test Cases", "Pass / Fail", "Bugs / Follow-ups")
+
+
 def _acceptance_criterion_ids(criteria: str, path: Path | None, errors: list[str], section: str) -> list[str]:
-    numbers = [int(number) for number in re.findall(r"(?m)^[ \t]*(?:[-*|][ \t]*)?\**AC-(\d+)\b", mask_fenced_code(criteria))]
+    numbers = [int(number) for number in AC_DEFINITION_RE.findall(mask_fenced_code(criteria))]
     if not numbers:
         errors.append(f"{_label(path)}{section} must define AC-1 and onward")
     elif numbers != list(range(1, len(numbers) + 1)):
         errors.append(f"{_label(path)}{section} IDs must be sequential starting at AC-1")
     return [f"AC-{number}" for number in numbers]
+
+
+def plan_acceptance_criteria_of(plan_markdown: str) -> list[str]:
+    """Ordered AC-N IDs defined in a living implementation plan, or [] for legacy plans."""
+    sections = markdown_sections(plan_markdown)
+    plan_format = sections.get("Plan Format", "").strip()
+    if plan_format == CURRENT_PLAN_FORMAT:
+        criteria_section = sections.get(V3_HEADINGS.requirements, "")
+    elif plan_format == "task-contract-v2":
+        criteria_section = sections.get(V2_HEADINGS.requirements, "")
+    else:
+        return []
+    seen: set[int] = set()
+    ordered_ids: list[str] = []
+    for raw_number in AC_DEFINITION_RE.findall(mask_fenced_code(criteria_section)):
+        number = int(raw_number)
+        if number not in seen:
+            seen.add(number)
+            ordered_ids.append(f"AC-{number}")
+    return ordered_ids
 
 
 def _validate_log_entries(log: str, path: Path | None, errors: list[str], section: str) -> None:
@@ -575,4 +599,27 @@ def validate_test_report_text(markdown: str, path: Path | None = None) -> list[s
             f"{_label(path)}test reports are for local app verification; unit test output alone is not sufficient evidence"
         )
 
+    return errors
+
+
+def validate_report_covers_plan(
+    report_markdown: str,
+    plan_markdown: str,
+    report_path: Path | None = None,
+    plan_path: Path | None = None,
+) -> list[str]:
+    """Verify every AC-N in a living plan appears in the report's non-fenced coverage sections."""
+    criterion_ids = plan_acceptance_criteria_of(plan_markdown)
+    if not criterion_ids:
+        return []
+    report_sections = markdown_sections(report_markdown)
+    coverage_text = "\n".join(
+        mask_fenced_code(report_sections.get(section, ""))
+        for section in REPORT_COVERAGE_SECTIONS
+    )
+    plan_source = str(plan_path) if plan_path else "plan"
+    errors: list[str] = []
+    for criterion_id in criterion_ids:
+        if not re.search(rf"\b{re.escape(criterion_id)}\b", coverage_text):
+            errors.append(f"{_label(report_path)}missing coverage for {criterion_id} from {plan_source}")
     return errors

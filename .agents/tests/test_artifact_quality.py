@@ -14,9 +14,11 @@ sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
 from artifact_quality import (
     CURRENT_PLAN_FORMAT,
+    plan_acceptance_criteria_of,
     plan_format_of,
     project_of,
     validate_implementation_plan_text,
+    validate_report_covers_plan,
     validate_test_report_text,
 )
 from builder_hub import markdown_links
@@ -1006,6 +1008,125 @@ class PresentationFormTests(unittest.TestCase):
                     self.assertGreaterEqual(len(table), 2)
                     self.assertRegex(table[1], r"^\|(\s*:?-+:?\s*\|)+$")
                     self.assertEqual({table_cell_count(row) for row in table}, {table_cell_count(table[0])})
+
+
+class PlanToReportCoverageTests(unittest.TestCase):
+    validate_report_script = ROOT / ".agents/skills/write-test-report/scripts/validate_test_report.py"
+
+    def sample_report(self, *, test_cases: str, pass_fail: str = "| 1 | Case | ✅ PASS | OK |",
+                      follow_ups: str = "None.") -> str:
+        return f"""# Sample: Test Report
+
+## Story/Issue
+Example change.
+
+## Branch
+`codex/sample` at `abc1234`
+
+## Pass / Fail
+{pass_fail}
+
+## Test Cases
+{test_cases}
+
+## App / Environment
+| Setting | Value |
+|---|---|
+| Port | 8081 |
+
+## Local Run Details
+- **Local command:** `./app --port 8081`
+
+## Data Sent
+```http
+GET /health HTTP/1.1
+```
+
+## Response Received
+```http
+HTTP/1.1 200 OK
+```
+
+## Evidence
+- Ran against local candidate.
+
+## Bugs / Follow-ups
+{follow_ups}
+
+## Document Status
+complete
+
+## Project
+builder
+"""
+
+    def test_plan_acceptance_criteria_extracts_v3_v2_and_skips_legacy(self) -> None:
+        self.assertEqual(plan_acceptance_criteria_of(V3_PLAN), ["AC-1", "AC-2"])
+        self.assertEqual(plan_acceptance_criteria_of(LIVING_PLAN), ["AC-1", "AC-2"])
+        self.assertEqual(plan_acceptance_criteria_of(VALID_PLAN), [])
+
+    def test_report_covers_all_plan_criteria_or_reports_missing_ids(self) -> None:
+        covered = self.sample_report(
+            test_cases="1. **Missing secret [AC-1]:** exits.\n2. **Health [AC-2]:** returns 200."
+        )
+        self.assertEqual(validate_report_covers_plan(covered, V3_PLAN), [])
+
+        follow_up_covered = self.sample_report(
+            test_cases="1. **Health [AC-2]:** returns 200.",
+            follow_ups="- AC-1 verified by native unit tests only.",
+        )
+        self.assertEqual(validate_report_covers_plan(follow_up_covered, V3_PLAN), [])
+
+        missing = self.sample_report(test_cases="1. **Health [AC-2]:** returns 200.")
+        errors = validate_report_covers_plan(missing, V3_PLAN)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("missing coverage for AC-1", errors[0])
+
+    def test_fenced_code_in_report_does_not_satisfy_ac_coverage(self) -> None:
+        fenced_only = self.sample_report(
+            test_cases="1. **Health [AC-2]:** returns 200.\n```text\nAC-1 inside code fence\n```"
+        )
+        errors = validate_report_covers_plan(fenced_only, V3_PLAN)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("AC-1", errors[0])
+
+    def test_legacy_plan_without_criteria_requires_no_extra_coverage(self) -> None:
+        report = self.sample_report(test_cases="1. **Health:** returns 200.")
+        self.assertEqual(validate_report_covers_plan(report, VALID_PLAN), [])
+
+    def test_validate_test_report_cli_accepts_optional_plan_flag(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            temp_dir = Path(directory)
+            plan_file = temp_dir / "plan.md"
+            report_file = temp_dir / "report.md"
+            plan_file.write_text(V3_PLAN, encoding="utf-8")
+
+            report_file.write_text(
+                self.sample_report(test_cases="1. **Secret [AC-1, AC-2]:** verified."),
+                encoding="utf-8",
+            )
+            passed = subprocess.run(
+                [sys.executable, "-B", str(self.validate_report_script), "--plan", str(plan_file), str(report_file)],
+                capture_output=True, text=True, encoding="utf-8", timeout=30,
+            )
+            self.assertEqual(passed.returncode, 0, passed.stdout + passed.stderr)
+
+            report_file.write_text(
+                self.sample_report(test_cases="1. **Health [AC-2]:** verified."),
+                encoding="utf-8",
+            )
+            failed = subprocess.run(
+                [sys.executable, "-B", str(self.validate_report_script), "--plan", str(plan_file), str(report_file)],
+                capture_output=True, text=True, encoding="utf-8", timeout=30,
+            )
+            self.assertEqual(failed.returncode, 1, failed.stdout + failed.stderr)
+            self.assertIn("missing coverage for AC-1", failed.stdout)
+
+            missing_plan = subprocess.run(
+                [sys.executable, "-B", str(self.validate_report_script), "--plan", str(temp_dir / "missing.md"), str(report_file)],
+                capture_output=True, text=True, encoding="utf-8", timeout=30,
+            )
+            self.assertEqual(missing_plan.returncode, 2)
 
 
 if __name__ == "__main__":

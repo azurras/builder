@@ -9,7 +9,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / ".agents/skills/write-test-report/scripts/record_run.py"
 sys.path.insert(0, str(ROOT / ".agents/lib"))
-from artifact_quality import validate_test_report_text  # noqa: E402
+from artifact_quality import validate_report_covers_plan, validate_test_report_text  # noqa: E402
 
 
 class HealthHandler(BaseHTTPRequestHandler):
@@ -96,6 +96,48 @@ class RecordRunTests(unittest.TestCase):
                                      "--url", "ftp://example").returncode, 2)
         self.evidence.write_text("", encoding="utf-8")
         self.assertEqual(self.render().returncode, 2)
+
+    def test_ac_tags_render_into_report_and_satisfy_plan_coverage(self):
+        http_result = self.record("http", "--evidence", str(self.evidence), "--case", "Health is UP",
+                                  "--ac", "ac-1", "--ac", "AC-1", "--url", f"{self.base_url}/health",
+                                  "--expect-text", '"UP"')
+        command_result = self.record("run", "--evidence", str(self.evidence), "--case", "CLI prints version",
+                                     "--ac", "AC-2", "--cwd", str(self.workspace), "--", sys.executable, "-c",
+                                     "print('app 1.2.3')")
+
+        report = self.render()
+
+        self.assertEqual((http_result.returncode, command_result.returncode), (0, 0))
+        self.assertEqual(report.returncode, 0, report.stderr)
+        self.assertIn("Health is UP [AC-1]", report.stdout)
+        self.assertIn("**CLI prints version** [AC-2]", report.stdout)
+        plan = (
+            "# Sample\n\n## Requirements\n- AC-1: Health is UP.\n- AC-2: CLI prints version.\n\n"
+            "## Plan Format\ntask-contract-v3\n"
+        )
+        self.assertEqual(validate_test_report_text(report.stdout), [])
+        self.assertEqual(validate_report_covers_plan(report.stdout, plan), [])
+
+    def test_invalid_ac_exits_two_without_writing_evidence(self):
+        result = self.record("run", "--evidence", str(self.evidence), "--case", "Bad criterion",
+                             "--ac", "REQ-1", "--", sys.executable, "-c", "print('should not run')")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("--ac must match AC-<number>", result.stderr)
+        self.assertFalse(self.evidence.exists())
+
+    def test_render_accepts_legacy_jsonl_without_criteria_field(self):
+        legacy_line = (
+            '{"case": "Legacy check", "kind": "command", "started_at": "2026-10-05T10:00:00+00:00", '
+            '"elapsed_ms": 12, "sent": "app --version", "received": "exit code: 0\\n--- stdout ---\\n1.0", '
+            '"passed": true, "expectation": "exit code 0", "working_directory": ".", "candidate_commit": "abc1234"}\n'
+        )
+        self.evidence.write_text(legacy_line, encoding="utf-8")
+
+        report = self.render()
+
+        self.assertEqual(report.returncode, 0, report.stderr)
+        self.assertIn("Legacy check", report.stdout)
+        self.assertEqual(validate_test_report_text(report.stdout), [])
 
 
 if __name__ == "__main__":

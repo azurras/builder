@@ -235,5 +235,68 @@ class NoRuntimePreflightTests(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
 
 
+class ReportPlanCoveragePreflightTests(unittest.TestCase):
+    setUp = PreflightTests.setUp
+    preflight = PreflightTests.preflight
+
+    def publish_living_plan(self, *, project="site-dev"):
+        plan_text = (
+            "# Footer change\n\n"
+            "## Status of Change\nin-progress\n\n"
+            "## Requirements\n- AC-1: Footer renders.\n- AC-2: Missing page returns 404.\n\n"
+            f"## Project\n{project}\n\n"
+            "## Plan Format\ntask-contract-v3\n"
+        )
+        commit_file(self.builder, PLAN_PATH, plan_text, "Plan")
+        mark_published(self.builder)
+
+    def publish_report_with_cases(self, test_cases):
+        sample_text = SAMPLE_REPORT.read_text(encoding="utf-8")
+        status_section = sample_text.split("## Document Status", 1)[1].split("##", 1)[0]
+        report_text = sample_text.replace(status_section, "\ncomplete\n\n## Project\nsite-dev\n\n", 1)
+        cases_section = report_text.split("## Test Cases", 1)[1].split("##", 1)[0]
+        report_text = report_text.replace(cases_section, f"\n{test_cases}\n\n", 1)
+        commit_file(self.builder, REPORT_PATH, f"{report_text}\nCandidate: {self.candidate[:7]}\n", "Report")
+        mark_published(self.builder)
+
+    def test_preflight_with_plan_passes_when_report_covers_all_criteria(self):
+        self.publish_living_plan()
+        self.publish_report_with_cases("1. **Footer [AC-1]:** renders.\n2. **Missing page [AC-2]:** 404.")
+
+        result = self.preflight("--plan", PLAN_PATH)
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("[pass] report covers plan:", result.stdout)
+
+    def test_preflight_with_plan_fails_when_criterion_is_missing(self):
+        self.publish_living_plan()
+        self.publish_report_with_cases("1. **Footer [AC-1]:** renders.")
+
+        result = self.preflight("--plan", PLAN_PATH)
+
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertRegex(result.stdout, r"\[FAIL\] report covers plan: .*missing coverage for AC-2")
+
+    def test_preflight_with_plan_rejects_foreign_project_and_bad_flag_combinations(self):
+        self.publish_living_plan(project="other-site")
+        self.publish_report_with_cases("1. **Footer [AC-1, AC-2]:** renders.")
+
+        foreign = self.preflight("--plan", PLAN_PATH)
+        self.assertEqual(foreign.returncode, 1, foreign.stdout + foreign.stderr)
+        self.assertRegex(foreign.stdout, r"\[FAIL\] report covers plan: .*other-site, not spoke site-dev")
+
+        bad_path = self.preflight("--plan", "docs/test-reports/not-a-plan.md")
+        self.assertEqual(bad_path.returncode, 2)
+        self.assertIn("--plan must be a dated plan", bad_path.stderr)
+
+        combined = subprocess.run(
+            [sys.executable, "-B", str(SCRIPT), "--spoke", "site-dev", "--path", str(self.spoke),
+             "--no-runtime-plan", PLAN_PATH, "--plan", PLAN_PATH, "--root", str(self.builder)],
+            capture_output=True, text=True, encoding="utf-8", timeout=30,
+        )
+        self.assertEqual(combined.returncode, 2)
+        self.assertIn("--plan cannot be combined with --no-runtime-plan", combined.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

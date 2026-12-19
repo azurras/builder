@@ -18,10 +18,10 @@ Copy this skeleton and fill each section as [report content](report.md) describe
 
 | # | Test case | Result | Why |
 |---|---|---|---|
-| 1 | <Case name> | ✅ PASS | <One-line reason> |
+| 1 | <Case name> [AC-1] | ✅ PASS | <One-line reason> |
 
 ## Test Cases
-1. **<Case name>:** <the behavior, endpoint or flow exercised>.
+1. **<Case name>** [AC-1]: <the behavior, endpoint or flow exercised>.
 
 ## App / Environment
 

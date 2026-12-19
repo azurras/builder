@@ -25,6 +25,7 @@ import urllib.request
 
 MAX_OUTPUT_CHARACTERS = 20_000
 COLLAPSE_AFTER_LINES = 30
+CRITERION_ID_RE = re.compile(r"(?i)^AC-(\d+)$")
 SECRET_HEADERS = {"authorization", "cookie", "set-cookie", "proxy-authorization", "x-api-key"}
 SECRET_PATTERNS = (
     (re.compile(r"\bgithub_pat_[A-Za-z0-9_]+"), "[REDACTED_TOKEN]"),
@@ -48,6 +49,21 @@ class RecordedCase:
     expectation: str
     working_directory: str
     candidate_commit: str | None
+    criteria: tuple[str, ...] = ()
+
+
+def parse_criteria(raw_criteria: list[str]) -> tuple[str, ...]:
+    normalized: list[str] = []
+    seen: set[str] = set()
+    for raw_criterion in raw_criteria:
+        match = CRITERION_ID_RE.fullmatch(raw_criterion.strip())
+        if not match:
+            raise ValueError(f"--ac must match AC-<number>, not {raw_criterion!r}")
+        criterion_id = f"AC-{int(match.group(1))}"
+        if criterion_id not in seen:
+            seen.add(criterion_id)
+            normalized.append(criterion_id)
+    return tuple(normalized)
 
 
 def masked(text: str) -> str:
@@ -73,7 +89,7 @@ def now_stamp() -> str:
 
 
 def record_command(case: str, command: list[str], working_directory: Path, expected_exit_code: int,
-                   timeout_seconds: float) -> RecordedCase:
+                   timeout_seconds: float, criteria: tuple[str, ...] = ()) -> RecordedCase:
     started_at, started = now_stamp(), time.monotonic()
     try:
         completed = subprocess.run(command, cwd=working_directory, capture_output=True, text=True, encoding="utf-8",
@@ -91,12 +107,13 @@ def record_command(case: str, command: list[str], working_directory: Path, expec
         received += f"\n--- stderr ---\n{stderr.rstrip()}"
     return RecordedCase(case, "command", started_at, elapsed_ms, masked(subprocess.list2cmdline(command)),
                         masked(bounded(received)), exit_code == expected_exit_code,
-                        f"exit code {expected_exit_code}", str(working_directory), candidate_commit_of(working_directory))
+                        f"exit code {expected_exit_code}", str(working_directory), candidate_commit_of(working_directory),
+                        criteria)
 
 
 def record_http(case: str, method: str, url: str, headers: dict[str, str], body: str | None,
                 expected_status: int | None, expected_text: str | None, checkout: Path,
-                timeout_seconds: float) -> RecordedCase:
+                timeout_seconds: float, criteria: tuple[str, ...] = ()) -> RecordedCase:
     request = urllib.request.Request(url, method=method, headers=headers,
                                      data=body.encode("utf-8") if body is not None else None)
     shown_headers = "".join(f"{name}: {'[REDACTED]' if name.lower() in SECRET_HEADERS else value}\n"
@@ -121,7 +138,7 @@ def record_http(case: str, method: str, url: str, headers: dict[str, str], body:
     expectation = (f"status {expected_status}" if expected_status is not None else "status below 400") + (
         f" and body containing {expected_text!r}" if expected_text is not None else "")
     return RecordedCase(case, "http", started_at, elapsed_ms, masked(sent.rstrip()), masked(bounded(received.rstrip())),
-                        status_ok and text_ok, expectation, str(checkout), candidate_commit_of(checkout))
+                        status_ok and text_ok, expectation, str(checkout), candidate_commit_of(checkout), criteria)
 
 
 def append_case(evidence_file: Path, recorded_case: RecordedCase) -> None:
@@ -131,8 +148,15 @@ def append_case(evidence_file: Path, recorded_case: RecordedCase) -> None:
 
 
 def read_cases(evidence_file: Path) -> list[RecordedCase]:
-    lines = evidence_file.read_text(encoding="utf-8").splitlines()
-    return [RecordedCase(**json.loads(line)) for line in lines if line.strip()]
+    cases: list[RecordedCase] = []
+    for line in evidence_file.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        raw_case = json.loads(line)
+        raw_criteria = raw_case.get("criteria")
+        raw_case["criteria"] = tuple(raw_criteria) if raw_criteria else ()
+        cases.append(RecordedCase(**raw_case))
+    return cases
 
 
 def fenced(text: str, language: str) -> str:
@@ -141,6 +165,10 @@ def fenced(text: str, language: str) -> str:
     if text.count("\n") + 1 <= COLLAPSE_AFTER_LINES:
         return block
     return f"<details><summary>{text.count(chr(10)) + 1} lines</summary>\n\n{block}\n\n</details>"
+
+
+def _criteria_suffix(criteria: tuple[str, ...]) -> str:
+    return f" [{', '.join(criteria)}]" if criteria else ""
 
 
 def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: str, project: str,
@@ -152,10 +180,17 @@ def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: 
     passed_count = sum(recorded_case.passed for recorded_case in cases)
     all_passed = passed_count == len(cases)
     callout = "TIP" if all_passed else "WARNING"
-    rows = "\n".join(f"| {number} | {recorded_case.case} | {'✅ PASS' if recorded_case.passed else '❌ FAIL'} | "
-                     f"Expected {recorded_case.expectation} |" for number, recorded_case in enumerate(cases, 1))
-    test_cases = "\n".join(f"{number}. **{recorded_case.case}**: {recorded_case.kind} `{recorded_case.sent.splitlines()[0]}`"
-                           for number, recorded_case in enumerate(cases, 1))
+    rows = "\n".join(
+        f"| {number} | {recorded_case.case}{_criteria_suffix(recorded_case.criteria)} | "
+        f"{'✅ PASS' if recorded_case.passed else '❌ FAIL'} | "
+        f"Expected {recorded_case.expectation} |"
+        for number, recorded_case in enumerate(cases, 1)
+    )
+    test_cases = "\n".join(
+        f"{number}. **{recorded_case.case}**{_criteria_suffix(recorded_case.criteria)}: "
+        f"{recorded_case.kind} `{recorded_case.sent.splitlines()[0]}`"
+        for number, recorded_case in enumerate(cases, 1)
+    )
     environment_rows = "\n".join(f"| {name.strip()} | {value.strip()} |"
                                  for name, value in (setting.split("=", 1) for setting in environment))
     local_commands = "\n".join(f"- **Local command:** `{recorded_case.sent.splitlines()[0]}` "
@@ -241,6 +276,12 @@ def main() -> int:
     for recording_parser in (run_parser, http_parser):
         recording_parser.add_argument("--evidence", type=Path, required=True, help="JSON-lines evidence file")
         recording_parser.add_argument("--case", required=True, help="Test case name")
+        recording_parser.add_argument(
+            "--ac",
+            action="append",
+            default=[],
+            help="Plan acceptance criterion ID covered by this case, e.g. AC-1; repeatable",
+        )
         recording_parser.add_argument("--timeout-seconds", type=float, default=300.0)
     render_parser = modes.add_parser("render", help="Print a report body from recorded cases")
     render_parser.add_argument("--evidence", type=Path, required=True)
@@ -265,12 +306,18 @@ def main() -> int:
             print(f"cannot render {args.evidence}: {error}", file=sys.stderr)
             return 2
         return 0
+    try:
+        criteria = parse_criteria(args.ac)
+    except ValueError as error:
+        print(str(error), file=sys.stderr)
+        return 2
     if args.mode == "run":
         command = args.command[1:] if args.command[:1] == ["--"] else args.command
         if not command:
             print("run needs a command after --", file=sys.stderr)
             return 2
-        recorded_case = record_command(args.case, command, args.cwd.resolve(), args.expect_exit, args.timeout_seconds)
+        recorded_case = record_command(args.case, command, args.cwd.resolve(), args.expect_exit, args.timeout_seconds,
+                                       criteria)
     else:
         if not args.url.startswith(("http://", "https://")):
             print("--url must be an http(s) URL", file=sys.stderr)
@@ -280,7 +327,7 @@ def main() -> int:
             return 2
         headers = dict((name.strip(), value.strip()) for name, value in (header.split(":", 1) for header in args.header))
         recorded_case = record_http(args.case, args.method.upper(), args.url, headers, args.body, args.expect_status,
-                                    args.expect_text, args.checkout.resolve(), args.timeout_seconds)
+                                    args.expect_text, args.checkout.resolve(), args.timeout_seconds, criteria)
     append_case(args.evidence, recorded_case)
     print(f"[{'pass' if recorded_case.passed else 'FAIL'}] {recorded_case.case}: expected {recorded_case.expectation}")
     return 0 if recorded_case.passed else 1

@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
-from artifact_quality import markdown_sections, project_of, validate_test_report_text
+from artifact_quality import markdown_sections, project_of, validate_report_covers_plan, validate_test_report_text
 from spoke_registry import Spoke, find_spoke, normalize_remote, resolve_spoke_location
 from spoke_state import git, origin_mismatch
 
@@ -123,11 +123,34 @@ def check_report(builder_root: Path, spoke: Spoke, report_path: PurePosixPath, c
     return checks
 
 
-def builder_plan_path_of(raw_plan: str) -> PurePosixPath:
+def builder_plan_path_of(raw_plan: str, *, flag_name: str = "--no-runtime-plan") -> PurePosixPath:
     plan_path = PurePosixPath(raw_plan.replace("\\", "/"))
     if plan_path.parent != PLAN_FOLDER or plan_path.suffix != ".md" or plan_path.name == "index.md":
-        raise ValueError(f"--no-runtime-plan must be a dated plan under {PLAN_FOLDER}, relative to the Builder root")
+        raise ValueError(f"{flag_name} must be a dated plan under {PLAN_FOLDER}, relative to the Builder root")
     return plan_path
+
+
+def check_report_covers_plan(
+    builder_root: Path,
+    spoke: Spoke,
+    report_path: PurePosixPath,
+    plan_path: PurePosixPath,
+) -> Check:
+    try:
+        plan_text = (builder_root / plan_path).read_text(encoding="utf-8")
+    except OSError as error:
+        return Check("report covers plan", False, f"cannot read {plan_path}: {error}")
+    plan_project = project_of(plan_text)
+    if plan_project is not None and plan_project != spoke.slug:
+        return Check("report covers plan", False, f"plan Project is {plan_project}, not spoke {spoke.slug}")
+    try:
+        report_text = (builder_root / report_path).read_text(encoding="utf-8")
+    except OSError as error:
+        return Check("report covers plan", False, f"cannot read {report_path}: {error}")
+    coverage_errors = validate_report_covers_plan(report_text, plan_text, None, plan_path)
+    if coverage_errors:
+        return Check("report covers plan", False, "; ".join(coverage_errors))
+    return Check("report covers plan", True, f"report covers all acceptance criteria in {plan_path}")
 
 
 def no_runtime_reason_of(plan_text: str) -> str | None:
@@ -178,14 +201,18 @@ def report_url_of(builder_root: Path, report_path: PurePosixPath) -> str:
 
 
 def preflight(builder_root: Path, spoke: Spoke, checkout: Path, report_path: PurePosixPath | None,
-              no_runtime_plan_path: PurePosixPath | None = None) -> tuple[list[Check], str]:
+              no_runtime_plan_path: PurePosixPath | None = None,
+              plan_path: PurePosixPath | None = None) -> tuple[list[Check], str]:
     checkout_check = check_checkout(spoke, checkout)
     if not checkout_check.passed:
         return [checkout_check], ""
     candidate_commit = git(checkout, "rev-parse", "HEAD")
-    evidence_checks = (check_no_runtime_plan(builder_root, spoke, no_runtime_plan_path)
-                       if no_runtime_plan_path is not None
-                       else check_report(builder_root, spoke, report_path, candidate_commit))
+    if no_runtime_plan_path is not None:
+        evidence_checks = check_no_runtime_plan(builder_root, spoke, no_runtime_plan_path)
+    else:
+        evidence_checks = check_report(builder_root, spoke, report_path, candidate_commit)
+        if plan_path is not None:
+            evidence_checks.append(check_report_covers_plan(builder_root, spoke, report_path, plan_path))
     checks = [checkout_check, check_branch(spoke, checkout), check_tracked_changes(checkout),
               check_commits_ahead(spoke, checkout), *evidence_checks]
     return checks, candidate_commit
@@ -200,19 +227,25 @@ def main() -> int:
     evidence.add_argument("--no-runtime-plan",
                           help="Published Builder plan whose '**Runtime proof not applicable:** <reason>' line explains "
                                "why the change has nothing runnable, e.g. a workflow-only or docs-only change")
+    parser.add_argument("--plan",
+                        help="Optional Builder implementation plan whose AC-N criteria --report must cover")
     parser.add_argument("--root", default=".", help="Builder root containing spokes.json")
     parser.add_argument("--fetch", action="store_true", help="Fetch origin in the spoke and Builder before checking")
     args = parser.parse_args()
+    if args.plan and args.no_runtime_plan:
+        print("--plan cannot be combined with --no-runtime-plan", file=sys.stderr)
+        return 2
     builder_root = Path(args.root).expanduser().resolve()
     try:
         report_path = builder_report_path_of(args.report) if args.report else None
         no_runtime_plan_path = builder_plan_path_of(args.no_runtime_plan) if args.no_runtime_plan else None
+        plan_path = builder_plan_path_of(args.plan, flag_name="--plan") if args.plan else None
         spoke = find_spoke(builder_root, args.spoke)
         checkout = args.path.expanduser().resolve() if args.path else resolve_spoke_location(builder_root, spoke).path
         if args.fetch:
             fetch_origin(checkout)
             fetch_origin(builder_root)
-        checks, candidate_commit = preflight(builder_root, spoke, checkout, report_path, no_runtime_plan_path)
+        checks, candidate_commit = preflight(builder_root, spoke, checkout, report_path, no_runtime_plan_path, plan_path)
     except GIT_FAILURES as error:
         print(str(error), file=sys.stderr)
         return 2

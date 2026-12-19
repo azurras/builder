@@ -13,12 +13,12 @@ Example issue 42: require an explicit JWT secret.
 
 | # | Test case | Result | Why |
 |---|---|---|---|
-| 1 | Health with the secret set | ✅ PASS | `/actuator/health` returned 200 `{"status":"UP"}` |
-| 2 | Startup without the secret | ✅ PASS | Startup stopped with `JWT_SECRET is required`; the value never appeared |
+| 1 | Health with the secret set [AC-2] | ✅ PASS | `/actuator/health` returned 200 `{"status":"UP"}` |
+| 2 | Startup without the secret [AC-1] | ✅ PASS | Startup stopped with `JWT_SECRET is required`; the value never appeared |
 
 ## Test Cases
-1. **Health with the secret set:** the app starts and reports healthy when `JWT_SECRET` is provided.
-2. **Startup without the secret:** the app refuses to start when `JWT_SECRET` is absent.
+1. **Health with the secret set** [AC-2]: the app starts and reports healthy when `JWT_SECRET` is provided.
+2. **Startup without the secret** [AC-1]: the app refuses to start when `JWT_SECRET` is absent.
 
 ## App / Environment
 
