@@ -200,7 +200,7 @@ exit code: 0
 - Case 6 started 2026-12-19T16:39:57-06:00, took 30 ms, candidate `ac80dfd`
 
 ## Bugs / Follow-ups
-Windows-specific suites now run locally. The hosted PR and production deployment follow review. A real Dependabot event was outside this test.
+Windows-specific suites now run locally. All seven applicable PR checks passed. Main run 50549546089 built and published on Ubuntu. The Linux timer deployed 05cd803 and both hostnames reached the expected build with readiness UP. A real Dependabot event was outside this test.
 
 ## Document Status
 complete

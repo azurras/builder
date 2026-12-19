@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -124,7 +124,10 @@ Case-sensitive paths and host-specific tests can fail on Linux. Test the full bu
 
 ## Outcome
 
-Pending.
+- AC-1 met. [PR 1658](https://github.com/azurras/christopherbell.dev/pull/1658) passed seven applicable checks. The merge 05cd803ac74716b07b9593f69ba8d0907a209150 matches the reviewed tree. [Main CI](https://github.com/azurras/christopherbell.dev/actions/runs/50549546089) completed build, linux-image and publish on ubuntu-latest.
+- AC-2 met. The isolated metadata regeneration passed with identical checksums. Actor restrictions, read-only permissions and artifact conditions passed contract tests. No real Dependabot event was triggered.
+- AC-3 met. The GitHub script step passed on Ubuntu. No Windows runner remains. Windows-only tests run locally for the legacy features.
+- AC-4 met. At 22:47 UTC Linux refused the unfinished CI run. At 22:53 UTC it completed the release with snapshot c5ea5dd1 and the exact CI digest sha256:329ccf80fd27f76162a71dcc2d12c71fcabed46b82aaee0ef88259114895a593. Both names resolved to the merged revision with readiness UP and homepage 200 after the apex redirect. The checkout is clean on main. No issue needs external closure.
 
 ## Project
 
