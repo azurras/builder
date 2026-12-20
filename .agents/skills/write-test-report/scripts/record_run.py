@@ -17,7 +17,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
-from change_spec import contract_id, criteria_of, validate_spec
+from change_spec import contract_id, criteria_of, spec_metadata, validate_spec
 from artifact_quality import markdown_sections, compact_criteria, plan_acceptance_criteria_of, project_of, validate_case_coverage
 from runtime_evidence import (EvidenceState, RecordedCase, append_case, fenced, parse_criteria,
                               read_cases, record_command, record_http)
@@ -171,13 +171,14 @@ def main() -> int:
             required = None
             if args.spec:
                 spec = args.spec.read_text(encoding="utf-8")
-                problems = validate_spec(spec)
-                if problems or project_of(spec) != args.project or markdown_sections(spec)["Status"] not in {
+                problems = validate_spec(spec, args.spec)
+                meta = spec_metadata(spec, args.spec)
+                if problems or meta["Project"] != args.project or meta["Status"] not in {
                     "reviewed", "verified", "complete"
                 }:
                     raise ValueError("; ".join(problems) or "Use a reviewed spec for this project.")
-                required = criteria_of(spec)
-                fingerprint = contract_id(spec)
+                required = criteria_of(spec, args.spec)
+                fingerprint = contract_id(spec, args.spec)
             elif args.plan:
                 plan = args.plan.read_text(encoding="utf-8")
                 if project_of(plan) not in (None, args.project):

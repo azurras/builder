@@ -135,6 +135,7 @@ def git_output(repo: Path, *args: str) -> tuple[int, str, str]:
 
 def extract_status(markdown: str) -> str | None:
     patterns = (
+        r"(?im)^-\s*\*\*Status:\*\*\s*`?([a-z-]+)`?\s*$",
         r"(?im)^-\s*Status:\s*`?([a-z-]+)`?\s*$",
         r"(?im)^Status:\s*`?([a-z-]+)`?\s*$",
         r"(?im)^##\s+Status\s*\n+([a-z-]+)\s*$",

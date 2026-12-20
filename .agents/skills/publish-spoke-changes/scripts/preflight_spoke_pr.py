@@ -9,7 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
 from artifact_quality import markdown_sections
-from change_spec import branch_revision, contract_id, proof_mode_of, report_errors, validate_spec
+from change_spec import branch_revision, contract_id, report_errors, spec_metadata, validate_spec
 from spoke_registry import Spoke, find_spoke, resolve_spoke_location
 from spoke_state import git, origin_mismatch
 
@@ -76,17 +76,16 @@ def builder_report_path_of(raw_report: str) -> PurePosixPath:
 def check_evidence(root: Path, spoke: Spoke, candidate: str, spec: str,
                    report_path: PurePosixPath | None) -> list[Check]:
     problems = validate_spec(spec)
-    fields = markdown_sections(spec)
-    if fields.get("Project") != spoke.slug or fields.get("Status") != "verified":
+    meta = spec_metadata(spec)
+    if meta["Project"] != spoke.slug or meta["Status"] != "verified":
         problems.append(f"Require a verified spec for {spoke.slug}")
-    if fields.get("Candidate") != candidate:
+    if meta["Candidate"] != candidate:
         problems.append("Spec candidate differs from HEAD")
     if problems:
         return [Check("spec", False, "; ".join(problems))]
     checks = [Check("spec", True, contract_id(spec))]
-    mode, reason = proof_mode_of(fields)
-    if mode != "runtime":
-        return checks + [Check("native proof", report_path is None, reason or fields["Proof Mode"])]
+    if meta["Proof Mode"] != "runtime":
+        return checks + [Check("native proof", report_path is None, meta["Proof Reason"] or meta["Proof Mode"])]
     if report_path is None:
         return checks + [Check("report", False, "Runtime proof requires --report")]
     report_file = root / report_path
@@ -148,7 +147,7 @@ def main() -> int:
         return 1
     print(f"Candidate {candidate_commit} is ready. Include this evidence in the pull request:")
     print(f"## Local Verification\nSpec {contract_id(spec)} at {candidate_commit}")
-    print(markdown_sections(spec)["Completion Evidence"])
+    print(spec_metadata(spec)["Evidence Table"])
     return 0
 
 

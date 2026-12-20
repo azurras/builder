@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
 from artifact_quality import markdown_sections
-from change_spec import contract_id, proof_mode_of, report_errors, validate_spec
+from change_spec import contract_id, report_errors, spec_metadata, validate_spec
 from spoke_registry import require_active_project
 
 
@@ -111,33 +111,34 @@ def check_publication(root: Path, head: str, report: Path | None) -> None:
         raise ValueError("Publish one completed Builder spec with the candidate")
     for path in specs:
         text = run_git(root, ["show", f"{head}:{path}"]).stdout
-        problems = validate_spec(text, Path(path))
+        spec_path = Path(path)
+        problems = validate_spec(text, spec_path)
         if problems:
             raise ValueError("\n".join(problems))
-        fields = markdown_sections(text)
-        require_active_project(root, fields["Project"])
-        if fields["Status"] in {"complete", "verified"} and proof_mode_of(fields, Path(path))[0] == "runtime":
+        meta = spec_metadata(text, spec_path)
+        require_active_project(root, meta["Project"])
+        if meta["Status"] in {"complete", "verified"} and meta["Proof Mode"] == "runtime":
             if report is None:
                 raise ValueError("Runtime proof requires --report on publication and retry")
-            errors = report_errors(text, report.read_text(encoding="utf-8"))
+            errors = report_errors(text, report.read_text(encoding="utf-8"), spec_path)
             if errors:
                 raise ValueError("\n".join(errors))
         previous = run_git(root, ["show", f"{base}:{path}"], check=False)
         if previous.returncode == 0:
-            if implementation and markdown_sections(previous.stdout)["Status"] == "complete":
+            if implementation and spec_metadata(previous.stdout, spec_path)["Status"] == "complete":
                 raise ValueError("A new change requires its own spec")
-            prior = contract_id(previous.stdout)
-            if prior != contract_id(text) and prior not in fields["Revision History"]:
+            prior = contract_id(previous.stdout, spec_path)
+            if prior != contract_id(text, spec_path) and prior not in meta["Notes"]:
                 raise ValueError("Record the prior fingerprint and reason for changing the contract")
         if not implementation:
-            if fields["Project"] == "builder" and fields["Status"] == "complete":
+            if meta["Project"] == "builder" and meta["Status"] == "complete":
                 raise ValueError("Publish the completed Builder spec with its implementation")
-            if fields["Status"] == "draft":
+            if meta["Status"] == "draft":
                 raise ValueError("Review the spec before publication")
             continue
-        if fields["Project"] != "builder" or fields["Status"] != "complete":
+        if meta["Project"] != "builder" or meta["Status"] != "complete":
             raise ValueError("The Builder spec must be complete")
-        candidate = fields["Candidate"]
+        candidate = meta["Candidate"]
         run_git(root, ["merge-base", "--is-ancestor", candidate, head])
         if run_git(root, ["merge-base", "--is-ancestor", candidate, base], check=False).returncode == 0:
             raise ValueError("Candidate must be an outgoing commit")

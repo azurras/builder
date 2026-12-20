@@ -5,48 +5,48 @@ description: Define or review the authoritative change spec and maintain a separ
 
 # Write a change spec and plan the work
 
-Use [Simplified Technical English](../write-simplified-technical-english/SKILL.md). Every change requires one spec. Scale the detail to the risk. A short sentence can fill a section. The agent owns the implementation plan and may change its sequence without changing the agreement.
+Use [Simplified Technical English](../write-simplified-technical-english/SKILL.md). Every change requires one spec. Scale detail to risk. The agent owns the local implementation plan and may change its sequence without changing the reviewed agreement.
 
-## Change spec
+## Change spec (Spec v2)
 
-Create `docs/specs/YYYY-MM-DD-HH-MM-project-title.md` in Builder using local time and the registered slug. Resume the same file across sessions. Start with one descriptive H1 and use each H2 below once. Write `Requirements`, `Acceptance Criteria`, `Verification Strategy`, and `Completion Evidence` as standard GitHub Flavored Markdown tables with a header row, a separator row (`|---|---|`), and outer-piped data rows. `check_spec.py` mechanically enforces table syntax and Simplified Technical English (maximum 25 words per sentence and no vague hedge words outside code blocks and URLs).
+Create `docs/specs/YYYY-MM-DD-HH-MM-project-title.md` in Builder using local time and the registered slug. Resume the same file across sessions. Start with `# Spec: <Title>` followed by the eight header metadata bullets and the twelve H2 sections below. `check_spec.py` mechanically enforces header fields, bullet lists, GitHub Flavored Markdown tables, Mermaid architecture diagrams, `Definition of Done` checklists, and Simplified Technical English (maximum 25 words per sentence and no vague hedge words outside code blocks and URLs).
 
-| Section | Required content |
+### Header Metadata (under `# Spec: <Title>`)
+
+- **Status:** `draft`, `reviewed`, `blocked`, `verified`, or `complete`
+- **Project:** Registered Builder project slug
+- **Approval:** `Pending.` while draft; `` `<reviewer>` (`<64-hex-fingerprint>`) `` after independent review
+- **Revision:** `Pending.` until verified; full 40-character commit SHA when `verified` or `complete`
+- **Last Updated:** `YYYY-MM-DD`
+- **Source Repo:** Repository URL
+- **Implementation Plan:** Link or local working checklist path
+- **Proof Mode:** `` `runtime` `` for runnable changes, or `` `native` — <concrete reason nothing runs> ``
+
+### Required Sections
+
+| Section | Required format |
 |---|---|
-| Project | Active Builder project slug. |
-| Status | draft, reviewed, blocked, verified or complete. |
-| Problem | Who is affected, under what conditions and the evidence. |
-| Intended Outcome | Observable user benefit. |
-| Goals | Outcomes and the requirement IDs that deliver them. |
-| Non-goals | Exclusions and why they are outside scope. |
-| Current Behavior | Inspected baseline, revision and reproduction. |
-| Proposed Behavior | Expected behavior on success and failure. |
-| Current Architecture | Existing components, boundaries, interfaces and flow at baseline with a fenced `mermaid` diagram (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, etc.). |
-| Proposed Architecture | Target components, boundaries and interfaces with a fenced `mermaid` diagram contrasting current with new. |
-| Design | Concrete module, API, schema, state transition and error-handling design. |
-| Requirements | GFM table (`\| ID \| Requirement \|`) with consecutive IDs from `R-1`. Include the delivery boundary. |
-| Acceptance Criteria | GFM table (`\| ID \| Requirement \| Acceptance Criterion \|`) with consecutive IDs from `AC-1`. Cover every requirement. |
-| Constraints | Compatibility, cost, authority and data boundaries. |
-| Design Decisions | Material choices, alternatives, assumptions, dependencies and reasons. Leave working steps local. |
-| Risks | Failure modes, detection, mitigation and recovery. |
-| Verification Strategy | GFM table (`\| Criterion \| Verification Strategy \|`) with one row per AC. Include negative paths and native checks. |
-| Proof Mode | Labeled bullets: `- **Mode:** \`runtime\`` for runnable changes, or `- **Mode:** \`native\`` with `- **Reason:** <why nothing runs>`. |
-| Regression Protection | Repeatable checks, including the failing case that prompted a fix. |
-| Open Questions | Decision owner and blocked work, or `None.` when resolved. |
-| Revision History | Initial authority. Append prior fingerprint, changed obligations, reason, authority and impact for every amendment. |
-| Review | After independent review write labeled bullets: `- **Reviewer:** \`<name>\`` and `- **Fingerprint:** \`<sha256>\``. |
-| Candidate | Full verified commit SHA. |
-| Completion Evidence | GFM table (`\| Criterion \| Status \| Observed Evidence \|`) with one `PASS` row per AC naming actual checks and observations. |
-| Outcome | Result, combined reviewer and verdict, gaps, recovery or follow-up, merge and deployment readback where applicable. |
+| Problem / Motivation | Short description paragraph followed by `- ` bullet points of problems. |
+| Goals | `- ` bullet points of goals mapped to requirement IDs. |
+| Non-Goals | `- ` bullet points of exclusions. |
+| Requirements | GFM table (`\| ID \| Requirement \|`) with consecutive IDs from `R-1`. |
+| Acceptance Criteria | GFM table (`\| ID \| Requirement \| Acceptance Criterion \|`) with consecutive IDs from `AC-1` covering every requirement. |
+| Verification | Short description paragraph plus GFM table (`\| Criterion \| Strategy \| Status \| Observed Evidence \|`). Set `Status` to `PASS` and populate `Observed Evidence` when `verified` or `complete`. |
+| Architecture | `### Current Architecture` (bullets + fenced `mermaid` flow graph) and `### New Architecture` (bullets + fenced `mermaid` flow graph + `#### Impact` bullets). |
+| Assumptions | `- ` bullet points of assumptions. |
+| Risks | `- ` bullet points of failure modes and mitigations. |
+| Definition of Done | Markdown checklist (`- [ ] ...`). Check every item (`- [x] ...`) before setting `Status` to `complete`. |
+| Open Questions | `- ` bullet points of open questions, or `- None.` when resolved. |
+| Implementation Notes | `- ` bullet points of design notes, prior fingerprints on contract amendments, and final outcome. |
 
-Use `Pending.` for Review, Candidate, Completion Evidence and Outcome until available. Run `python .agents/skills/deliver-change/scripts/check_spec.py <spec>` before review. Give the reviewer the exact draft and fingerprint, request, baseline and private plan. Check that all goals map to obligations, criteria are measurable, constraints hold and proposed checks can disprove the claim. Require a ready verdict with zero blockers. Enter the reviewer and fingerprint, set reviewed, validate again and retain a copy outside the checkout.
+Run `python .agents/skills/deliver-change/scripts/check_spec.py <spec>` before review. Give the independent reviewer the exact draft, fingerprint, request, baseline, and local plan. Require a `ready` verdict with zero blockers. Record `Approval`, set `Status` to `reviewed`, validate again, and retain a copy outside the checkout.
 
-A fingerprint detects edits. It cannot authenticate a reviewer or decide whether wording is weaker. Compare against the original request and retained reviewed copy with `--previous <copy>` at each review and before publication. Never reset the baseline to hide a change. Preserve prior IDs. Obtain authority for scope changes, record amendments, return to draft, review again and rerun affected checks. Keep failures visible and use blocked when delivery cannot continue. Verified means the local candidate passed. Complete means the evidence and delivery record are ready for final publication. Only remote readback establishes delivery.
+Compare against the retained reviewed copy with `--previous <copy>` at combined review and before publication. Checking off `Definition of Done` items or updating `Verification` status and observed evidence preserves the reviewed contract fingerprint. Changing requirements, criteria, verification strategies, architecture, goals, non-goals, assumptions, or risks invalidates the fingerprint and requires recording the prior fingerprint in `Implementation Notes` plus repeating review.
 
 ## Internal implementation plan
 
-Keep a working checklist outside tracked files. Identify the base revision, inspected files and callers, Before-Edit Brief, sequence, dependencies, checks per criterion and rollback steps. Update it as findings change. Reconstruct from the spec and checkout on resume. Never expand scope through the checklist. For planning-only requests return the requested draft or plan and stop. Publish only on explicit request.
+Keep a working checklist outside tracked files. Identify the base revision, inspected files and callers, Before-Edit Brief, sequence, dependencies, checks per criterion, and rollback steps. Reconstruct from the spec and checkout on resume. Never expand scope through the checklist.
 
 ## Historical records
 
-The [previous format](references/plan.md), [updates](references/update.md), [reviews](references/review.md) and [validation](references/validation.md) apply to historical records only. Preserve them in place. When resuming old implementation work, carry its obligations and links into a reviewed spec before new edits.
+The [previous format](references/plan.md), [updates](references/update.md), [reviews](references/review.md), and [validation](references/validation.md) apply to historical plans only. Preserve them in place. Six completed pre-v2 specs in `docs/specs/` remain valid through a closed allowlist.

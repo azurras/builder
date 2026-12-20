@@ -230,12 +230,18 @@ def markdown_sections(markdown: str) -> dict[str, str]:
     return sections
 
 
+HEADER_PROJECT_RE = re.compile(r"(?im)^-\s+\*\*Project:\*\*\s*`?([a-z0-9-]+)`?\s*$")
+
+
 def project_of(markdown: str) -> str | None:
-    """The Project section's value with formatting removed, or None when the document has no such section."""
+    """The Project section or header metadata value with formatting removed, or None when absent."""
     sections = markdown_sections(markdown)
-    if PROJECT_SECTION not in sections:
-        return None
-    return sections[PROJECT_SECTION].strip().strip("`").strip()
+    if PROJECT_SECTION in sections:
+        return sections[PROJECT_SECTION].strip().strip("`").strip()
+    locations = list(markdown_section_headings(markdown))
+    header = markdown[:locations[0].start()] if locations else markdown
+    match = HEADER_PROJECT_RE.search(header)
+    return match.group(1).strip() if match else None
 
 
 def _validate_project_shape(markdown: str, path: Path | None, errors: list[str]) -> None:
