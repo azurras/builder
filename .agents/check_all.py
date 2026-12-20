@@ -14,6 +14,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=AGENTS_DIR.parent, help="Builder repository root")
     parser.add_argument("--seed", type=int, help="Optional deterministic seed passed to check_hub.py")
+    parser.add_argument("--responses", type=Path, help="Grade an actual case-to-response JSON transcript")
     parser.add_argument("--skip-tests", action="store_true", help="Run hub and eval validation without unit tests")
     parser.add_argument("test_filters", nargs="*", help="Optional test name filters forwarded to run_tests.py")
     args = parser.parse_args(argv)
@@ -27,13 +28,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.seed is not None:
         hub_cmd.extend(["--seed", str(args.seed)])
 
+    eval_cmd = [sys.executable, "-B", str(AGENTS_DIR / "evals/run_evals.py"), "--root", str(root)]
     steps: list[tuple[str, list[str]]] = [
         ("hub check", hub_cmd),
-        (
-            "eval catalog",
-            [sys.executable, "-B", str(AGENTS_DIR / "evals/run_evals.py"), "--root", str(root), "validate"],
-        ),
+        ("eval catalog", [*eval_cmd, "validate"]),
+        ("grader controls", [*eval_cmd, "controls"]),
     ]
+    if args.responses is not None:
+        steps.append(("response grading", [*eval_cmd, "grade", "--responses", str(args.responses.resolve())]))
+    else:
+        print("Response grading not run. Supply --responses to evaluate agent outputs.", flush=True)
     if not args.skip_tests:
         steps.append(("unit tests", [sys.executable, "-B", str(AGENTS_DIR / "run_tests.py"), *args.test_filters]))
 

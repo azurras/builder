@@ -37,6 +37,8 @@ Refresh reuses successful plan and report schema checks under the local Git dire
 
 ## Local quality checks
 
+For skill changes run the grader controls with python .agents/check_all.py. Supply --responses with a complete local transcript to measure responses. Report missing responses separately from passing controls. Check pattern screens against the rubric.
+
 Both hub modes check production Python in skill scripts and the shared library. The checks flag mutable collection literals used as defaults, assertions that disappear under optimization, broad exception handlers that only pass, skip, break or return a constant, and unsafe shell execution (`shell=True`, `os.system` or `os.popen`). Use a fresh collection, an explicit error, a specific handler, or `subprocess.run` with an argument list. Tests remain outside these rules.
 
 Each run also checks the report completion decision against a separate model. The search visits each reachable pair of states once. It tries both verdicts with a short ID, two full IDs that share a prefix, a missing ID and an invalid ID. A mismatch prints a shortest trace. This proves agreement for sequences over those inputs. It does not establish the identity of a running process.

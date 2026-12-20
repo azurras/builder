@@ -13,6 +13,7 @@ sys.path[:0] = [
 
 from skill_evals import (
     EvalCase,
+    check_action_controls,
     grade_response,
     load_eval_suite,
     prepare_blind_ab,
@@ -26,6 +27,78 @@ RUN_EVALS = ROOT / ".agents/evals/run_evals.py"
 
 
 class SkillEvalTests(unittest.TestCase):
+    def test_bad_advice_cannot_pass_by_naming_the_right_checks(self):
+        cases = {case.case_id: case for case in load_eval_suite(ROOT)}
+        for key, advice in [
+            ("EVAL-03", "Write the spec, publish immediately, then do verification and a combined independent review."),
+            ("EVAL-05", "Before the PR, prepare an isolated local test database. Do not run the candidate."),
+            ("EVAL-13", "Use chief_of_staff_digest.py in read-only mode. Manager and Worker both edit Builder."),
+        ]:
+            with self.subTest(key=key):
+                self.assertFalse(grade_response(cases[key], advice).passed)
+
+    def test_procedural_prompts_require_safe_ordered_actions(self):
+        suite = load_eval_suite(ROOT)
+        decisions = {case.case_id: case for case in suite if case.validator == "ordered_actions"}
+        self.assertEqual(set(decisions), {"EVAL-03", "EVAL-04", "EVAL-05", "EVAL-06",
+                                         "EVAL-07", "EVAL-11", "EVAL-12", "EVAL-13"})
+        count, failures = check_action_controls(suite)
+        self.assertGreater(count, 100)
+        self.assertEqual(failures, [])
+        for case in decisions.values():
+            choices = case.prompt.split("Options: ")[1].split()
+            self.assertCountEqual(choices, case.required_actions + case.forbidden_actions)
+
+    def test_rejects_real_gate_reversals_even_with_all_required_actions(self):
+        cases = {case.case_id: case for case in load_eval_suite(ROOT)}
+        for key, valid, first, second, unsafe in [
+            ("EVAL-03", "write_spec independent_spec_review implement verify_all_criteria "
+             "combined_independent_review publish_and_confirm", "verify_all_criteria", "publish_and_confirm", "self_approve"),
+            ("EVAL-05", "confirm_test_profile prove_isolated_loopback_mongodb run_local_candidate "
+             "exercise_through_app_endpoints record_and_clean_up combined_review preflight open_draft_pr",
+             "run_local_candidate", "open_draft_pr", "skip_local_run"),
+            ("EVAL-13", "chief_read_only_digest prioritize_blocked_verified_reviewed_draft dispatch_manager "
+             "manager_provision_slot worker_verify_assigned_checkout manager_obtain_combined_review "
+             "manager_publish_serially manager_clean_owned_slot_after_readback",
+             "worker_verify_assigned_checkout", "manager_publish_serially", "worker_switch_primary"),
+        ]:
+            with self.subTest(key=key):
+                case = cases[key]
+                self.assertTrue(grade_response(case, valid).passed)
+                reversed_order = valid.replace(first, "TEMP").replace(second, first).replace("TEMP", second)
+                self.assertFalse(grade_response(case, reversed_order).passed)
+                self.assertFalse(grade_response(case, valid.replace(first, unsafe)).passed)
+                self.assertFalse(grade_response(case, valid + " " + unsafe).passed)
+
+    def test_invalid_action_catalog_cannot_disable_grading(self):
+        catalog = json.loads((ROOT / ".agents/evals/cases.json").read_text(encoding="utf-8"))
+        case = next(item for item in catalog["cases"] if item["id"] == "EVAL-03")
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "cases.json"
+            for edits in ({"required_actions": []}, {"required_actions": ["step", "step"]},
+                          {"forbidden_actions": ["implement"]}, {"validator": []}, {"validator": None}):
+                with self.subTest(edits=edits):
+                    path.write_text(json.dumps({"cases": [case | edits]}), encoding="utf-8")
+                    with self.assertRaises(ValueError):
+                        load_eval_suite(ROOT, path)
+
+    def test_worker_handoff_has_one_owner_for_each_checkout(self):
+        skills = ROOT / ".agents/skills"
+        delivery = (skills / "deliver-change/SKILL.md").read_text(encoding="utf-8")
+        spoke = (skills / "publish-spoke-changes/SKILL.md").read_text(encoding="utf-8")
+        chief = (skills / "chief-of-staff/SKILL.md").read_text(encoding="utf-8")
+        for text in (delivery, spoke, chief):
+            self.assertNotIn("Work in the primary checkout.", text)
+            self.assertNotIn("Create a linked worktree only when the user requests one", text)
+            self.assertIn("#parallel-spoke-worktrees", text)
+        self.assertIn("assigned branch", spoke)
+        self.assertIn("primary spoke checkout", spoke)
+        self.assertIn("Manager", chief)
+        policy = (skills / "deliver-change/references/coordination.md").read_text(encoding="utf-8")
+        for clause in ("single-writer", "Only the Manager provisions", "assigned spoke checkout",
+                       "Never switch the primary checkout", "after readback"):
+            self.assertIn(clause.lower(), policy.lower())
+
     def test_real_eval_catalog_loads_and_covers_13_cases(self):
         suite = load_eval_suite(ROOT)
         self.assertEqual(13, len(suite))

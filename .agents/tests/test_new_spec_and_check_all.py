@@ -98,6 +98,19 @@ class NewSpecAndCheckAllTests(unittest.TestCase):
             )
             self.assertEqual(2, bad_project.returncode)
 
+    def test_check_all_fails_incomplete_transcript_even_when_controls_pass(self):
+        with tempfile.TemporaryDirectory() as folder:
+            responses = Path(folder) / "responses.json"
+            responses.write_text('{"EVAL-03":"publish_and_confirm"}', encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, "-B", str(CHECK_ALL), "--root", str(ROOT), "--skip-tests",
+                 "--responses", str(responses)], capture_output=True, text=True, check=False,
+            )
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("[pass] grader controls", result.stdout)
+        self.assertIn("[FAIL] response grading", result.stdout)
+        self.assertIn("missing response for case", result.stdout)
+
     def test_check_all_reports_pass_and_failure_without_recursion(self):
         with tempfile.TemporaryDirectory() as folder:
             bad_root = Path(folder).resolve()
@@ -113,6 +126,8 @@ class NewSpecAndCheckAllTests(unittest.TestCase):
             [sys.executable, "-B", str(CHECK_ALL), "--root", str(ROOT), "--seed", "42", "test_change_spec"],
             capture_output=True, text=True, check=False,
         )
+        self.assertIn("[pass] grader controls", ok_run.stdout)
+        self.assertIn("Response grading not run", ok_run.stdout)
         self.assertIn("[pass] eval catalog", ok_run.stdout)
         self.assertIn("[pass] unit tests", ok_run.stdout)
 

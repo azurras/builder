@@ -1,6 +1,6 @@
 interface:
   display_name: "Deliver Change"
   short_description: "Implement and deliver Builder and spoke changes"
-  default_prompt: "Use $deliver-change for implementation or delivery. Review the spec independently, implement, verify every criterion, obtain combined independent review of the diff and evidence, then publish once per repository. Preserve regression checks."
+  default_prompt: "Use $deliver-change for implementation or delivery. Keep Builder single-writer. Use assigned slots for parallel spoke work. Review the spec independently, implement, verify every criterion, obtain combined independent review of the diff and evidence, then publish once per repository. Preserve regression checks."
 policy:
   allow_implicit_invocation: true

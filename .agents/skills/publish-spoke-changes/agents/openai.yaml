@@ -1,6 +1,6 @@
 interface:
   display_name: "Publish Spoke Changes"
   short_description: "Branch, PR, CI and merge for a verified spoke change"
-  default_prompt: "Use $publish-spoke-changes to check the reviewed spec and evidence against the candidate, include proof in the PR, follow required CI, pin the verified head, use the autoDeploy queue where applicable and confirm delivery."
+  default_prompt: "Use $publish-spoke-changes in the assigned worker checkout or the serial primary spoke checkout. Check the reviewed spec and evidence against the candidate, include proof in the PR, follow required CI, pin the verified head, use the autoDeploy queue where applicable and confirm delivery."
 policy:
   allow_implicit_invocation: true

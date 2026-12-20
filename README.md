@@ -39,7 +39,12 @@ Register a new spoke in [spokes.json](spokes.json) with `manage_spoke_repositori
 - **Chief of Staff daily digest:** `python .agents/skills/chief-of-staff/scripts/chief_of_staff_digest.py --root .`
 - **Delivery telemetry report:** `python .agents/skills/chief-of-staff/scripts/report_delivery_telemetry.py --root .`
 - **Provision a parallel spoke worker:** `python .agents/skills/deliver-change/scripts/manage_spoke_repositories.py create-worktree --spoke <slug> --worker <worker-slug>`
-- **Validate / run blind A/B skill evals:** `python .agents/evals/run_evals.py validate`
+- **Show skill prompts:** `python .agents/evals/run_evals.py list --prompts`
+- **Grade responses:** `python .agents/check_all.py --responses responses.json`
+
+The standard check runs grader controls without calling a model. Capture answers separately in a local JSON object that maps every case ID to one string. For action prompts return only the selected names in order, separated by spaces. Read the prompt options again after a catalog update. Version 2 replaces eight free-text answers with decision sequences.
+
+The grader checks selected actions, omissions and order. It never executes submitted text. A pattern screen still needs semantic review. Use `python .agents/evals/run_evals.py blind-ab --case EVAL-09 --a first.txt --b second.txt` to prepare a blind comparison. A passing simulation cannot establish that a worker ran a real candidate.
 
 ## Documents
 

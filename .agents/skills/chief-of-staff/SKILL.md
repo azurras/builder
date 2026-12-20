@@ -34,4 +34,4 @@ The Chief of Staff **never writes or edits production code, tests, commits, or p
 4. **Prioritize the queue:**
    Address specs in order: `blocked` -> `verified` (ready for combined review/publication) -> `reviewed` (ready for implementation) -> `draft` (ready for spec review).
 5. **Dispatch Manager briefs:**
-   Use the handoff format in [Coordination](../deliver-change/references/coordination.md#handoff). Assign each independent spoke task its own worker slot via `manage_spoke_repositories.py create-worktree --spoke <slug> --worker <worker-slug>` and serialize all Builder `main` publications through one Manager at a time.
+   Use [checkout ownership](../deliver-change/references/coordination.md#parallel-spoke-worktrees). Send the Manager a brief for each independent task. The Manager alone provisions concurrent spoke slots via `manage_spoke_repositories.py create-worktree --spoke <slug> --worker <worker-slug>` and serializes all Builder `main` publications through one Manager at a time.

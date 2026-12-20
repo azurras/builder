@@ -51,10 +51,10 @@ If work is blocked or parked, it remains incomplete. Keep the issue open unless 
 
 ## Parallel Spoke Worktrees
 
-Independent spoke changes may run concurrently in isolated linked worktrees while Builder `main` remains single-writer from the primary Builder checkout.
+Keep Builder publication single-writer on the primary Builder checkout. Use the primary spoke checkout for a single task. Honor explicit checkout restrictions. Use isolated linked worktrees for independent concurrent spoke changes only. Serialize tasks that share mutable resources or depend on each other.
 
-1. Provision one slot per worker from the primary Builder checkout:
-   `python .agents/skills/deliver-change/scripts/manage_spoke_repositories.py create-worktree --spoke <slug> --worker <worker-slug>`
-2. Pass the returned `path`, `branch`, `port`, and `scratch_dir` to the worker in its handoff.
-3. Each worker verifies its candidate on its assigned port and scratch folder, keeps its PR pinned to its own branch, and never touches the primary spoke checkout.
-4. List active worker slots with `list-worktrees --spoke <slug>` and clean up merged worktrees with `prune-worktrees --spoke <slug>`.
+1. The Chief of Staff reads the queue and sends briefs. Only the Manager provisions slots. Confirm the trusted origin, fetch the spoke default branch and inspect existing slots with `list-worktrees --spoke <slug>`. Preserve unrelated work.
+2. From Builder the Manager runs `python .agents/skills/deliver-change/scripts/manage_spoke_repositories.py create-worktree --spoke <slug> --worker <worker-slug> --base origin/<default>`. Resolve the returned base_ref to a commit. Pass that commit and the returned path, branch, port and scratch_dir to the Worker. Confirm the port is still available before startup. Never share databases, scratch paths or ports between workers.
+3. The Worker operates only inside the assigned spoke checkout and scratch space. Verify the branch and base before editing. Commit locally and verify the full candidate there. Return its SHA and evidence to the Manager. Never switch the primary checkout or push Builder changes.
+4. The Manager obtains combined independent review. Use [spoke publication](../../publish-spoke-changes/SKILL.md#steps) in the assigned slot, including preflight with its explicit path, pinned merge and deployment readback. Repeat verification and review if the candidate changes.
+5. After readback the Manager checks the owned slot for local work and preserves required evidence. Use the [cleanup procedure](../../publish-spoke-changes/SKILL.md#cleanup). Keep any dirty, unmerged, unrelated or uncertain slot intact.

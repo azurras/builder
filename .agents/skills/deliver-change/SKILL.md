@@ -61,7 +61,7 @@ Proceed automatically within existing authority. Apply the gates in AGENTS.md wh
 
 ### 3. Implement
 
-Apply write-chris-street-style-code. Reuse the Before-Edit Brief. Work in the primary checkout. Add regression cases, run independent native checks concurrently where isolated and inspect the complete diff. Commit the scoped candidate locally. For Builder use publish-builder-changes with --commit-only.
+Apply write-chris-street-style-code. Reuse the Before-Edit Brief. Use the primary Builder checkout for hub work. For spokes follow [checkout ownership](references/coordination.md#parallel-spoke-worktrees). Keep a single task in the primary spoke checkout unless assigned a worker slot. Add regression cases, run independent native checks concurrently where isolated and inspect the complete diff. Commit the scoped candidate locally. For Builder use publish-builder-changes with --commit-only.
 
 ### 4. Verify every acceptance criterion
 

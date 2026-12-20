@@ -1,6 +1,6 @@
 interface:
   display_name: "Chief of Staff"
   short_description: "Read-only macro triage, daily digests, and Manager-Worker dispatch"
-  default_prompt: "Use $chief-of-staff for read-only triage across spokes, specs, and active worktrees. Compile a prioritized daily digest and dispatch scoped Manager and Worker briefs without editing code."
+  default_prompt: "Use $chief-of-staff for read-only triage across spokes, specs, and active worktrees. Compile a prioritized daily digest and send Manager briefs. Leave provisioning, publication and cleanup to Managers."
 policy:
   allow_implicit_invocation: true
