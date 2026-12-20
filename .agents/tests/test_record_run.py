@@ -51,7 +51,7 @@ class RecordRunTests(unittest.TestCase):
                                   "--url", f"{self.base_url}/health", "--expect-text", '"UP"',
                                   "--header", "Authorization: Bearer secret-token-value")
         command_result = self.record("run", "--evidence", str(self.evidence), "--case", "CLI prints version",
-                                     "--cwd", str(self.workspace), "--", sys.executable, "-c", "print('app 1.2.3')")
+                                     "--cwd", str(ROOT), "--", sys.executable, "-c", "print('app 1.2.3')")
 
         report = self.render()
 
@@ -102,7 +102,7 @@ class RecordRunTests(unittest.TestCase):
                                   "--ac", "ac-1", "--ac", "AC-1", "--url", f"{self.base_url}/health",
                                   "--expect-text", '"UP"')
         command_result = self.record("run", "--evidence", str(self.evidence), "--case", "CLI prints version",
-                                     "--ac", "AC-2", "--cwd", str(self.workspace), "--", sys.executable, "-c",
+                                     "--ac", "AC-2", "--cwd", str(ROOT), "--", sys.executable, "-c",
                                      "print('app 1.2.3')")
 
         report = self.render()

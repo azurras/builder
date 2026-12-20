@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -61,6 +61,12 @@ None.
 - **Change:** Independent reviewer /root/plan found draft 838ab07d ready with zero blockers.
 - **Reason:** The requester confirmed the shared delivery loop as the target.
 - **Impact:** Review each driver and map before use. Seeded ordering checks order sensitivity only.
+
+### 2026-12-19 - Review the implementation
+
+- **Change:** Reviewer /root/implementation found dcd3c6946fe2f351a3e055285b9f550af23f1cf5 ready with zero blockers against 313ad07.
+- **Reason:** Two baseline regressions exposed false completion. The revised rule passes 584 short traces and the shared-prefix case. The native suite passed 208 tests across 17 files.
+- **Impact:** Check each driver against its actual candidate. A clean checkout alone cannot identify an external process.
 
 ## References
 

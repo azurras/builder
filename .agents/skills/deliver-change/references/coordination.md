@@ -18,6 +18,8 @@ Ask the reviewer to give their name, the revision inspected, each blocker's loca
 
 Record the reviewer's name, revision, verdict and any remaining warnings in the plan's Implementation Notes. After publishing the reviewed plan, [confirm scope](../SKILL.md#5-confirm-scope) and proceed with authorized implementation.
 
+For a correction, have the plan reviewer check the invariant and the counterexample. Have the implementation reviewer check that the constraint rejects the counterexample and permits valid behavior. Have the verification reviewer compare feature map expectations, observed actions, seed, failures and revision with the requested behavior. Check the actual outputs even when the summary is green. Flag stale examples or untested assumptions.
+
 ## Handoff
 
 Send the handoff in a message to the recipient. Use these labels.

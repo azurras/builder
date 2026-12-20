@@ -89,7 +89,8 @@ def now_stamp() -> str:
 
 
 def record_command(case: str, command: list[str], working_directory: Path, expected_exit_code: int,
-                   timeout_seconds: float, criteria: tuple[str, ...] = ()) -> RecordedCase:
+                   timeout_seconds: float, criteria: tuple[str, ...] = (),
+                   *, expected_output: str | None = None) -> RecordedCase:
     started_at, started = now_stamp(), time.monotonic()
     try:
         completed = subprocess.run(command, cwd=working_directory, capture_output=True, text=True, encoding="utf-8",
@@ -105,9 +106,14 @@ def record_command(case: str, command: list[str], working_directory: Path, expec
     received = f"exit code: {exit_code if exit_code is not None else 'none'}\n--- stdout ---\n{stdout.rstrip()}"
     if stderr.strip():
         received += f"\n--- stderr ---\n{stderr.rstrip()}"
+    expectation = f"exit code {expected_exit_code}"
+    matches = exit_code == expected_exit_code
+    if expected_output is not None:
+        expectation += f" and output containing {masked(expected_output)!r}"
+        matches = matches and (expected_output in stdout or expected_output in stderr)
     return RecordedCase(case, "command", started_at, elapsed_ms, masked(subprocess.list2cmdline(command)),
-                        masked(bounded(received)), exit_code == expected_exit_code,
-                        f"exit code {expected_exit_code}", str(working_directory), candidate_commit_of(working_directory),
+                        masked(bounded(received)), matches,
+                        expectation, str(working_directory), candidate_commit_of(working_directory),
                         criteria)
 
 
@@ -175,14 +181,17 @@ def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: 
                   environment: list[str], cleanup: str) -> str:
     if not cases:
         raise ValueError("the evidence file has no recorded cases")
-    commits = {recorded_case.candidate_commit for recorded_case in cases if recorded_case.candidate_commit}
-    candidate = next(iter(commits))[:7] if len(commits) == 1 else "mixed: " + ", ".join(sorted(c[:7] for c in commits))
-    passed_count = sum(recorded_case.passed for recorded_case in cases)
-    all_passed = passed_count == len(cases)
-    callout = "TIP" if all_passed else "WARNING"
+    revisions = [case.candidate_commit for case in cases]
+    identified = all(isinstance(revision, str) and re.fullmatch(r"[a-f0-9]{7,64}", revision)
+                     for revision in revisions)
+    same_candidate = identified and len(set(revisions)) == 1
+    candidate = revisions[0][:7] if same_candidate else "mixed" if identified else "unknown"
+    passed_count = sum(case.passed is True for case in cases)
+    complete = same_candidate and passed_count == len(cases)
+    callout = "TIP" if complete else "WARNING"
     rows = "\n".join(
         f"| {number} | {recorded_case.case}{_criteria_suffix(recorded_case.criteria)} | "
-        f"{'✅ PASS' if recorded_case.passed else '❌ FAIL'} | "
+        f"{'✅ PASS' if recorded_case.passed is True else '❌ FAIL'} | "
         f"Expected {recorded_case.expectation} |"
         for number, recorded_case in enumerate(cases, 1)
     )
@@ -201,10 +210,12 @@ def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: 
     responses = "\n\n".join(f"### {number}. {recorded_case.case}\n\n{fenced(recorded_case.received, 'text')}"
                             for number, recorded_case in enumerate(cases, 1))
     evidence = "\n".join(f"- Case {number} started {recorded_case.started_at}, took {recorded_case.elapsed_ms} ms, "
-                         f"candidate `{(recorded_case.candidate_commit or 'unknown')[:7]}`"
+                         f"candidate `{recorded_case.candidate_commit if identified else 'unverified'}`"
                          for number, recorded_case in enumerate(cases, 1))
     failures = [f"- Case {number} ({recorded_case.case}) failed: expected {recorded_case.expectation}."
-                for number, recorded_case in enumerate(cases, 1) if not recorded_case.passed]
+                for number, recorded_case in enumerate(cases, 1) if recorded_case.passed is not True]
+    if not same_candidate:
+        failures.append("Candidate identity is missing, invalid or mixed. Rerun each case on one committed checkout.")
     return f"""# {title}: Test Report
 
 ## Story/Issue
@@ -251,7 +262,7 @@ def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: 
 {chr(10).join(failures) or 'None'}
 
 ## Document Status
-{'complete' if all_passed else 'draft'}
+{'complete' if complete else 'draft'}
 
 ## Project
 {project}
@@ -329,8 +340,8 @@ def main() -> int:
         recorded_case = record_http(args.case, args.method.upper(), args.url, headers, args.body, args.expect_status,
                                     args.expect_text, args.checkout.resolve(), args.timeout_seconds, criteria)
     append_case(args.evidence, recorded_case)
-    print(f"[{'pass' if recorded_case.passed else 'FAIL'}] {recorded_case.case}: expected {recorded_case.expectation}")
-    return 0 if recorded_case.passed else 1
+    print(f"[{'pass' if recorded_case.passed is True else 'FAIL'}] {recorded_case.case}: expected {recorded_case.expectation}")
+    return 0 if recorded_case.passed is True else 1
 
 
 if __name__ == "__main__":

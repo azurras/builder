@@ -68,6 +68,16 @@ Use the full loop if any condition fails or remains uncertain. Both tracks follo
 
 If a fast-track change grows to a fourth deliverable file or otherwise stops qualifying, pause the affected implementation. Record what changed and update the existing plan for the full loop. Repeat steps 3 through 5 before doing work that depends on a material revision.
 
+## Prevent recurrence
+
+Apply this procedure on both tracks, including repairs after review or CI. Keep the result in the existing plan and tests.
+
+1. At scope, identify the user action and the invariant. Find the existing feature map, driver, tests and a correct example. Use the smallest counterexample that would expose the mistake.
+2. At implementation, reproduce the correction. First remove the invalid choice through the API, types or module boundary. Otherwise add an actionable compiler, lint or architecture check. Use a regression test for behavior. Fix affected examples in scope. Run the check on the counterexample and a valid control.
+3. For races, retries and state transitions, name the forbidden outcome. Enumerate small state spaces or use a model checker when examples miss interleavings. Compare the model with real behavior. Preserve a shortest failing trace. Document bounds and assumptions. If a decision still requires judgment, explain why in Implementation Notes.
+4. Before verification, update the [feature map and driver](../verify-local-app/SKILL.md#replay-user-workflows) for repeatable actions. Run applicable maps at step 8 and after relevant fixes. Include a different seed for independent scenarios. Replay new failures, minimize the input and add a regression. Keep spontaneous exploration and the real browser checks.
+5. At review and closeout, link the prevention check, its evidence and any residual risk. Report the measured case count, failures, seed and execution time. Distinguish failed attempts from final passes. Do not infer production quality from throughput.
+
 ## Where Things Are Published
 
 | What to publish | Where and how |

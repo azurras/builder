@@ -1,0 +1,7 @@
+{
+  "spoke-discovery": [
+    {"name":"registered projects", "kind":"happy", "args":["list"], "exit":0, "contains":"christopherbell-dev"},
+    {"name":"unknown project", "kind":"negative", "args":["locate","--spoke","invalid-example"], "exit":2, "contains":"Unknown spoke"},
+    {"name":"missing project", "kind":"boundary", "args":["locate"], "exit":2, "contains":"locate requires --spoke"}
+  ]
+}

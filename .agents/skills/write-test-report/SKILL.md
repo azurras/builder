@@ -17,6 +17,8 @@ Consume actual candidate, environment, inputs, responses, expected and actual re
 
 The Branch section names the branch and the commit that was run: the candidate commit's short SHA, at least 7 lowercase hex characters, for example `` `codex/issue-42-require-secret` at `abc1234` ``. The candidate is a committed HEAD, never an uncommitted working tree. publish-spoke-changes' preflight refuses a report that does not name the commit it is about to push.
 
+The recorder keeps mixed, missing or malformed candidate identities in draft even if each case passed. Rerun on one committed checkout. Preserve the replay seed, observed counts and elapsed time in Evidence. Review output for secrets and machine paths before publication.
+
 ## Statuses
 
 | Status | Use when |

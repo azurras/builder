@@ -22,6 +22,25 @@ Choose verification-only or verification-plus-deployment from existing task auth
 5. Isolate enabled jobs, queues, external integrations, files and storage from live state. Use a free non-production port only for applications that listen on a port (ask the OS for one: `python -c "import socket; s = socket.socket(); s.bind(('127.0.0.1', 0)); print(s.getsockname()[1])"`), and confirm nothing else listens there; use isolated inputs, directories, queues or device settings for other runtimes. Keep production running. Resolve missing dependencies through the supported setup before running the candidate.
 6. When the isolated environment cannot reach readiness (missing schema, migration state, seed data or a state that a startup guard requires), fix the isolated setup yourself. Recreate a fresh test database so the application's own migrations build it, add test-profile configuration or test-only seed endpoints, or deliver the setup fix as its own change. Do not mark the candidate blocked while you wait for someone else to supply a fixture. Never satisfy a guard by writing fake state or by pointing at non-test data.
 
+## Replay user workflows
+
+After preflight, inspect the project's native tests and feature map. A feature map names user actions, prerequisites, inputs and observable results. For repeated checks, store the driver and map with the project's tests. Keep shared tools in Builder. A driver can operate a browser, desktop, service or CLI. It must verify the actual state, return a distinct exit code on failure and clean up its own resources.
+
+Use [verify_features.py](scripts/verify_features.py) with a reviewed map. The [Builder example](references/builder.json) exercises local spoke discovery. From a clean committed Builder checkout, use a fresh scratch path.
+
+```powershell
+$runner = '.agents/skills/verify-local-app/scripts/verify_features.py'
+$map = '.agents/skills/verify-local-app/references/builder.json'
+$evidence = Join-Path ([IO.Path]::GetTempPath()) ([IO.Path]::GetRandomFileName())
+python $runner list --map $map
+python $runner run --map $map --feature spoke-discovery --checkout . --seed 42 --ac AC-2 --evidence $evidence -- python .agents/skills/deliver-change/scripts/manage_spoke_repositories.py
+```
+
+- Use the actual plan IDs for each group of cases. Each supplied ID applies to every selected case. Omit the feature option for all groups with the same coverage. Render the JSONL with [write-test-report](../write-test-report/SKILL.md).
+- Each key names a feature. Each case has a unique name in that feature, kind (happy, negative, boundary or regression), args (strings appended to the driver), exit (0 to 255) and contains (literal stdout or stderr fragment). State prerequisites next to the driver. Each case has 60 seconds. Use independent cases. Put ordered steps inside a driver. Review maps as executable inputs. Never pass secrets, a shell interpreter for command strings or untrusted arguments. Ensure the driver stops child processes on timeout.
+- Exit 0 means all cases matched. Exit 1 means a mismatch. Exit 2 means invalid input or an interrupted check. Inspect recorded failures before retrying. Use the same map, Python version, driver, candidate and seed for replay. Keep each run separate. A seed permutes cases. Use generated inputs or model traces inside the driver to explore additional states.
+- When behavior changes, compare the map with the source and a live isolated run. Confirm expected changes against the request before updating the map. Preserve the smallest counterexample as a regression. This check complements the full checklist below.
+
 ## Verify Before Creating the PR
 
 1. Run focused automated checks and repository-required broader validation using the verified test configuration. Build the runnable candidate when required.
