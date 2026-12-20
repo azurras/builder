@@ -35,6 +35,20 @@ python .agents/skills/publish-builder-changes/scripts/publish_builder_changes.py
 
 The hub parses imports in Python skill scripts and shared modules. Keep shared code in `.agents/lib`. A skill can import its own helpers. If another skill or the library imports a script by its module name, move the shared function into the library. Rename scripts that conflict with package names. This check covers direct absolute imports.
 
+## Local quality checks
+
+Both hub modes check production Python in skill scripts and the shared library. The checks flag mutable collection literals used as defaults, assertions that disappear under optimization and broad exception handlers that only pass, skip, break or return a constant. Use a fresh collection, an explicit error or a specific handler. Tests remain outside these rules.
+
+Each run also checks the report completion decision against a separate model. The search visits each reachable pair of states once. It tries both verdicts with a short ID, two full IDs that share a prefix, a missing ID and an invalid ID. A mismatch prints a shortest trace. This proves agreement for sequences over those inputs. It does not establish the identity of a running process.
+
+The hub generates 128 evidence fragments locally. These vary delimiter type and length, indentation, headings, line endings and output length. On failure retain the seed and reduced input. Replay with the same checkout and Python version. For seed 42 run the following command.
+
+```powershell
+python .agents/skills/publish-builder-changes/scripts/check_hub.py check --root . --seed 42
+```
+
+For another project, define its forbidden outcome and a small input alphabet. Compare actual transitions with an independent model. Generate domain inputs only through an isolated project driver. Keep a failing input as a regression and verify a valid control.
+
 ## Checkpoints
 
 Run the [phase finalizer](references/phase-finalization.md) after `write-implementation-plan` plan mode, `write-test-report` report mode, `save-session-memory`, and other authorized Builder persistence. Keep the delivery loop's phase commits separate. A Git or network failure leaves the checkpoint failed until the commit is published.

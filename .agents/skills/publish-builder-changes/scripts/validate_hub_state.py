@@ -46,6 +46,38 @@ def absolute_imports(tree: ast.Module):
             yield node.module.split(".")[0], node.lineno
 
 
+def catches_broadly(exception: ast.expr | None) -> bool:
+    if exception is None:
+        return True
+    if isinstance(exception, ast.Tuple):
+        return any(catches_broadly(item) for item in exception.elts)
+    broad = {"Exception", "BaseException"}
+    if isinstance(exception, ast.Attribute) and isinstance(exception.value, ast.Name):
+        return exception.value.id == "builtins" and exception.attr in broad
+    return isinstance(exception, ast.Name) and exception.id in broad
+
+
+def silently_discards(statement: ast.stmt) -> bool:
+    if isinstance(statement, ast.Return):
+        return statement.value is None or isinstance(statement.value, ast.Constant)
+    if isinstance(statement, ast.Expr):
+        return isinstance(statement.value, ast.Constant)
+    return isinstance(statement, (ast.Pass, ast.Break, ast.Continue))
+
+
+def source_violations(tree: ast.Module):
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Assert):
+            yield node.lineno, "assert disappears under -O. Raise an explicit error for the failed condition."
+        elif isinstance(node, ast.arguments):
+            for default in (*node.defaults, *node.kw_defaults):
+                if isinstance(default, (ast.List, ast.Dict, ast.Set)):
+                    yield default.lineno, "mutable default. Construct a fresh collection inside the function."
+        elif isinstance(node, ast.ExceptHandler) and catches_broadly(node.type):
+            if all(silently_discards(line) for line in node.body):
+                yield node.lineno, "discarded exception. Catch the expected error and preserve its cause."
+
+
 def validate_skill_imports(root: Path, errors: list[str]) -> None:
     agents = root / ".agents"
     skills = agents / "skills"
@@ -62,6 +94,8 @@ def validate_skill_imports(root: Path, errors: list[str]) -> None:
         except SyntaxError as error:
             errors.append(f"{path}:{error.lineno}: cannot inspect imports: {error.msg}")
             continue
+        for line, repair in source_violations(tree):
+            errors.append(f"{path}:{line}: {repair}")
         for module, line in absolute_imports(tree):
             if module in owners and owner not in owners[module]:
                 errors.append(

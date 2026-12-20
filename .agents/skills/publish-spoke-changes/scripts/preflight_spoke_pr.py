@@ -14,7 +14,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
-from artifact_quality import markdown_sections, project_of, validate_report_covers_plan, validate_test_report_text
+from artifact_quality import markdown_section_headings, markdown_sections, project_of, validate_report_covers_plan, validate_test_report_text
 from spoke_registry import Spoke, find_spoke, normalize_remote, resolve_spoke_location
 from spoke_state import git, origin_mismatch
 
@@ -23,7 +23,7 @@ PLAN_FOLDER = PurePosixPath("docs/implementation-plans")
 NO_RUNTIME_REASON_RE = re.compile(r"\*\*Runtime proof not applicable:\*\*[ \t]*(?P<reason>\S[^\n]*)")
 BUILDER_PUBLISHED_REF = "origin/main"
 SHORT_SHA_LENGTH = 7
-COMMIT_ID_RE = re.compile(rf"\b[0-9a-f]{{{SHORT_SHA_LENGTH},40}}\b")
+BRANCH_LINE = re.compile(r"`[^`\r\n]+` at (?:candidate )?`([0-9a-f]{7,64})`")
 GIT_FAILURES = (ValueError, OSError, subprocess.TimeoutExpired)
 FETCH_TIMEOUT_SECONDS = 300
 
@@ -92,6 +92,14 @@ def check_report_project(spoke: Spoke, report_text: str) -> Check:
                  else f"report Project is {report_project}, not spoke {spoke.slug}")
 
 
+def branch_revision(report: str) -> str | None:
+    headings = [match["heading"].strip() for match in markdown_section_headings(report)]
+    if headings.count("Branch") != 1:
+        return None
+    identity = BRANCH_LINE.fullmatch(markdown_sections(report)["Branch"])
+    return identity.group(1) if identity else None
+
+
 def check_report(builder_root: Path, spoke: Spoke, report_path: PurePosixPath, candidate_commit: str) -> list[Check]:
     report_file = builder_root / report_path
     try:
@@ -116,10 +124,11 @@ def check_report(builder_root: Path, spoke: Spoke, report_path: PurePosixPath, c
                             f"local {report_path} differs from Builder {BUILDER_PUBLISHED_REF}; publish it first"))
     else:
         checks.append(Check("report published", True, f"identical on Builder {BUILDER_PUBLISHED_REF}"))
-    named_commits = [commit for commit in COMMIT_ID_RE.findall(report_text) if candidate_commit.startswith(commit)]
-    checks.append(Check("report names candidate", bool(named_commits),
-                        f"report names {named_commits[0]}" if named_commits
-                        else f"report does not name candidate {candidate_commit[:SHORT_SHA_LENGTH]}"))
+    revision = branch_revision(report_text)
+    matches = revision is not None and candidate_commit.startswith(revision)
+    checks.append(Check("report names candidate", matches, f"report names {revision}" if matches else
+                        f"report does not name candidate {candidate_commit[:SHORT_SHA_LENGTH]} "
+                        "in one Branch section. Use `branch` at `commit`."))
     return checks
 
 

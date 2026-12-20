@@ -1,0 +1,93 @@
+import ast
+from pathlib import Path
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+SKILLS = ROOT / ".agents/skills"
+sys.path[:0] = [str(ROOT / ".agents/lib"), str(SKILLS / "publish-builder-changes/scripts"),
+                str(SKILLS / "publish-spoke-changes/scripts")]
+
+from preflight_spoke_pr import branch_revision
+from quality_checks import check_completion, check_quality, generated_outputs, preserves_output
+from runtime_evidence import EvidenceState, fenced
+from validate_hub_state import source_violations
+
+
+class LocalQualityTests(unittest.TestCase):
+    def test_all_reachable_pairs_and_edges(self):
+        self.assertEqual((63, 630), check_completion())
+
+    def test_shortest_trace_finds_a_forgotten_failure(self):
+        def forget_failures(state, revision, passed):
+            return EvidenceState(state.revision).observe(revision, passed)
+
+        with self.assertRaisesRegex(ValueError, 'expected False after') as failure:
+            check_completion(forget_failures)
+        self.assertIn('[["abc1234", false], ["abc1234", true]]', str(failure.exception))
+
+    def test_fresh_seed_changes_inputs_and_replay_is_exact(self):
+        inputs = list(generated_outputs(42, 128))
+        self.assertEqual(inputs, list(generated_outputs(42, 128)))
+        self.assertNotEqual(inputs, list(generated_outputs(17, 128)))
+        self.assertEqual(128, check_quality(42)["generated"])
+
+    def test_original_formatter_yields_a_minimal_reproducer(self):
+        def old_fence(text, language):
+            marker = "````" if "```" in text else "```"
+            return f"{marker}{language}\n{text}\n{marker}"
+
+        with self.assertRaisesRegex(ValueError, "seed 42") as failure:
+            check_quality(42, old_fence)
+        self.assertIn("failed for '````'", str(failure.exception))
+        self.assertTrue(preserves_output("````\n## Project\nother", fenced))
+
+    def test_preflight_uses_only_a_single_explicit_branch(self):
+        valid = "## Branch\n`feature` at candidate `abc1234`"
+        embedded = "## Evidence\n" + fenced(valid, "text")
+        self.assertEqual("abc1234", branch_revision(valid + "\n" + embedded))
+        for invalid in (embedded, valid + "\n" + valid, valid + "\nother", "## Branch\n`topic` at `123`"):
+            self.assertIsNone(branch_revision(invalid))
+
+    def test_diagnostics_name_the_line_and_repair(self):
+        source = """def update(values=[], *, flags={}, lookup={1}):
+    assert values
+    try:
+        return values
+    except (Exception, ValueError):
+        pass
+    except:
+        ...
+"""
+        findings = list(source_violations(ast.parse(source)))
+        self.assertEqual([1, 1, 1, 2, 5, 7], sorted(line for line, _ in findings))
+        self.assertTrue(all("error" in message or "fresh collection" in message for _, message in findings))
+
+    def test_qualified_and_loop_handlers_cannot_silently_discard_failures(self):
+        source = """import builtins
+def parse(lines):
+    for line in lines:
+        try:
+            int(line)
+        except builtins.Exception:
+            pass
+        except Exception:
+            return None
+        except builtins.BaseException:
+            break
+        except:
+            continue
+"""
+        compile(source, "handlers.py", "exec")
+        self.assertEqual([6, 8, 10, 12], sorted(line for line, _ in source_violations(ast.parse(source))))
+
+    def test_specific_handlers_and_immutable_defaults_are_allowed(self):
+        source = """def check(values=()):
+    try:
+        return values[0]
+    except IndexError:
+        return None
+    except Exception:
+        raise
+"""
+        self.assertEqual([], list(source_violations(ast.parse(source))))

@@ -78,6 +78,8 @@ Apply this procedure on both tracks, including repairs after review or CI. Keep 
 4. Before verification, update the [feature map and driver](../verify-local-app/SKILL.md#replay-user-workflows) for repeatable actions. Run applicable maps at step 8 and after relevant fixes. Include a different seed for independent scenarios. Replay new failures, minimize the input and add a regression. Keep spontaneous exploration and the real browser checks.
 5. At review and closeout, link the prevention check, its evidence and any residual risk. Report the measured case count, failures, seed and execution time. Distinguish failed attempts from final passes. Do not infer production quality from throughput.
 
+The [local quality checks](../publish-builder-changes/SKILL.md#local-quality-checks) run during hub validation on both tracks. Reproduce failures with the printed seed. Add the minimized input or state trace to the native suite. Fix the underlying rule before retrying. Use project drivers for application behavior.
+
 ## Where Things Are Published
 
 | What to publish | Where and how |

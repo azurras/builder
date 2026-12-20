@@ -4,7 +4,7 @@
 Example issue 42: require an explicit JWT secret.
 
 ## Branch
-`codex/issue-42-require-secret` at `abc1234`
+`codex/issue-42-require-secret` at `abc1234def567890abc1234def567890abc1234d`
 
 ## Pass / Fail
 

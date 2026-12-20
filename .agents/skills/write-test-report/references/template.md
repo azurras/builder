@@ -9,7 +9,7 @@ Copy this skeleton and fill each section as [report content](report.md) describe
 <Issue or request, with a link>
 
 ## Branch
-`<branch>` at `<short sha>`
+`<branch>` at `<full commit id>`
 
 ## Pass / Fail
 

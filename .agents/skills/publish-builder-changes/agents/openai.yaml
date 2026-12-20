@@ -1,6 +1,6 @@
 interface:
   display_name: "Publish Builder Changes"
   short_description: "Validate the hub and publish selected Builder files"
-  default_prompt: "Use $publish-builder-changes for reviewed selected Builder files or push-only recovery; preserve unrelated state and check skill import boundaries and verify publication."
+  default_prompt: "Use $publish-builder-changes for reviewed selected Builder files or push-only recovery; preserve unrelated state and check skill import boundaries and verify publication. Replay any local quality failure with its seed."
 policy:
   allow_implicit_invocation: true

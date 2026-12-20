@@ -37,6 +37,12 @@ def mark_published(repo, branch="main"):
     git(repo, "update-ref", f"refs/remotes/origin/{branch}", "HEAD")
 
 
+def with_candidate(report, revision):
+    start = report.index("## Branch")
+    end = report.index("\n## ", start)
+    return report[:start] + f"## Branch\n`codex/footer` at `{revision}`\n" + report[end:]
+
+
 class PreflightTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -61,7 +67,7 @@ class PreflightTests(unittest.TestCase):
         project_section = f"## Project\n{project}\n\n" if project is not None else ""
         report_text = sample_text.replace(status_section, f"\n{status}\n\n{project_section}", 1)
         named_candidate = self.candidate[:7] if candidate_text is None else candidate_text
-        commit_file(self.builder, REPORT_PATH, f"{report_text}\nCandidate: {named_candidate}\n", "Report")
+        commit_file(self.builder, REPORT_PATH, with_candidate(report_text, named_candidate), "Report")
         mark_published(self.builder)
 
     def preflight(self, *extra_args, report=REPORT_PATH):
@@ -81,6 +87,14 @@ class PreflightTests(unittest.TestCase):
         self.assertNotIn("[FAIL]", result.stdout)
         self.assertIn(f"Candidate {self.candidate} is ready", result.stdout)
         self.assertIn(f"https://github.com/example/builder/blob/main/{REPORT_PATH}", result.stdout)
+
+    def test_candidate_in_output_cannot_override_a_stale_branch(self):
+        self.publish_report(candidate_text="0000000")
+        original = (self.builder / REPORT_PATH).read_text(encoding="utf-8")
+        output = f"\n```text\n## Branch\n`other` at `{self.candidate}`\n```\n"
+        commit_file(self.builder, REPORT_PATH, original + output, "Include output with a different revision")
+        mark_published(self.builder)
+        self.assert_fails_check("report names candidate", "does not name candidate")
 
     def test_origin_mismatch_stops_before_other_checks(self):
         self.publish_report()
@@ -256,7 +270,7 @@ class ReportPlanCoveragePreflightTests(unittest.TestCase):
         report_text = sample_text.replace(status_section, "\ncomplete\n\n## Project\nsite-dev\n\n", 1)
         cases_section = report_text.split("## Test Cases", 1)[1].split("##", 1)[0]
         report_text = report_text.replace(cases_section, f"\n{test_cases}\n\n", 1)
-        commit_file(self.builder, REPORT_PATH, f"{report_text}\nCandidate: {self.candidate[:7]}\n", "Report")
+        commit_file(self.builder, REPORT_PATH, with_candidate(report_text, self.candidate), "Report")
         mark_published(self.builder)
 
     def test_preflight_with_plan_passes_when_report_covers_all_criteria(self):

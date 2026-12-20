@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -61,6 +61,12 @@ None.
 - **Change:** Independent reviewer /root/plan found 96db03d6 ready with zero blockers. Reproduced the two failures on adf847d.
 - **Reason:** Four backticks exposed a fake heading and hid Project. The old matcher found abc1234 in output despite a stale Branch.
 - **Impact:** Use the existing fence-aware heading parser. Limit proof claims to the stated model.
+
+### 2026-12-19 - Expand exception checks
+
+- **Change:** Independent reviewer /root/implementation found one blocker on feb18678. Added failing controls for qualified built-ins, silent continue, break and constant return. Fixed those cases and checked that the fixture compiles.
+- **Reason:** The first static check missed failures that a loop discarded. A bare handler also needs to appear last in valid Python.
+- **Impact:** Final review of 516f7d284446ebdad780234db70f31f955e23a91 against 45eb8e8 returned ready with zero blockers or warnings. The eight quality tests pass. The initial preflight regression returned 0 on the stale report before the fix and 1 after it.
 
 ## References
 

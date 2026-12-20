@@ -11,6 +11,41 @@ import time
 import urllib.error
 import urllib.request
 
+COLLAPSE_AFTER_LINES = 30
+
+
+def fenced(text: str, language: str) -> str:
+    longest = max((len(run) for run in re.findall(r"`+", text)), default=0)
+    fence = "`" * max(3, longest + 1)
+    block = f"{fence}{language}\n{text}\n{fence}"
+    if text.count("\n") + 1 <= COLLAPSE_AFTER_LINES:
+        return block
+    return f"<details><summary>{text.count(chr(10)) + 1} lines</summary>\n\n{block}\n\n</details>"
+
+
+@dataclass(frozen=True)
+class EvidenceState:
+    revision: str | None = None
+    all_passed: bool = True
+
+    @property
+    def single_candidate(self) -> bool:
+        return self.revision not in (None, "mixed", "unknown")
+
+    @property
+    def complete(self) -> bool:
+        return self.single_candidate and self.all_passed
+
+    def observe(self, revision: str | None, passed: bool) -> EvidenceState:
+        if self.revision == "unknown" or not isinstance(revision, str) or not re.fullmatch("[0-9a-f]{7,64}", revision):
+            identity = "unknown"
+        elif self.revision is not None and self.revision != revision:
+            identity = "mixed"
+        else:
+            identity = revision
+        return EvidenceState(identity, self.all_passed and passed is True)
+
+
 MAX_OUTPUT_CHARACTERS = 20_000
 CRITERION_ID_RE = re.compile(r"(?i)^AC-(\d+)$")
 SECRET_HEADERS = {"authorization", "cookie", "set-cookie", "proxy-authorization", "x-api-key"}

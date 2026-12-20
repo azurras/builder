@@ -14,21 +14,11 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
-import re
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
-from runtime_evidence import RecordedCase, append_case, parse_criteria, read_cases, record_command, record_http
-
-COLLAPSE_AFTER_LINES = 30
-
-
-def fenced(text: str, language: str) -> str:
-    fence = "````" if "```" in text else "```"
-    block = f"{fence}{language}\n{text}\n{fence}"
-    if text.count("\n") + 1 <= COLLAPSE_AFTER_LINES:
-        return block
-    return f"<details><summary>{text.count(chr(10)) + 1} lines</summary>\n\n{block}\n\n</details>"
+from runtime_evidence import (EvidenceState, RecordedCase, append_case, fenced, parse_criteria,
+                              read_cases, record_command, record_http)
 
 
 def _criteria_suffix(criteria: tuple[str, ...]) -> str:
@@ -39,13 +29,12 @@ def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: 
                   environment: list[str], cleanup: str) -> str:
     if not cases:
         raise ValueError("the evidence file has no recorded cases")
-    revisions = [case.candidate_commit for case in cases]
-    identified = all(isinstance(revision, str) and re.fullmatch(r"[a-f0-9]{7,64}", revision)
-                     for revision in revisions)
-    same_candidate = identified and len(set(revisions)) == 1
-    candidate = revisions[0][:7] if same_candidate else "mixed" if identified else "unknown"
+    state = EvidenceState()
+    for case in cases:
+        state = state.observe(case.candidate_commit, case.passed)
+    candidate = state.revision
+    complete = state.complete
     passed_count = sum(case.passed is True for case in cases)
-    complete = same_candidate and passed_count == len(cases)
     callout = "TIP" if complete else "WARNING"
     rows = "\n".join(
         f"| {number} | {recorded_case.case}{_criteria_suffix(recorded_case.criteria)} | "
@@ -68,11 +57,11 @@ def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: 
     responses = "\n\n".join(f"### {number}. {recorded_case.case}\n\n{fenced(recorded_case.received, 'text')}"
                             for number, recorded_case in enumerate(cases, 1))
     evidence = "\n".join(f"- Case {number} started {recorded_case.started_at}, took {recorded_case.elapsed_ms} ms, "
-                         f"candidate `{recorded_case.candidate_commit if identified else 'unverified'}`"
+                         f"candidate `{recorded_case.candidate_commit if state.revision != 'unknown' else 'unverified'}`"
                          for number, recorded_case in enumerate(cases, 1))
     failures = [f"- Case {number} ({recorded_case.case}) failed: expected {recorded_case.expectation}."
                 for number, recorded_case in enumerate(cases, 1) if recorded_case.passed is not True]
-    if not same_candidate:
+    if not state.single_candidate:
         failures.append("Candidate identity is missing, invalid or mixed. Rerun each case on one committed checkout.")
     return f"""# {title}: Test Report
 

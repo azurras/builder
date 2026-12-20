@@ -5,7 +5,7 @@
 Write test reports as evidence artifacts, not chat transcripts. Start with a `# <Change>: Test Report` title, then use these sections, in this order, with the exact headings from [the template](template.md):
 
 - Story/Issue: the story, issue, ticket, or work item being verified.
-- Branch: the branch and the candidate commit's short SHA, as the skill's Candidate Identity section requires.
+- Branch: the branch and the candidate commit's full SHA, as the skill's Candidate Identity section requires.
 - Pass / Fail: the verdict, placed right after Branch so it is the first thing a reader sees. Open with a callout giving the count and candidate (`> [!TIP]` when everything passed, `> [!WARNING]` for any failure, `> [!CAUTION]` when blocked), then a table: #, Test case, Result (✅ PASS, ❌ FAIL or ⏸️ BLOCKED), Why.
 - Test Cases: a numbered list matching the Pass / Fail rows, each a bold case name (tagged with `[AC-N]` for planned work) and the user-visible behavior, endpoint, or flow exercised.
 - App / Environment: a Setting, Value table with the app name, runtime/configuration, database or fixture context, and relevant environment variables; include port and base URL only when applicable.
