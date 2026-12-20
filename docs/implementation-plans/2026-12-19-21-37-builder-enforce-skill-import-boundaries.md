@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -63,6 +63,12 @@ None.
 - **Reason:** The shared code belongs in the library. The report renderer still owns candidate validation.
 - **Impact:** Reviewer /root/implementation found 45fd9684c925125f0e484b8b37938fa6895ff3e9 ready with zero blockers. All 18 focused tests passed. The moved functions and constants retained their syntax trees.
 
+### 2026-12-19 - Verify the static check and both callers
+
+- **Change:** Independent reviewer /root/verification found report 0e69f554 ready with zero blockers for 6c06fa7.
+- **Reason:** The isolated violation failed at the expected line. Both controls passed. The recorder rendered the actual replay.
+- **Impact:** The hub enforces the direct import rule during check and refresh. Dynamic loading remains outside its scope.
+
 ## References
 
 - [Prior change](2026-12-19-21-28-builder-enforce-replayable-verification-in-the-dev-loop.md) and the request for shared enforcement on 2026-12-19.
@@ -113,7 +119,11 @@ A new script name can collide with an external module. Rename the script to clar
 
 ## Outcome
 
-Pending.
+[Runtime evidence](../test-reports/2026-12-19-21-40-builder-enforce-skill-import-boundaries.md) covers six CLI cases.
+
+- AC-1 met. A direct import of record_run failed with the source path, line 1 and repair. The library control passed before and after.
+- AC-2 met. The shared library recorded three scenarios in 217 ms of driver time. The renderer marked all three complete for 6c06fa7. All 211 tests passed.
+- AC-3 met. The committed hub passed. Remote main at 8132e3f contained the unchanged implementation from 6c06fa7 and the reviewed report blob 0e69f554.
 
 ## Project
 
