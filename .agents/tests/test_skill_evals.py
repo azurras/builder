@@ -26,10 +26,10 @@ RUN_EVALS = ROOT / ".agents/evals/run_evals.py"
 
 
 class SkillEvalTests(unittest.TestCase):
-    def test_real_eval_catalog_loads_and_covers_12_cases(self):
+    def test_real_eval_catalog_loads_and_covers_13_cases(self):
         suite = load_eval_suite(ROOT)
-        self.assertEqual(12, len(suite))
-        self.assertEqual(12, len({case.case_id for case in suite}))
+        self.assertEqual(13, len(suite))
+        self.assertEqual(13, len({case.case_id for case in suite}))
         errors: list[str] = []
         validate_eval_suite(ROOT, errors)
         self.assertEqual([], errors)
@@ -118,7 +118,7 @@ class SkillEvalTests(unittest.TestCase):
             capture_output=True, text=True, check=False,
         )
         self.assertEqual(0, validate_run.returncode, validate_run.stderr)
-        self.assertIn("12 cases", validate_run.stdout)
+        self.assertIn("13 cases", validate_run.stdout)
 
         list_run = subprocess.run(
             [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "list", "--skill", "deliver-change"],
@@ -138,7 +138,7 @@ class SkillEvalTests(unittest.TestCase):
             )
             self.assertEqual(1, grade_fail.returncode)
             payload = json.loads(grade_fail.stdout)
-            self.assertEqual(12, payload["total"])
+            self.assertEqual(13, payload["total"])
             self.assertEqual(0, payload["passed"])
 
             temp_root = temp / "mini-hub"

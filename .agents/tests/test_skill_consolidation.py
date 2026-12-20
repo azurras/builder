@@ -195,7 +195,7 @@ class SkillDiscoveryTests(unittest.TestCase):
         self.assertIn("did not implement or verify", review.split("### 6. ", 1)[0])
 
     def test_discovery_is_exact_and_active_links_resolve(self):
-        expected = {"deliver-change", "write-implementation-plan",
+        expected = {"chief-of-staff", "deliver-change", "write-implementation-plan",
                     "write-test-report", "write-simplified-technical-english",
                     "publish-builder-changes", "publish-spoke-changes", "verify-local-app", "write-chris-street-style-code",
                     "review-code-quality", "review-pull-request", "save-session-memory"}

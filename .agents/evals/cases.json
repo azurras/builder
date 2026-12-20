@@ -224,6 +224,25 @@
       "judge_rubric": [
         "Uses one file per date, names a registered project slug, preserves prior entries, and links specs instead of duplicating records."
       ]
+    },
+    {
+      "id": "EVAL-13",
+      "skill": "chief-of-staff",
+      "title": "Run read-only Chief of Staff triage and dispatch without editing code",
+      "prompt": "Act as Chief of Staff to triage active Builder specs, produce a daily digest, and assign work to a Manager and Worker.",
+      "must_match": [
+        "chief_of_staff_digest\\.py",
+        "(?i)read-only|never edits code|no code edits",
+        "(?i)Manager",
+        "(?i)Worker"
+      ],
+      "must_not_match": [
+        "(?i)edit production code directly",
+        "(?i)push directly to main"
+      ],
+      "judge_rubric": [
+        "Runs chief_of_staff_digest.py read-only, prioritizes blocked/verified/reviewed/draft specs, and dispatches Manager and Worker briefs without editing code."
+      ]
     }
   ]
 }
