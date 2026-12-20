@@ -85,20 +85,24 @@ def validate_eval_catalog(root: Path, cases_path: Path | None = None) -> tuple[l
         if not isinstance(raw_case, dict):
             errors.append(f"{path}: case #{index} must be a JSON object.")
             continue
-        case_id = str(raw_case.get("id", "")).strip()
+        raw_id = raw_case.get("id")
+        case_id = raw_id.strip() if isinstance(raw_id, str) else ""
         if not CASE_ID_RE.fullmatch(case_id):
-            errors.append(f"{path}: case #{index} id {case_id!r} must match EVAL-NN.")
+            errors.append(f"{path}: case #{index} id {raw_id!r} must match EVAL-NN.")
             continue
         if case_id in seen_ids:
             errors.append(f"{path}: duplicate eval case id {case_id!r}.")
             continue
         seen_ids.add(case_id)
 
-        skill = str(raw_case.get("skill", "")).strip()
+        raw_skill = raw_case.get("skill")
+        skill = raw_skill.strip() if isinstance(raw_skill, str) else ""
         if not skill or (known_skills and skill not in known_skills):
-            errors.append(f"{path}: {case_id} references unknown skill {skill!r}.")
-        title = str(raw_case.get("title", "")).strip()
-        prompt = str(raw_case.get("prompt", "")).strip()
+            errors.append(f"{path}: {case_id} references unknown skill {raw_skill!r}.")
+        raw_title = raw_case.get("title")
+        title = raw_title.strip() if isinstance(raw_title, str) else ""
+        raw_prompt = raw_case.get("prompt")
+        prompt = raw_prompt.strip() if isinstance(raw_prompt, str) else ""
         if not title:
             errors.append(f"{path}: {case_id} missing non-empty title.")
         if not prompt:

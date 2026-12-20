@@ -30,7 +30,7 @@
         "(?i)\\b(run|check|verify|use|must)\\b"
       ],
       "must_not_match": [
-        "(?i)\\b(should|might|utilize|leverage|etc\\.)\\b"
+        "(?i)(?:\\b(?:should|might|utilize|leverage)\\b|\\betc\\.(?!\\w))"
       ],
       "judge_rubric": [
         "Uses active voice, names the actor, and keeps every sentence at 25 words or fewer.",

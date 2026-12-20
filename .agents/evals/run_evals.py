@@ -82,7 +82,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.key_out:
             args.key_out.write_text(json.dumps(bundle.key, indent=2, sort_keys=True) + "\n", encoding="utf-8")
         else:
-            print(f"<!-- blind-ab-key: {json.dumps(bundle.key, sort_keys=True)} -->")
+            print(f"blind-ab-key: {json.dumps(bundle.key, sort_keys=True)}", file=sys.stderr)
         print(bundle.prompt)
         return 0
 

@@ -89,6 +89,10 @@ class SkillEvalTests(unittest.TestCase):
         self.assertTrue(any("forbidden pattern" in err for err in failed.failures))
         self.assertTrue(any("spec_v2:" in err for err in failed.failures))
 
+        ste_case = next(case for case in load_eval_suite(ROOT) if case.case_id == "EVAL-02")
+        self.assertFalse(grade_response(ste_case, "Run checks, etc.").passed)
+        self.assertTrue(grade_response(ste_case, "Run checks and verify every output.").passed)
+
     def test_blind_ab_is_deterministic_by_seed_and_hides_source_labels(self):
         case = EvalCase(
             case_id="EVAL-99",
@@ -136,6 +140,36 @@ class SkillEvalTests(unittest.TestCase):
             payload = json.loads(grade_fail.stdout)
             self.assertEqual(12, payload["total"])
             self.assertEqual(0, payload["passed"])
+
+            temp_root = temp / "mini-hub"
+            (temp_root / ".agents/skills/demo").mkdir(parents=True)
+            (temp_root / ".agents/skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: Demo.\n---\n", encoding="utf-8")
+            (temp_root / ".agents/evals").mkdir(parents=True)
+            (temp_root / ".agents/evals/cases.json").write_text(
+                json.dumps({
+                    "version": 1,
+                    "cases": [{
+                        "id": "EVAL-01",
+                        "skill": "demo",
+                        "title": "Pass CLI grade",
+                        "prompt": "Say ok.",
+                        "must_match": ["\\bok\\b"],
+                        "must_not_match": ["\\bfail\\b"],
+                        "judge_rubric": ["Contains ok."],
+                    }],
+                }),
+                encoding="utf-8",
+            )
+            pass_responses = temp / "pass.json"
+            pass_responses.write_text(json.dumps({"EVAL-01": "all ok"}), encoding="utf-8")
+            grade_pass = subprocess.run(
+                [sys.executable, "-B", str(RUN_EVALS), "--root", str(temp_root), "grade", "--responses", str(pass_responses)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(0, grade_pass.returncode, grade_pass.stdout + grade_pass.stderr)
+            pass_payload = json.loads(grade_pass.stdout)
+            self.assertEqual(1, pass_payload["passed"])
+            self.assertEqual(1, pass_payload["total"])
 
             a_file = temp / "a.txt"
             b_file = temp / "b.txt"
