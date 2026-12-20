@@ -186,11 +186,13 @@ class SkillDiscoveryTests(unittest.TestCase):
             "4. Verify every acceptance criterion", "5. Independently review the implementation and evidence",
             "6. Publish and confirm delivery",
         ])
+        coordination = (SKILLS / "deliver-change/references/coordination.md").read_text(encoding="utf-8")
+        self.assertIn("implementation and evidence together after verification", coordination)
+        self.assertNotRegex(coordination, r"(?i)verification[^.]*follow[s]? implementation review")
         verification, review = steps.split("### 4. ", 1)[1].split("### 5. ", 1)
         self.assertIn("verify-local-app", verification)
         self.assertIn("native checks", verification)
         self.assertIn("did not implement or verify", review.split("### 6. ", 1)[0])
-
 
     def test_discovery_is_exact_and_active_links_resolve(self):
         expected = {"deliver-change", "write-implementation-plan",

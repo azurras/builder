@@ -13,10 +13,6 @@ Assign the review to a separate agent or an authorized person who did not write,
 
 The combined reviewer must be independent of implementation and verification. Compare the code and actual evidence with the same spec and revision. Check negative paths, logs, side effects, browser behavior when applicable and the depth of the Break It pass. For native-only changes inspect the actual checks and results.
 
-Ask the reviewer to verify `AC-N` coverage, negative paths, log and side-effect checks, browser UI checks where applicable, and Break It / Edge-Case Pass depth. |
-
-The reviewer can inspect a local draft or change before publication. Supply the evidence available at this step. Runtime verification and its independent review follow implementation review.
-
 Ask the reviewer to give their name, the revision inspected, each blocker's location and required correction, and any warnings or gaps. Require a final verdict of `ready` or `not ready` and a blocker count. When the author fixes a blocker, send the full revised work and updated checks for another review. Continue only after an independent reviewer reports `ready` with zero blockers for the current work.
 
 Record the reviewer's name, revision, verdict and any remaining warnings in the spec Review and Outcome. After checking the reviewed spec, [confirm scope](../SKILL.md#2-independently-review-the-spec) and proceed with authorized implementation.
