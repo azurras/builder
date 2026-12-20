@@ -117,7 +117,7 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotIn("[FAIL]", result.stdout)
         self.assertIn(f"Candidate {self.candidate} is ready", result.stdout)
-        self.assertIn("AC-1 | PASS | Footer visible", result.stdout)
+        self.assertIn("| AC-1 | Inspect view 1. | PASS | Footer visible", result.stdout)
 
     def test_scope_cannot_be_replaced_by_a_count_or_plan(self):
         for options in ((), ("--criteria-count", "1"), ("--plan", "old.md"), ("--no-runtime-plan", "old.md")):
