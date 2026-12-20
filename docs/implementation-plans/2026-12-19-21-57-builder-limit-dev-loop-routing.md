@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -57,6 +57,12 @@ None.
 - **Reason:** Three active surfaces contain the old rule.
 - **Impact:** CLAUDE.md imports the shared policy and needs no separate edit.
 
+### 2026-12-19 - Verify direct entry
+
+- **Change:** Independent reviewers /root/implementation and /root/verification found b542b524 ready with zero blockers against 8777e3c.
+- **Reason:** The policy, skill description and prompt now agree.
+- **Impact:** Questions go directly to an answer. A review stops at findings. A fix enters delivery.
+
 ## References
 
 - The requester removed the every-request rule on 2026-12-19.
@@ -104,7 +110,8 @@ A limited task could accidentally expand into delivery. Keep explicit stop condi
 
 ## Outcome
 
-Pending.
+- AC-1 met. The active guidance search found no universal trigger. All three entrypoints allow limited work directly.
+- AC-2 met. All 11 skill consolidation tests and hub validation passed. Remote main at 15c3e03 matched the reviewed files. Only instructions and metadata changed.
 
 ## Project
 
