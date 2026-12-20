@@ -6,11 +6,23 @@ import re
 from artifact_quality import (markdown_section_headings, markdown_sections, mask_fenced_code,
                               project_of, validate_case_coverage, validate_test_report_text)
 
-CONTRACT = (
+LEGACY_SPEC_NAMES = frozenset({
+    "2026-12-20-07-15-builder-authoritative-change-spec.md",
+    "2026-12-20-07-36-builder-one-verified-workflow.md",
+})
+ARCHITECTURE_AND_DESIGN_SECTIONS = ("Current Architecture", "Proposed Architecture", "Design")
+LEGACY_CONTRACT = (
     "Project", "Problem", "Intended Outcome", "Goals", "Non-goals", "Current Behavior",
     "Proposed Behavior", "Requirements", "Acceptance Criteria", "Constraints", "Design Decisions",
     "Risks", "Verification Strategy", "Proof Mode", "Regression Protection", "Open Questions",
     "Revision History",
+)
+LEGACY_FIELDS = (*LEGACY_CONTRACT, "Status", "Review", "Candidate", "Completion Evidence", "Outcome")
+CONTRACT = (
+    "Project", "Problem", "Intended Outcome", "Goals", "Non-goals", "Current Behavior",
+    "Proposed Behavior", *ARCHITECTURE_AND_DESIGN_SECTIONS, "Requirements", "Acceptance Criteria",
+    "Constraints", "Design Decisions", "Risks", "Verification Strategy", "Proof Mode",
+    "Regression Protection", "Open Questions", "Revision History",
 )
 FIELDS = (*CONTRACT, "Status", "Review", "Candidate", "Completion Evidence", "Outcome")
 PENDING = {"", "pending", "tbd", "todo", "none", "n/a", "-"}
@@ -20,9 +32,22 @@ def missing(value: str) -> bool:
     return value.strip().rstrip(".").lower() in PENDING
 
 
-def contract_id(text: str) -> str:
+def schema_for(sections: dict[str, str], path: Path | None = None) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    has_new_sections = any(section in sections for section in ARCHITECTURE_AND_DESIGN_SECTIONS)
+    if (
+        path is not None
+        and path.name in LEGACY_SPEC_NAMES
+        and sections.get("Status") == "complete"
+        and not has_new_sections
+    ):
+        return LEGACY_CONTRACT, LEGACY_FIELDS
+    return CONTRACT, FIELDS
+
+
+def contract_id(text: str, path: Path | None = None) -> str:
     sections = markdown_sections(text)
-    parts = [text.splitlines()[0], *(sections[key] for key in CONTRACT)]
+    selected_contract, _ = schema_for(sections, path)
+    parts = [text.splitlines()[0], *(sections[key] for key in selected_contract)]
     return hashlib.sha256("\0".join(parts).encode()).hexdigest()
 
 
@@ -52,9 +77,12 @@ def validate_spec(text: str, path: Path | None = None) -> list[str]:
     headings = [match["heading"].strip() for match in locations]
     if not re.match(r"^# [^\s]", text) or len(re.findall(r"(?m)^# ", mask_fenced_code(text))) != 1:
         errors.append("Start with a single descriptive title")
-    if len(headings) != len(set(headings)) or set(headings) != set(FIELDS):
-        errors.append(f"Use each spec section once. Missing or unexpected: {sorted(set(headings) ^ set(FIELDS))}")
-    for key in CONTRACT:
+    selected_contract, selected_fields = schema_for(sections, path)
+    if len(headings) != len(set(headings)) or set(headings) != set(selected_fields):
+        errors.append(
+            f"Use each spec section once. Missing or unexpected: {sorted(set(headings) ^ set(selected_fields))}"
+        )
+    for key in selected_contract:
         content = sections.get(key, "")
         if missing(content) and not (key == "Open Questions" and content == "None."):
             errors.append(f"Missing {key}")
@@ -76,7 +104,7 @@ def validate_spec(text: str, path: Path | None = None) -> list[str]:
         errors.append("Invalid Status")
     if status != "draft" and not errors:
         review = sections["Review"].split(" | ")
-        if len(review) != 2 or missing(review[0]) or review[1] != contract_id(text):
+        if len(review) != 2 or missing(review[0]) or review[1] != contract_id(text, path):
             errors.append("Review must name the reviewer and match the current contract fingerprint")
     if status in {"verified", "complete"}:
         if sections.get("Open Questions") != "None." or missing(sections.get("Outcome", "")):

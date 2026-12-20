@@ -21,6 +21,9 @@ Create `docs/specs/YYYY-MM-DD-HH-MM-project-title.md` in Builder using local tim
 | Non-goals | Exclusions and why they are outside scope. |
 | Current Behavior | Inspected baseline, revision and reproduction. |
 | Proposed Behavior | Expected behavior on success and failure. |
+| Current Architecture | Existing components, boundaries, interfaces and data or control flow at baseline. |
+| Proposed Architecture | Target components, boundaries and interfaces, contrasting current with new. |
+| Design | Concrete module, API, schema, state transition and error-handling design. |
 | Requirements | Consecutive rows like `R-1 \| The footer remains visible.` Include the delivery boundary. |
 | Acceptance Criteria | Consecutive testable rows like `AC-1 \| R-1 \| The footer is visible at 320 px.` Cover every requirement. |
 | Constraints | Compatibility, cost, authority and data boundaries. |

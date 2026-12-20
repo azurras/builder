@@ -17,19 +17,19 @@ def main() -> int:
     args = parser.parse_args()
     try:
         text = args.spec.read_text(encoding="utf-8")
-        problems = validate_spec(text)
+        problems = validate_spec(text, args.spec)
         if problems:
             raise ValueError("\n".join(problems))
         sections = markdown_sections(text)
         require_active_project(args.root, sections["Project"])
         if args.previous:
             previous = args.previous.read_text(encoding="utf-8")
-            if validate_spec(previous) or markdown_sections(previous)["Status"] == "draft":
+            if validate_spec(previous, args.previous) or markdown_sections(previous)["Status"] == "draft":
                 raise ValueError("Supply a valid reviewed baseline")
-            before = contract_id(previous)
-            if before != contract_id(text) and before not in sections["Revision History"]:
+            before = contract_id(previous, args.previous)
+            if before != contract_id(text, args.spec) and before not in sections["Revision History"]:
                 raise ValueError("Record the previous fingerprint, authority, reason and impact. Repeat review.")
-        print(f'{sections["Status"]} | {contract_id(text)}')
+        print(f'{sections["Status"]} | {contract_id(text, args.spec)}')
         return 0
     except (ValueError, OSError) as error:
         print(error, file=sys.stderr)
