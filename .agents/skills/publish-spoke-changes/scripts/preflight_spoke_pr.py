@@ -9,7 +9,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
 from artifact_quality import markdown_sections
-from change_spec import branch_revision, contract_id, report_errors, validate_spec
+from change_spec import branch_revision, contract_id, proof_mode_of, report_errors, validate_spec
 from spoke_registry import Spoke, find_spoke, resolve_spoke_location
 from spoke_state import git, origin_mismatch
 
@@ -84,8 +84,9 @@ def check_evidence(root: Path, spoke: Spoke, candidate: str, spec: str,
     if problems:
         return [Check("spec", False, "; ".join(problems))]
     checks = [Check("spec", True, contract_id(spec))]
-    if fields["Proof Mode"] != "runtime":
-        return checks + [Check("native proof", report_path is None, fields["Proof Mode"])]
+    mode, reason = proof_mode_of(fields)
+    if mode != "runtime":
+        return checks + [Check("native proof", report_path is None, reason or fields["Proof Mode"])]
     if report_path is None:
         return checks + [Check("report", False, "Runtime proof requires --report")]
     report_file = root / report_path

@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
 from artifact_quality import markdown_sections
-from change_spec import contract_id, report_errors, validate_spec
+from change_spec import contract_id, proof_mode_of, report_errors, validate_spec
 from spoke_registry import require_active_project
 
 
@@ -116,7 +116,7 @@ def check_publication(root: Path, head: str, report: Path | None) -> None:
             raise ValueError("\n".join(problems))
         fields = markdown_sections(text)
         require_active_project(root, fields["Project"])
-        if fields["Status"] in {"complete", "verified"} and fields["Proof Mode"] == "runtime":
+        if fields["Status"] in {"complete", "verified"} and proof_mode_of(fields, Path(path))[0] == "runtime":
             if report is None:
                 raise ValueError("Runtime proof requires --report on publication and retry")
             errors = report_errors(text, report.read_text(encoding="utf-8"))

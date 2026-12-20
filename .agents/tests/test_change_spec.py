@@ -1,11 +1,12 @@
 from pathlib import Path
 import unittest
 
-from spec_fixture import reviewed_spec
+from spec_fixture import DEFAULT_MERMAID, reviewed_spec
 from change_spec import (
     ARCHITECTURE_AND_DESIGN_SECTIONS,
     FIELDS,
     LEGACY_FIELDS,
+    LEGACY_FORMAT_SPEC_NAMES,
     LEGACY_ROW_SPEC_NAMES,
     LEGACY_SPEC_NAMES,
     contract_id,
@@ -28,12 +29,15 @@ class SpecTests(unittest.TestCase):
         baseline_id = contract_id(valid)
         for section in ARCHITECTURE_AND_DESIGN_SECTIONS:
             with self.subTest(section=section):
-                pending = valid.replace(f"## {section}\nKeep the footer legible.", f"## {section}\nPending.")
-                self.assertTrue(validate_spec(pending))
-                edited = valid.replace(
-                    f"## {section}\nKeep the footer legible.",
-                    f"## {section}\nUpdated {section} details.",
+                original_body = DEFAULT_MERMAID if section != "Design" else "Keep the footer legible."
+                updated_body = (
+                    "```mermaid\nflowchart LR\n    A[Old] --> B[New]\n```"
+                    if section != "Design"
+                    else "Updated Design details."
                 )
+                pending = valid.replace(f"## {section}\n{original_body}", f"## {section}\nPending.")
+                self.assertTrue(validate_spec(pending))
+                edited = valid.replace(f"## {section}\n{original_body}", f"## {section}\n{updated_body}")
                 self.assertNotEqual(baseline_id, contract_id(edited))
                 self.assertTrue(validate_spec(edited))
 
@@ -88,14 +92,34 @@ class SpecTests(unittest.TestCase):
 
         code_exempt = valid.replace(
             "## Problem\nKeep the footer legible.",
-            "## Problem\nSee `should_utilize_etc` and https://example.com/should/utilize/etc.\n"
+            "## Problem\nSee `should utilize etc.` and https://example.com/should/utilize/etc.\n"
             "```text\nThis fenced block should utilize several words " + " ".join(["token"] * 30) + ".\n```",
         )
+        old_review = "\n".join(valid.split("## Review\n")[1].splitlines()[:2])
         code_exempt = code_exempt.replace(
-            valid.split("## Review\n")[1].splitlines()[0],
-            "independent | " + contract_id(code_exempt),
+            old_review,
+            f"- **Reviewer:** `independent`\n- **Fingerprint:** `{contract_id(code_exempt)}`",
         )
         self.assertEqual(validate_spec(code_exempt), [])
+
+    def test_mermaid_diagrams_and_labeled_metadata_are_required_for_new_specs(self):
+        valid = reviewed_spec("a" * 40, mode="native | Docs only.")
+        self.assertEqual(validate_spec(valid), [])
+
+        ascii_arch = valid.replace(f"## Current Architecture\n{DEFAULT_MERMAID}", "## Current Architecture\n```\nA -> B\n```")
+        self.assertTrue(any("mermaid" in err for err in validate_spec(ascii_arch)))
+
+        bad_header = valid.replace("flowchart TD", "gantt")
+        self.assertTrue(any("supported diagram type" in err for err in validate_spec(bad_header)))
+
+        raw_proof = valid.replace("- **Mode:** `native`\n- **Reason:** Docs only.", "native | Docs only.")
+        self.assertTrue(any("Proof Mode" in err for err in validate_spec(raw_proof)))
+
+        old_review = "\n".join(valid.split("## Review\n")[1].splitlines()[:2])
+        raw_review = valid.replace(old_review, f"independent | {contract_id(valid)}")
+        self.assertTrue(any("Review" in err for err in validate_spec(raw_review)))
+
+        self.assertIn("2026-12-20-13-45-builder-spec-tables-and-ste-checks.md", LEGACY_FORMAT_SPEC_NAMES)
 
     def test_legacy_row_allowlist_covers_only_completed_legacy_specs(self):
         legacy_row_name = "2026-12-20-13-22-builder-phase1-mechanical-guardrails.md"

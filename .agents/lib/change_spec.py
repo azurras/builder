@@ -14,11 +14,20 @@ LEGACY_ROW_SPEC_NAMES = LEGACY_SPEC_NAMES | frozenset({
     "2026-12-20-13-16-builder-upgrade-spec-architecture-design.md",
     "2026-12-20-13-22-builder-phase1-mechanical-guardrails.md",
 })
-ARCHITECTURE_AND_DESIGN_SECTIONS = ("Current Architecture", "Proposed Architecture", "Design")
+LEGACY_FORMAT_SPEC_NAMES = LEGACY_ROW_SPEC_NAMES | frozenset({
+    "2026-12-20-13-45-builder-spec-tables-and-ste-checks.md",
+})
+ARCHITECTURE_SECTIONS = ("Current Architecture", "Proposed Architecture")
+ARCHITECTURE_AND_DESIGN_SECTIONS = (*ARCHITECTURE_SECTIONS, "Design")
 TABLE_SECTIONS = frozenset({"Requirements", "Acceptance Criteria", "Verification Strategy", "Completion Evidence"})
 STE_EXEMPT_SECTIONS = frozenset({"Project", "Status", "Review", "Candidate", "Proof Mode"})
 MAX_STE_SENTENCE_WORDS = 25
 TABLE_SEPARATOR_CELL_RE = re.compile(r"^:?-{3,}:?$")
+LABELED_BULLET_RE = re.compile(r"^-\s+\*\*([A-Za-z][A-Za-z0-9 ]*):\*\*\s*(.*)$")
+MERMAID_BLOCK_RE = re.compile(r"(?m)^(`{3,}|~{3,})mermaid[ \t]*\r?\n(.*?)\r?\n\1[ \t]*$", re.DOTALL)
+SUPPORTED_MERMAID_HEADERS = (
+    "flowchart ", "graph ", "sequenceDiagram", "stateDiagram", "classDiagram", "erDiagram",
+)
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 MARKDOWN_LINK_URL_RE = re.compile(r"\]\([^)\n]+\)")
 URL_RE = re.compile(r"https?://[^\s'\"`<>)]+")
@@ -78,6 +87,84 @@ def uses_legacy_rows(sections: dict[str, str], path: Path | None = None) -> bool
         and path.name in LEGACY_ROW_SPEC_NAMES
         and sections.get("Status") == "complete"
     )
+
+
+def uses_legacy_format(sections: dict[str, str], path: Path | None = None) -> bool:
+    return (
+        path is not None
+        and path.name in LEGACY_FORMAT_SPEC_NAMES
+        and sections.get("Status") == "complete"
+    )
+
+
+def strip_backticks(value: str) -> str:
+    stripped = value.strip()
+    if len(stripped) >= 2 and stripped.startswith("`") and stripped.endswith("`"):
+        return stripped[1:-1].strip()
+    return stripped
+
+
+def labeled_bullets_of(text: str) -> dict[str, str] | None:
+    fields: dict[str, str] = {}
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    if not lines:
+        return None
+    for line in lines:
+        match = LABELED_BULLET_RE.fullmatch(line)
+        if not match or match.group(1) in fields:
+            return None
+        fields[match.group(1)] = strip_backticks(match.group(2))
+    return fields
+
+
+def proof_mode_of(sections: dict[str, str], path: Path | None = None) -> tuple[str | None, str | None]:
+    raw = sections.get("Proof Mode", "").strip()
+    if uses_legacy_format(sections, path):
+        if raw == "runtime":
+            return "runtime", None
+        if raw.startswith("native | ") and not missing(raw[9:]):
+            return "native", raw[9:].strip()
+        return None, None
+    fields = labeled_bullets_of(raw)
+    if fields is None:
+        return None, None
+    mode = fields.get("Mode", "")
+    if mode == "runtime" and set(fields) == {"Mode"}:
+        return "runtime", None
+    if mode == "native" and set(fields) == {"Mode", "Reason"} and not missing(fields["Reason"]):
+        return "native", fields["Reason"]
+    return None, None
+
+
+def review_of(sections: dict[str, str], path: Path | None = None) -> tuple[str | None, str | None]:
+    raw = sections.get("Review", "").strip()
+    if uses_legacy_format(sections, path):
+        parts = raw.split(" | ")
+        if len(parts) == 2 and not missing(parts[0]) and not missing(parts[1]):
+            return parts[0].strip(), parts[1].strip()
+        return None, None
+    fields = labeled_bullets_of(raw)
+    if fields is None or set(fields) != {"Reviewer", "Fingerprint"}:
+        return None, None
+    reviewer, fingerprint = fields["Reviewer"], fields["Fingerprint"]
+    if missing(reviewer) or missing(fingerprint):
+        return None, None
+    return reviewer, fingerprint
+
+
+def validate_mermaid_section(key: str, body: str, errors: list[str]) -> None:
+    blocks = list(MERMAID_BLOCK_RE.finditer(body))
+    if not blocks:
+        errors.append(f"{key}: include a fenced mermaid diagram block (```mermaid) instead of plain text or ASCII art")
+        return
+    for block in blocks:
+        lines = [line.strip() for line in block.group(2).splitlines() if line.strip() and not line.strip().startswith("%%")]
+        if not lines or not any(lines[0].startswith(header) for header in SUPPORTED_MERMAID_HEADERS):
+            errors.append(
+                f"{key}: mermaid block must start with a supported diagram type "
+                "(flowchart, graph, sequenceDiagram, stateDiagram, classDiagram, erDiagram)"
+            )
+            return
 
 
 def parse_gfm_row(line: str) -> list[str] | None:
@@ -206,16 +293,25 @@ def validate_spec(text: str, path: Path | None = None) -> list[str]:
         errors.append("Map each criterion to one defined requirement and cover every requirement")
     if checks.keys() != criteria.keys():
         errors.append("Give each criterion exactly one verification strategy")
-    mode = sections.get("Proof Mode", "")
-    if mode != "runtime" and (not mode.startswith("native | ") or missing(mode[9:])):
-        errors.append("Proof Mode requires runtime or native | reason nothing runs")
+    legacy_format = uses_legacy_format(sections, path)
+    if not legacy_format:
+        for arch_key in ARCHITECTURE_SECTIONS:
+            if arch_key in sections:
+                validate_mermaid_section(arch_key, sections[arch_key], errors)
+    mode, _ = proof_mode_of(sections, path)
+    if mode is None:
+        errors.append(
+            "Proof Mode requires `- **Mode:** `runtime`` or `- **Mode:** `native`` with `- **Reason:** <reason>`"
+        )
     status = sections.get("Status")
     if status not in {"draft", "reviewed", "blocked", "verified", "complete"}:
         errors.append("Invalid Status")
     if status != "draft" and not errors:
-        review = sections["Review"].split(" | ")
-        if len(review) != 2 or missing(review[0]) or review[1] != contract_id(text, path):
-            errors.append("Review must name the reviewer and match the current contract fingerprint")
+        reviewer, fingerprint = review_of(sections, path)
+        if reviewer is None or fingerprint != contract_id(text, path):
+            errors.append(
+                "Review must use `- **Reviewer:**` and `- **Fingerprint:**` matching the current contract fingerprint"
+            )
     if status in {"verified", "complete"}:
         if sections.get("Open Questions") != "None." or missing(sections.get("Outcome", "")):
             errors.append("Resolve open questions and record the actual outcome")

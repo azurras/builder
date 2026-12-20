@@ -21,8 +21,8 @@ Create `docs/specs/YYYY-MM-DD-HH-MM-project-title.md` in Builder using local tim
 | Non-goals | Exclusions and why they are outside scope. |
 | Current Behavior | Inspected baseline, revision and reproduction. |
 | Proposed Behavior | Expected behavior on success and failure. |
-| Current Architecture | Existing components, boundaries, interfaces and data or control flow at baseline. |
-| Proposed Architecture | Target components, boundaries and interfaces, contrasting current with new. |
+| Current Architecture | Existing components, boundaries, interfaces and flow at baseline with a fenced `mermaid` diagram (`flowchart`, `sequenceDiagram`, `stateDiagram-v2`, etc.). |
+| Proposed Architecture | Target components, boundaries and interfaces with a fenced `mermaid` diagram contrasting current with new. |
 | Design | Concrete module, API, schema, state transition and error-handling design. |
 | Requirements | GFM table (`\| ID \| Requirement \|`) with consecutive IDs from `R-1`. Include the delivery boundary. |
 | Acceptance Criteria | GFM table (`\| ID \| Requirement \| Acceptance Criterion \|`) with consecutive IDs from `AC-1`. Cover every requirement. |
@@ -30,11 +30,11 @@ Create `docs/specs/YYYY-MM-DD-HH-MM-project-title.md` in Builder using local tim
 | Design Decisions | Material choices, alternatives, assumptions, dependencies and reasons. Leave working steps local. |
 | Risks | Failure modes, detection, mitigation and recovery. |
 | Verification Strategy | GFM table (`\| Criterion \| Verification Strategy \|`) with one row per AC. Include negative paths and native checks. |
-| Proof Mode | `runtime` for runnable changes. Otherwise `native \| concrete reason nothing runs`. |
+| Proof Mode | Labeled bullets: `- **Mode:** \`runtime\`` for runnable changes, or `- **Mode:** \`native\`` with `- **Reason:** <why nothing runs>`. |
 | Regression Protection | Repeatable checks, including the failing case that prompted a fix. |
 | Open Questions | Decision owner and blocked work, or `None.` when resolved. |
 | Revision History | Initial authority. Append prior fingerprint, changed obligations, reason, authority and impact for every amendment. |
-| Review | After independent review write `reviewer \| fingerprint`. |
+| Review | After independent review write labeled bullets: `- **Reviewer:** \`<name>\`` and `- **Fingerprint:** \`<sha256>\``. |
 | Candidate | Full verified commit SHA. |
 | Completion Evidence | GFM table (`\| Criterion \| Status \| Observed Evidence \|`) with one `PASS` row per AC naming actual checks and observations. |
 | Outcome | Result, combined reviewer and verdict, gaps, recovery or follow-up, merge and deployment readback where applicable. |
