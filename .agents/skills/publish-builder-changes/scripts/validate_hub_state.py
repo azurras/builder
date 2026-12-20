@@ -17,7 +17,7 @@ LIB = Path(__file__).resolve().parents[3] / "lib"
 sys.path.insert(0, str(LIB))
 
 from change_spec import validate_spec
-from artifact_quality import project_of, validate_implementation_plan_text, validate_test_report_text
+from artifact_quality import mask_fenced_code, project_of, validate_implementation_plan_text, validate_test_report_text
 from project_memory import PROJECT_LINE_RE
 from builder_hub import list_markdown, markdown_links, parse_dated_file, read_text
 from spoke_registry import REGISTRY_FILE, ProjectStatus, project_statuses_of
@@ -39,6 +39,17 @@ LEGACY_PLAN_NAMES = frozenset({
 ARTIFACT_DIRS = ("docs/specs", "docs/session-memory", "docs/implementation-plans", "docs/test-reports")
 INDEX_FILES = tuple(f"{directory}/index.md" for directory in ARTIFACT_DIRS)
 SPECIAL_DOC_NAMES = {"index.md"}
+
+
+URL_RE = re.compile(r"https?://\S+")
+WINDOWS_USER_PATH_RE = re.compile(
+    r"(?i)(?:^|[^A-Za-z0-9_])[A-Za-z]:[\\/]+" + "Users" + r"[\\/]+[^\s'\"`<>]+"
+)
+POSIX_USER_PATH_RE = re.compile(
+    r"(?:^|[^A-Za-z0-9_.:/-])(?:/" + "Users" + r"/|/" + "home" + r"/)[^\s'\"`<>]+"
+)
+ROOT_DOC_FILES = ("AGENTS.md", "CLAUDE.md", "README.md")
+REQUIRED_OPENAI_INTERFACE_FIELDS = ("display_name", "short_description", "default_prompt")
 
 
 def absolute_imports(tree: ast.Module):
@@ -69,7 +80,18 @@ def silently_discards(statement: ast.stmt) -> bool:
     return isinstance(statement, (ast.Pass, ast.Break, ast.Continue))
 
 
+def imported_os_shell_names(tree: ast.Module) -> set[str]:
+    names: set[str] = set()
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == "os":
+            for alias in node.names:
+                if alias.name in {"system", "popen"}:
+                    names.add(alias.asname or alias.name)
+    return names
+
+
 def source_violations(tree: ast.Module):
+    os_shell_names = imported_os_shell_names(tree)
     for node in ast.walk(tree):
         if isinstance(node, ast.Assert):
             yield node.lineno, "assert disappears under -O. Raise an explicit error for the failed condition."
@@ -80,6 +102,30 @@ def source_violations(tree: ast.Module):
         elif isinstance(node, ast.ExceptHandler) and catches_broadly(node.type):
             if all(silently_discards(line) for line in node.body):
                 yield node.lineno, "discarded exception. Catch the expected error and preserve its cause."
+        elif isinstance(node, ast.Call):
+            for keyword in node.keywords:
+                if keyword.arg == "shell" and not (
+                    isinstance(keyword.value, ast.Constant) and keyword.value.value is False
+                ):
+                    yield (
+                        keyword.lineno,
+                        "unsafe shell execution (shell=True). Pass an explicit argument list without a shell.",
+                    )
+            if (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr in {"system", "popen"}
+                and isinstance(node.func.value, ast.Name)
+                and node.func.value.id == "os"
+            ):
+                yield (
+                    node.lineno,
+                    f"unsafe os.{node.func.attr} call. Use subprocess.run with an explicit argument list.",
+                )
+            elif isinstance(node.func, ast.Name) and node.func.id in os_shell_names:
+                yield (
+                    node.lineno,
+                    f"unsafe os shell call {node.func.id}. Use subprocess.run with an explicit argument list.",
+                )
 
 
 def validate_skill_imports(root: Path, errors: list[str]) -> None:
@@ -124,10 +170,72 @@ def validate_skill_frontmatter(root: Path, errors: list[str]) -> None:
             fields[key.strip()] = value.strip()
         if set(fields) != {"name", "description"}:
             errors.append(f"{skill}: frontmatter must contain only name and description")
-        if not re.match(r"^[a-z0-9-]+$", fields.get("name", "")):
+        skill_name = fields.get("name", "")
+        if not re.match(r"^[a-z0-9-]+$", skill_name):
             errors.append(f"{skill}: invalid skill name")
+        elif skill_name != skill.parent.name:
+            errors.append(
+                f"{skill}: frontmatter name {skill_name!r} does not match directory name {skill.parent.name!r}. "
+                "Align the skill folder name and SKILL.md frontmatter name."
+            )
         if not fields.get("description"):
             errors.append(f"{skill}: missing description")
+
+
+def parse_openai_yaml(text: str, path: Path, errors: list[str]) -> dict[str, dict[str, str]]:
+    sections: dict[str, dict[str, str]] = {}
+    current_section: str | None = None
+    for line_number, raw_line in enumerate(text.splitlines(), 1):
+        stripped = raw_line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        if not raw_line.startswith((" ", "\t")):
+            if not stripped.endswith(":"):
+                errors.append(f"{path}:{line_number}: expected YAML section header, got {raw_line!r}.")
+                current_section = None
+                continue
+            current_section = stripped[:-1].strip()
+            sections.setdefault(current_section, {})
+            continue
+        if current_section is None or ":" not in stripped:
+            errors.append(f"{path}:{line_number}: invalid metadata entry {raw_line!r}.")
+            continue
+        key, raw_value = stripped.split(":", 1)
+        value = raw_value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in {"'", '"'}:
+            value = value[1:-1]
+        sections[current_section][key.strip()] = value
+    return sections
+
+
+def validate_skill_metadata(root: Path, errors: list[str]) -> None:
+    """Every skill must pair SKILL.md with aligned agents/openai.yaml metadata."""
+    for skill in sorted((root / ".agents" / "skills").glob("*/SKILL.md")):
+        skill_name = skill.parent.name
+        metadata_path = skill.parent / "agents" / "openai.yaml"
+        if not metadata_path.is_file():
+            errors.append(
+                f"{metadata_path}: missing skill metadata. Add agents/openai.yaml for {skill_name}."
+            )
+            continue
+        sections = parse_openai_yaml(read_text(metadata_path), metadata_path, errors)
+        interface = sections.get("interface", {})
+        for field in REQUIRED_OPENAI_INTERFACE_FIELDS:
+            if not interface.get(field, "").strip():
+                errors.append(
+                    f"{metadata_path}: missing non-empty interface.{field}. Populate it for {skill_name}."
+                )
+        default_prompt = interface.get("default_prompt", "")
+        if default_prompt and not re.search(rf"\${re.escape(skill_name)}(?![a-z0-9-])", default_prompt):
+            errors.append(
+                f"{metadata_path}: interface.default_prompt must reference ${skill_name}. "
+                f"Include ${skill_name} in default_prompt."
+            )
+        policy = sections.get("policy", {})
+        if policy.get("allow_implicit_invocation") not in {"true", "false"}:
+            errors.append(
+                f"{metadata_path}: policy.allow_implicit_invocation must be true or false."
+            )
 
 
 def validate_claude_skills_link(root: Path, errors: list[str]) -> None:
@@ -144,8 +252,17 @@ def validate_claude_skills_link(root: Path, errors: list[str]) -> None:
         )
 
 
+def first_link_line(markdown: str, link: str) -> int:
+    masked = mask_fenced_code(markdown)
+    for line_number, line in enumerate(masked.splitlines(), 1):
+        if f"({link})" in line or link in line:
+            return line_number
+    return 1
+
+
 def validate_links(path: Path, root: Path, errors: list[str]) -> None:
-    for link in markdown_links(read_text(path)):
+    content = read_text(path)
+    for link in markdown_links(content):
         if "://" in link or link.startswith("#") or link.startswith("mailto:"):
             continue
         target = (path.parent / link.split("#", 1)[0]).resolve()
@@ -154,7 +271,40 @@ def validate_links(path: Path, root: Path, errors: list[str]) -> None:
         except ValueError:
             continue
         if not target.exists():
-            errors.append(f"{path}: broken local link {link}")
+            line_number = first_link_line(content, link)
+            errors.append(
+                f"{path}:{line_number}: broken local link {link}. Update or remove the broken target."
+            )
+
+
+def validate_doc_and_skill_links(root: Path, errors: list[str]) -> None:
+    """Check local Markdown links in root docs and skill entrypoints/references."""
+    candidates = [root / name for name in ROOT_DOC_FILES]
+    candidates.extend(sorted((root / ".agents" / "skills").glob("*/SKILL.md")))
+    candidates.extend(sorted((root / ".agents" / "skills").glob("*/references/*.md")))
+    for path in candidates:
+        if path.is_file():
+            validate_links(path, root, errors)
+
+
+def validate_portable_paths(root: Path, errors: list[str]) -> None:
+    """Reject hard-coded machine-specific user home paths in tracked Builder files."""
+    candidates = [root / name for name in (*ROOT_DOC_FILES, REGISTRY_FILE)]
+    candidates.extend(sorted((root / ".agents" / "skills").glob("*/SKILL.md")))
+    candidates.extend(sorted((root / ".agents" / "skills").glob("*/references/*.md")))
+    candidates.extend(sorted((root / ".agents" / "lib").rglob("*.py")))
+    candidates.extend(sorted((root / ".agents" / "skills").glob("*/scripts/**/*.py")))
+    for path in candidates:
+        if not path.is_file():
+            continue
+        for line_number, raw_line in enumerate(read_text(path).splitlines(), 1):
+            scrubbed = URL_RE.sub("", raw_line)
+            match = WINDOWS_USER_PATH_RE.search(scrubbed) or POSIX_USER_PATH_RE.search(scrubbed)
+            if match:
+                errors.append(
+                    f"{path}:{line_number}: hard-coded machine-specific path {match.group(0).strip()!r}. "
+                    "Resolve paths from the Builder root, Git, spokes.json or spokes.local.json."
+                )
 
 
 def validate_memory_day(path: Path, project_statuses: dict[str, ProjectStatus] | None, errors: list[str]) -> None:
@@ -279,7 +429,10 @@ def main() -> int:
     previous = successful_checks(cache) if reuse else {}
     current = validate_schemas(root, previous, project_statuses, errors, warnings)
 
+    validate_doc_and_skill_links(root, errors)
+    validate_portable_paths(root, errors)
     validate_skill_frontmatter(root, errors)
+    validate_skill_metadata(root, errors)
     validate_skill_imports(root, errors)
     validate_claude_skills_link(root, errors)
 

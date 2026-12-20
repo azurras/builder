@@ -91,3 +91,25 @@ def parse(lines):
         raise
 """
         self.assertEqual([], list(source_violations(ast.parse(source))))
+
+    def test_unsafe_shell_execution_is_flagged_while_list_subprocess_is_allowed(self):
+        source = """import os
+from os import popen as os_popen, system
+import subprocess
+
+def bad(flag):
+    subprocess.run("echo hi", shell=True)
+    subprocess.run("echo hi", shell=flag)
+    os.system("echo hi")
+    os.popen("echo hi")
+    system("echo hi")
+    os_popen("echo hi")
+
+def good():
+    subprocess.run(["echo", "hi"], check=True)
+    subprocess.run(["echo", "hi"], shell=False, check=True)
+"""
+        findings = list(source_violations(ast.parse(source)))
+        self.assertEqual([6, 7, 8, 9, 10, 11], sorted(line for line, _ in findings))
+        for _, message in findings:
+            self.assertIn("argument list", message)

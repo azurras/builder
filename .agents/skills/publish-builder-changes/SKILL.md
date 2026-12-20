@@ -29,7 +29,7 @@ Use one --path per selected file. For delivery select the completed spec, change
 
 ## Hub Check
 
-`python .agents/skills/publish-builder-changes/scripts/check_hub.py check --root .` runs a read-only check of the indexes, document conventions, links, skill frontmatter and the `.claude/skills` symlink. `refresh` also regenerates the four indexes. Eight historical pre-schema plans remain warnings; add no new exemptions.
+`python .agents/skills/publish-builder-changes/scripts/check_hub.py check --root .` runs a read-only check of the indexes, document conventions, local links (in `docs/`, root docs and skill docs), portable paths (no hard-coded user home paths), skill frontmatter and `agents/openai.yaml` alignment, and the `.claude/skills` symlink. `refresh` also regenerates the four indexes. Eight historical pre-schema plans remain warnings; add no new exemptions.
 
 The hub parses imports in Python skill scripts and shared modules. Keep shared code in `.agents/lib`. A skill can import its own helpers. If another skill or the library imports a script by its module name, move the shared function into the library. Rename scripts that conflict with package names. This check covers direct absolute imports.
 
@@ -37,7 +37,7 @@ Refresh reuses successful plan and report schema checks under the local Git dire
 
 ## Local quality checks
 
-Both hub modes check production Python in skill scripts and the shared library. The checks flag mutable collection literals used as defaults, assertions that disappear under optimization and broad exception handlers that only pass, skip, break or return a constant. Use a fresh collection, an explicit error or a specific handler. Tests remain outside these rules.
+Both hub modes check production Python in skill scripts and the shared library. The checks flag mutable collection literals used as defaults, assertions that disappear under optimization, broad exception handlers that only pass, skip, break or return a constant, and unsafe shell execution (`shell=True`, `os.system` or `os.popen`). Use a fresh collection, an explicit error, a specific handler, or `subprocess.run` with an argument list. Tests remain outside these rules.
 
 Each run also checks the report completion decision against a separate model. The search visits each reachable pair of states once. It tries both verdicts with a short ID, two full IDs that share a prefix, a missing ID and an invalid ID. A mismatch prints a shortest trace. This proves agreement for sequences over those inputs. It does not establish the identity of a running process.
 
