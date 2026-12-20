@@ -1,13 +1,13 @@
 ---
 name: deliver-change
-description: Use for every request handled through Builder, including spoke work, questions, status, planning, reviews, inspection, publication and full delivery. The dev loop selects the procedure, specialist skills and completion boundary.
+description: Implement and deliver changes in Builder or a spoke. Use the dev loop for fixes, builds, and authorized delivery from planning through verification and publication.
 ---
 
 # Deliver Change
 
 **Dev loop** is another name for `deliver-change`. Use the same workflow and scope rules with either name.
 
-Select the route from the requested outcome before invoking specialist skills. For a limited request, use only the procedure and authority needed to reach its stop condition. [Builder instructions](../../../AGENTS.md) define who can authorize work, what evidence you need and where to publish it.
+Use this workflow for implementation and delivery. Limited requests can go directly to the relevant procedure. If the requester explicitly invokes the dev loop for a limited task, use the scope table below and stop at the requested outcome. [Builder instructions](../../../AGENTS.md) define who can authorize work, what evidence you need and where to publish it.
 
 Use [Write Simplified Technical English](../write-simplified-technical-english/SKILL.md) for technical handoffs, delivery summaries and issue closure comments.
 

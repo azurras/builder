@@ -4,9 +4,11 @@ Builder is the workflow hub. Prefer its checked-in helpers; shared Python code l
 
 These instructions are shared by every agent: Codex and ChatGPT read this file directly and Claude Code imports it through CLAUDE.md. Skills live in exactly one folder, .agents/skills (Codex metadata in agents/openai.yaml). .claude/skills is a tracked symlink to that same folder so Claude Code reads the same files; never copy, generate or edit skills anywhere else. Never hard-code machine-specific paths in tracked files; resolve locations from the Builder root, Git, the spoke registry or per-machine ignored configuration. Run helpers from the Builder root with python, or python3 where python is unavailable.
 
-## Start Every Request in the Dev Loop
+## Choose the workflow
 
-Read [deliver-change](.agents/skills/deliver-change/SKILL.md), also called the **dev loop**, before acting on any request handled through Builder. This covers Builder and spoke work, including questions, status checks, planning, reviews, inspection, and delivery. The dev loop selects the procedure, the specialist skills to use, and the point at which work ends.
+Answer questions, research requests and status checks directly. Use read-only inspection as needed. For a limited task, go directly to the relevant skill or procedure and stop at the requested outcome.
+
+Use [deliver-change](.agents/skills/deliver-change/SKILL.md) (the **dev loop**) for implementation and delivery in Builder or a spoke, or when explicitly requested.
 
 ## Hub and Spokes
 Builder is the hub: the one place where every project's plans, runtime evidence and dated memory live, and where the shared skills and helpers live, so any agent on any computer can pick up any project from the same record. Spokes are the repositories Builder coordinates. Each one keeps its own code and its own build, run and deployment instructions, and nothing more.
