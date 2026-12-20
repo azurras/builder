@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -68,6 +68,12 @@ None.
 - **Reason:** The first static check missed failures that a loop discarded. A bare handler also needs to appear last in valid Python.
 - **Impact:** Final review of 516f7d284446ebdad780234db70f31f955e23a91 against 45eb8e8 returned ready with zero blockers or warnings. The eight quality tests pass. The initial preflight regression returned 0 on the stale report before the fix and 1 after it.
 
+### 2026-12-19 - Verify local execution
+
+- **Change:** Independent reviewer /root/verification found df655a5b ready with zero blockers for 8b3f3f1.
+- **Reason:** The two broken controls yielded a two-event trace and a four-backtick input. The corrected controls passed.
+- **Impact:** The checks run during local hub validation. The completion proof applies only to the stated finite alphabet.
+
 ## References
 
 - User request on 2026-12-19 to continue the shared loop at no added cost.
@@ -118,7 +124,13 @@ Generated cases sample a bounded input family. Keep fixed regressions for known 
 
 ## Outcome
 
-Pending.
+[Runtime evidence](../test-reports/2026-12-19-21-50-builder-automate-local-quality-checks.md) covers nine CLI cases.
+
+- AC-1 met. Refresh rejected three source defects at lines 1, 2 and 5. The repaired fixture passed.
+- AC-2 met. The product search verified 63 reachable pairs and 630 transitions. A broken transition produced a shortest two-observation trace.
+- AC-3 met. Check and refresh generated 128 examples each. Replayed seed 42 and varied it with 17. A nine-backtick output remained literal.
+- AC-4 met. The renderer emitted the full candidate ID. Spoke preflight accepted the documented short form and rejected a stale Branch despite a matching log entry.
+- AC-5 met. All 220 tests in 19 files passed. Remote main at ff22ee2 contained the reviewed report df655a5b and the unchanged code from 8b3f3f1. No paid runner or service was added.
 
 ## Project
 
