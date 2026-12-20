@@ -17,4 +17,4 @@ Choose the writing mode for each passage. For example, apply the upstream proced
 
 Use the format from the skill that owns the document. Preserve headings, status values, commands, identifiers, links, and sanitized evidence. Compare the rewrite with the source. Check conditions, exceptions, quantities, and requirement strength. In a report, distinguish an observed result from an expected result. In a review-only task, return findings.
 
-If the upstream source is unavailable, use the last copy you read if you have one. Otherwise, name the actor, give one action per step, and use one term for each concept. Keep the document checks above. Tell the user you could not verify the current upstream rules.
+If the upstream source is unavailable, read the local [offline STE rules](references/ste-rules.md). Keep the document checks above. Tell the user you could not verify the current upstream rules.

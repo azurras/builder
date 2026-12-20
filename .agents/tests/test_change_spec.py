@@ -6,6 +6,7 @@ from change_spec import (
     ARCHITECTURE_AND_DESIGN_SECTIONS,
     FIELDS,
     LEGACY_FIELDS,
+    LEGACY_ROW_SPEC_NAMES,
     LEGACY_SPEC_NAMES,
     contract_id,
     validate_spec,
@@ -58,6 +59,65 @@ class SpecTests(unittest.TestCase):
         self.assertTrue(validate_spec(legacy_spec, Path("docs/specs/2026-12-20-13-16-builder-new.md")))
         non_complete = legacy_spec.replace("## Status\ncomplete", "## Status\nreviewed")
         self.assertTrue(validate_spec(non_complete, legacy_path))
+
+    def test_gfm_tables_are_required_for_new_specs(self):
+        valid = reviewed_spec("a" * 40)
+        self.assertEqual(validate_spec(valid), [])
+        bare_rows = valid.replace(
+            "| ID | Requirement |\n| --- | --- |\n| R-1 | The footer is visible. |",
+            "R-1 | The footer is visible.",
+        )
+        self.assertTrue(any("Markdown table" in err for err in validate_spec(bare_rows)))
+        missing_sep = valid.replace("| --- | --- |\n", "")
+        self.assertTrue(any("Markdown table" in err for err in validate_spec(missing_sep)))
+        wrong_cols = valid.replace("| R-1 | The footer is visible. |", "| R-1 | The footer | extra |")
+        self.assertTrue(any("populated table cells" in err for err in validate_spec(wrong_cols)))
+
+    def test_ste_prose_enforces_sentence_length_and_banned_terms_outside_code(self):
+        valid = reviewed_spec("a" * 40)
+        self.assertEqual(validate_spec(valid), [])
+
+        long_sentence = " ".join(["word"] * 26) + "."
+        too_long = valid.replace("## Problem\nKeep the footer legible.", f"## Problem\n{long_sentence}")
+        self.assertTrue(any("26 words" in err for err in validate_spec(too_long)))
+
+        for banned in ("The system should work.", "We utilize caches.", "Check logs, etc."):
+            with self.subTest(banned=banned):
+                bad = valid.replace("## Problem\nKeep the footer legible.", f"## Problem\n{banned}")
+                self.assertTrue(any("non-STE word" in err for err in validate_spec(bad)))
+
+        code_exempt = valid.replace(
+            "## Problem\nKeep the footer legible.",
+            "## Problem\nSee `should_utilize_etc` and https://example.com/should/utilize/etc.\n"
+            "```text\nThis fenced block should utilize several words " + " ".join(["token"] * 30) + ".\n```",
+        )
+        code_exempt = code_exempt.replace(
+            valid.split("## Review\n")[1].splitlines()[0],
+            "independent | " + contract_id(code_exempt),
+        )
+        self.assertEqual(validate_spec(code_exempt), [])
+
+    def test_legacy_row_allowlist_covers_only_completed_legacy_specs(self):
+        legacy_row_name = "2026-12-20-13-22-builder-phase1-mechanical-guardrails.md"
+        self.assertIn(legacy_row_name, LEGACY_ROW_SPEC_NAMES)
+        legacy_path = Path("docs/specs") / legacy_row_name
+        fields = dict.fromkeys(FIELDS, "The system should utilize legacy prose.")
+        fields.update({
+            "Project": "builder",
+            "Status": "complete",
+            "Review": "independent | FINGERPRINT",
+            "Candidate": "a" * 40,
+            "Open Questions": "None.",
+            "Requirements": "R-1 | The footer is visible.",
+            "Acceptance Criteria": "AC-1 | R-1 | View 1 shows the footer.",
+            "Verification Strategy": "AC-1 | Inspect view 1.",
+            "Completion Evidence": "AC-1 | PASS | Footer visible in view 1.",
+            "Proof Mode": "native | Docs only.",
+        })
+        raw = "# Legacy row spec\n" + "".join(f"\n## {key}\n{value}\n" for key, value in fields.items())
+        legacy_spec = raw.replace("FINGERPRINT", contract_id(raw, legacy_path))
+        self.assertEqual(validate_spec(legacy_spec, legacy_path), [])
+        self.assertTrue(validate_spec(legacy_spec, Path("docs/specs/2026-12-20-13-45-builder-new.md")))
 
     def test_completion_rejects_changed_contract_and_incomplete_or_fake_proof(self):
         valid = reviewed_spec("a"*40, count=2)

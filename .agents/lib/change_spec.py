@@ -10,7 +10,28 @@ LEGACY_SPEC_NAMES = frozenset({
     "2026-12-20-07-15-builder-authoritative-change-spec.md",
     "2026-12-20-07-36-builder-one-verified-workflow.md",
 })
+LEGACY_ROW_SPEC_NAMES = LEGACY_SPEC_NAMES | frozenset({
+    "2026-12-20-13-16-builder-upgrade-spec-architecture-design.md",
+    "2026-12-20-13-22-builder-phase1-mechanical-guardrails.md",
+})
 ARCHITECTURE_AND_DESIGN_SECTIONS = ("Current Architecture", "Proposed Architecture", "Design")
+TABLE_SECTIONS = frozenset({"Requirements", "Acceptance Criteria", "Verification Strategy", "Completion Evidence"})
+STE_EXEMPT_SECTIONS = frozenset({"Project", "Status", "Review", "Candidate", "Proof Mode"})
+MAX_STE_SENTENCE_WORDS = 25
+TABLE_SEPARATOR_CELL_RE = re.compile(r"^:?-{3,}:?$")
+INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
+MARKDOWN_LINK_URL_RE = re.compile(r"\]\([^)\n]+\)")
+URL_RE = re.compile(r"https?://[^\s'\"`<>)]+")
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])(?:\s+|$)")
+BANNED_STE_TERMS = (
+    "should", "might", "could", "etc.",
+    "utilize", "utilizes", "utilized", "utilizing",
+    "leverage", "leverages", "leveraged", "leveraging",
+    "simply", "just", "obviously", "basically", "various", "several",
+)
+BANNED_STE_RE = re.compile(
+    r"(?i)(?<!\w)(" + "|".join(re.escape(term) for term in BANNED_STE_TERMS) + r")(?!\w)"
+)
 LEGACY_CONTRACT = (
     "Project", "Problem", "Intended Outcome", "Goals", "Non-goals", "Current Behavior",
     "Proposed Behavior", "Requirements", "Acceptance Criteria", "Constraints", "Design Decisions",
@@ -51,21 +72,107 @@ def contract_id(text: str, path: Path | None = None) -> str:
     return hashlib.sha256("\0".join(parts).encode()).hexdigest()
 
 
-def rows_of(sections: dict[str, str], key: str, columns: int, errors: list[str]) -> dict[str, list[str]]:
+def uses_legacy_rows(sections: dict[str, str], path: Path | None = None) -> bool:
+    return (
+        path is not None
+        and path.name in LEGACY_ROW_SPEC_NAMES
+        and sections.get("Status") == "complete"
+    )
+
+
+def parse_gfm_row(line: str) -> list[str] | None:
+    stripped = line.strip()
+    if not (stripped.startswith("|") and stripped.endswith("|") and len(stripped) >= 2):
+        return None
+    return [cell.strip() for cell in stripped[1:-1].split("|")]
+
+
+def rows_of(
+    sections: dict[str, str],
+    key: str,
+    columns: int,
+    errors: list[str],
+    *,
+    allow_legacy_rows: bool = False,
+) -> dict[str, list[str]]:
+    lines = [line.strip() for line in mask_fenced_code(sections.get(key, "")).splitlines() if line.strip()]
+    if allow_legacy_rows:
+        rows: dict[str, list[str]] = {}
+        for line in lines:
+            fields = [field.strip() for field in line.split("|")]
+            if len(fields) != columns or any(missing(field) for field in fields) or fields[0] in rows:
+                errors.append(f"{key}: expected {columns} populated fields and a unique ID per row")
+                continue
+            rows[fields[0]] = fields[1:]
+        return rows
+
+    if len(lines) < 3:
+        errors.append(f"{key}: use a Markdown table with a header row, separator row, and data rows")
+        return {}
+    header = parse_gfm_row(lines[0])
+    separator = parse_gfm_row(lines[1])
+    if header is None or len(header) != columns or any(not cell for cell in header):
+        errors.append(f"{key}: Markdown table header must have {columns} outer-piped columns")
+        return {}
+    if separator is None or len(separator) != columns or not all(
+        TABLE_SEPARATOR_CELL_RE.fullmatch(cell) for cell in separator
+    ):
+        errors.append(f"{key}: Markdown table separator must have {columns} columns like |---|---|")
+        return {}
     rows = {}
-    for line in mask_fenced_code(sections.get(key, "")).splitlines():
-        if not line.strip():
-            continue
-        fields = [field.strip() for field in line.split("|")]
-        if len(fields) != columns or any(missing(field) for field in fields) or fields[0] in rows:
-            errors.append(f"{key}: expected {columns} populated fields and a unique ID per row")
+    for line in lines[2:]:
+        fields = parse_gfm_row(line)
+        if fields is None or len(fields) != columns or any(missing(field) for field in fields) or fields[0] in rows:
+            errors.append(f"{key}: expected {columns} populated table cells and a unique ID per row")
             continue
         rows[fields[0]] = fields[1:]
     return rows
 
 
-def criteria_of(text: str) -> list[str]:
-    return list(rows_of(markdown_sections(text), "Acceptance Criteria", 3, []))
+def prose_segments(key: str, body: str) -> list[str]:
+    masked = mask_fenced_code(body)
+    segments: list[str] = []
+    non_empty = [line.strip() for line in masked.splitlines() if line.strip()]
+    if key in TABLE_SECTIONS:
+        for index, line in enumerate(non_empty):
+            if index < 2:
+                continue
+            cells = parse_gfm_row(line)
+            if cells is not None:
+                segments.extend(cells[1:])
+        return segments
+    for line in non_empty:
+        if line.startswith("|") and line.endswith("|"):
+            cells = parse_gfm_row(line)
+            if cells and all(TABLE_SEPARATOR_CELL_RE.fullmatch(cell) for cell in cells):
+                continue
+        segments.append(line)
+    return segments
+
+
+def validate_ste_prose(sections: dict[str, str], errors: list[str]) -> None:
+    for key, body in sections.items():
+        if key in STE_EXEMPT_SECTIONS or missing(body):
+            continue
+        for segment in prose_segments(key, body):
+            scrubbed = URL_RE.sub("", MARKDOWN_LINK_URL_RE.sub("]", INLINE_CODE_RE.sub("", segment)))
+            for match in BANNED_STE_RE.finditer(scrubbed):
+                word = match.group(1)
+                errors.append(
+                    f"{key}: avoid non-STE word {word!r}. Use direct Simplified Technical English."
+                )
+            for sentence in SENTENCE_SPLIT_RE.split(scrubbed):
+                words = [token for token in sentence.split() if any(ch.isalnum() for ch in token)]
+                if len(words) > MAX_STE_SENTENCE_WORDS:
+                    errors.append(
+                        f"{key}: sentence has {len(words)} words (limit {MAX_STE_SENTENCE_WORDS}). "
+                        "Split it into shorter Simplified Technical English sentences."
+                    )
+
+
+def criteria_of(text: str, path: Path | None = None) -> list[str]:
+    sections = markdown_sections(text)
+    return list(rows_of(sections, "Acceptance Criteria", 3, [], allow_legacy_rows=uses_legacy_rows(sections, path)))
 
 
 def validate_spec(text: str, path: Path | None = None) -> list[str]:
@@ -86,9 +193,12 @@ def validate_spec(text: str, path: Path | None = None) -> list[str]:
         content = sections.get(key, "")
         if missing(content) and not (key == "Open Questions" and content == "None."):
             errors.append(f"Missing {key}")
-    requirements = rows_of(sections, "Requirements", 2, errors)
-    criteria = rows_of(sections, "Acceptance Criteria", 3, errors)
-    checks = rows_of(sections, "Verification Strategy", 2, errors)
+    legacy_rows = uses_legacy_rows(sections, path)
+    requirements = rows_of(sections, "Requirements", 2, errors, allow_legacy_rows=legacy_rows)
+    criteria = rows_of(sections, "Acceptance Criteria", 3, errors, allow_legacy_rows=legacy_rows)
+    checks = rows_of(sections, "Verification Strategy", 2, errors, allow_legacy_rows=legacy_rows)
+    if not legacy_rows:
+        validate_ste_prose(sections, errors)
     for prefix, items in (("R", requirements), ("AC", criteria)):
         if not items or list(items) != [f"{prefix}-{i+1}" for i in range(len(items))]:
             errors.append(f"Use consecutive IDs from {prefix}-1")
@@ -111,7 +221,7 @@ def validate_spec(text: str, path: Path | None = None) -> list[str]:
             errors.append("Resolve open questions and record the actual outcome")
         if not re.fullmatch("[0-9a-f]{40}", sections.get("Candidate", "")):
             errors.append("Candidate must be the full verified commit ID")
-        results = rows_of(sections, "Completion Evidence", 3, errors)
+        results = rows_of(sections, "Completion Evidence", 3, errors, allow_legacy_rows=legacy_rows)
         if results.keys() != criteria.keys() or any(row[0] != "PASS" for row in results.values()):
             errors.append("Require one PASS and observed result per acceptance criterion")
     return [f"{path}: {error}" if path else error for error in errors]
