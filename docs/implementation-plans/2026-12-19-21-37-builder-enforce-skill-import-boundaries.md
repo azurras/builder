@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -56,6 +56,12 @@ None.
 - **Change:** Independent reviewer /root/plan found d540cb27 ready with zero blockers.
 - **Reason:** The check covers direct imports in the current script layout.
 - **Impact:** Dynamic loading remains outside the rule. Avoid script names that collide with imported packages.
+
+### 2026-12-19 - Verify the original violation
+
+- **Change:** The hub check rejected verify_features.py line 15 before the move. It passed after the move. Restored the regular expression import that the renderer still uses.
+- **Reason:** The shared code belongs in the library. The report renderer still owns candidate validation.
+- **Impact:** Reviewer /root/implementation found 45fd9684c925125f0e484b8b37938fa6895ff3e9 ready with zero blockers. All 18 focused tests passed. The moved functions and constants retained their syntax trees.
 
 ## References
 

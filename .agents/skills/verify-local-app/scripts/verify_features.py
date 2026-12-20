@@ -11,8 +11,8 @@ import re
 import subprocess
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "write-test-report/scripts"))
-from record_run import append_case, candidate_commit_of, parse_criteria, record_command
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
+from runtime_evidence import append_case, candidate_commit_of, parse_criteria, record_command
 
 KINDS = {"happy", "negative", "boundary", "regression"}
 

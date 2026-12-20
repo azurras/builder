@@ -33,6 +33,8 @@ python .agents/skills/publish-builder-changes/scripts/publish_builder_changes.py
 
 `python .agents/skills/publish-builder-changes/scripts/check_hub.py check --root .` runs a read-only check of the indexes, document conventions, links, skill frontmatter and the `.claude/skills` symlink. `refresh` also regenerates the three indexes. Eight historical pre-schema plans remain warnings; add no new exemptions.
 
+The hub parses imports in Python skill scripts and shared modules. Keep shared code in `.agents/lib`. A skill can import its own helpers. If another skill or the library imports a script by its module name, move the shared function into the library. Rename scripts that conflict with package names. This check covers direct absolute imports.
+
 ## Checkpoints
 
 Run the [phase finalizer](references/phase-finalization.md) after `write-implementation-plan` plan mode, `write-test-report` report mode, `save-session-memory`, and other authorized Builder persistence. Keep the delivery loop's phase commits separate. A Git or network failure leaves the checkpoint failed until the commit is published.

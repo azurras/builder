@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import ast
 import datetime as dt
 from pathlib import Path
 import re
@@ -34,6 +35,39 @@ LEGACY_PLAN_NAMES = frozenset({
 ARTIFACT_DIRS = ("docs/session-memory", "docs/implementation-plans", "docs/test-reports")
 INDEX_FILES = tuple(f"{directory}/index.md" for directory in ARTIFACT_DIRS)
 SPECIAL_DOC_NAMES = {"index.md"}
+
+
+def absolute_imports(tree: ast.Module):
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                yield alias.name.split(".")[0], alias.lineno
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            yield node.module.split(".")[0], node.lineno
+
+
+def validate_skill_imports(root: Path, errors: list[str]) -> None:
+    agents = root / ".agents"
+    skills = agents / "skills"
+    scripts = sorted(skills.glob("*/scripts/**/*.py"))
+    owners: dict[str, set[str]] = {}
+    for script in scripts:
+        skill = script.relative_to(skills).parts[0]
+        owners.setdefault(script.stem, set()).add(skill)
+
+    for path in [*scripts, *sorted((agents / "lib").rglob("*.py"))]:
+        owner = path.relative_to(skills).parts[0] if path.is_relative_to(skills) else None
+        try:
+            tree = ast.parse(path.read_bytes(), filename=str(path))
+        except SyntaxError as error:
+            errors.append(f"{path}:{error.lineno}: cannot inspect imports: {error.msg}")
+            continue
+        for module, line in absolute_imports(tree):
+            if module in owners and owner not in owners[module]:
+                errors.append(
+                    f"{path}:{line}: import of skill script {module}. Move shared code to .agents/lib "
+                    "or rename the script if its name conflicts with a package."
+                )
 
 
 def validate_skill_frontmatter(root: Path, errors: list[str]) -> None:
@@ -172,6 +206,7 @@ def main() -> int:
             validate_record_project(path, project_of(content), project_statuses, errors)
 
     validate_skill_frontmatter(root, errors)
+    validate_skill_imports(root, errors)
     validate_claude_skills_link(root, errors)
 
     if warnings:
