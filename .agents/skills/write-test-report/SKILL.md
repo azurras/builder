@@ -44,7 +44,7 @@ Capture evidence as you exercise the candidate instead of transcribing it afterw
 ```powershell
 python .agents/skills/write-test-report/scripts/record_run.py http --evidence $evidence --case 'Health is UP' --ac AC-1 --checkout <candidate checkout> --url http://127.0.0.1:<port>/actuator/health --expect-text '"UP"'
 python .agents/skills/write-test-report/scripts/record_run.py run --evidence $evidence --case 'CLI prints version' --ac AC-2 --cwd <candidate checkout> -- <command> <arguments>
-python .agents/skills/write-test-report/scripts/record_run.py render --evidence $evidence --title '<Change>' --story '<issue or request>' --branch <branch> --project <slug> --env 'Database=test' > $reportDraftPath
+python .agents/skills/write-test-report/scripts/record_run.py render --evidence $evidence --title '<Change>' --story '<issue or request>' --branch <branch> --project <slug> --env 'Database=test' --cleanup '<observed cleanup>' --plan <plan> > $reportDraftPath
 ```
 
 `http` passes on a status below 400 unless `--expect-status` is given, plus `--expect-text` when set; `run` passes on exit code 0 unless `--expect-exit` is given. Repeat `--ac AC-N` to tag a case with the plan acceptance criteria it proves. Each prints `[pass]` or `[FAIL]` and exits 0 or 1. `render` writes every report section with fenced Data Sent and Response Received blocks, prints any `--ac` tags in `Pass / Fail` and `Test Cases`, sets `complete` only when every case passed (otherwise `draft`, listing the failures), and names the candidate commit of the checkout. Review and add judgement (test case descriptions, cleanup, follow-ups) before saving.
@@ -71,6 +71,6 @@ Get-Content -Raw -LiteralPath $reportDraftPath | python .agents/skills/write-tes
 python .agents/skills/write-test-report/scripts/validate_test_report.py --plan docs/implementation-plans/YYYY-MM-DD-HH-MM-project-title.md docs/test-reports/YYYY-MM-DD-HH-MM-project-title.md
 ```
 
-Omit `--plan` for ad-hoc verification reports outside a living plan. When `--plan` is given, the validator also checks that every `AC-N` in the plan appears in the report's `Test Cases`, `Pass / Fail` or `Bugs / Follow-ups` section outside fenced code blocks.
+For full-loop delivery, pass `--plan <plan>` to render and validate. For fast-track delivery, pass `--criteria-count N` to render and spoke preflight. Only standalone reports outside delivery can omit coverage scope. Record native checks with their own passing cases alongside runtime proof. Each criterion must appear on a numbered case and the matching PASS row. A follow-up records a gap and cannot prove coverage. Check the actual outputs before publication.
 
 Structural validity does not prove the evidence supports the claim. AGENTS.md defines when runtime proof and independent verification review are required. Publish report changes through the [phase finalizer](../publish-builder-changes/references/phase-finalization.md); validation alone does not write, commit or close work.

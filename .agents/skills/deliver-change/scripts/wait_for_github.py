@@ -5,14 +5,14 @@ Agents use this to watch their own work instead of handing the wait to the user.
 
   pr    Polls `gh pr view` until the PR is merged, a check fails, or the timeout passes. A check
         that CI infrastructure cancelled or never started (CANCELLED, STARTUP_FAILURE) gets one
-        `gh run rerun --failed` per run. With --merge, the head observed green is merged with
-        --match-head-commit.
+        `gh run rerun --failed` per run. With --merge, supply the verified full SHA via --expect-head.
+        A changed head stops delivery for verification.
         A branch that falls behind the base is updated once per head.
   live  Polls a URL until its body contains the expected text, such as a deployed commit SHA.
   deployed
         For a spoke that declares autoDeploy in spokes.json, polls until production serves the given
         commit or a later commit that contains it (production may skip commits it was too slow for).
-  queue For an autoDeploy spoke, merges PRs one at a time. Each PR is released only once production
+  queue Supply --expect-heads in the same order as --numbers. For an autoDeploy spoke, merges PRs one at a time. Each PR is released only once production
         serves the default branch's head, so back-to-back merges cannot starve the deployment, and
         the queue ends when production serves the last merge. --timeout-minutes bounds each PR.
 
@@ -110,18 +110,26 @@ def read_pull_request(repository: str, number: int, run_command: CommandRunner) 
     return json.loads(completed.stdout)
 
 
-def is_behind_now(repository: str, number: int, run_command: CommandRunner) -> bool:
+def is_behind_now(repository: str, number: int, head: str, run_command: CommandRunner) -> bool:
     try:
         pull_request = read_pull_request(repository, number, run_command)
     except (ValueError, json.JSONDecodeError):
         return False
-    return str(pull_request.get("mergeStateStatus") or "").upper() == "BEHIND"
+    return (pull_request.get("headRefOid") == head and
+            str(pull_request.get("mergeStateStatus") or "").upper() == "BEHIND")
+
+
+def valid_head(revision: str | None) -> bool:
+    return isinstance(revision, str) and re.fullmatch("[a-f0-9]{40}", revision) is not None
 
 
 def wait_for_pull_request(repository: str, number: int, *, merge_method: str | None, timeout_seconds: float,
+                          expected_head: str | None = None,
                           interval_seconds: float, run_command: CommandRunner = run_gh,
                           sleep: Callable[[float], None] = time.sleep,
                           clock: Callable[[], float] = time.monotonic) -> WaitOutcome:
+    if (merge_method is not None or expected_head is not None) and not valid_head(expected_head):
+        return WaitOutcome(2, "Pass --expect-head with the full verified 40-character commit ID.")
     deadline = clock() + timeout_seconds
     rerun_run_ids: set[str] = set()
     updated_heads: set[str] = set()
@@ -134,6 +142,9 @@ def wait_for_pull_request(repository: str, number: int, *, merge_method: str | N
         if pull_request is not None:
             state = str(pull_request.get("state") or "").upper()
             head_commit = str(pull_request.get("headRefOid") or "")
+            if expected_head is not None and head_commit != expected_head:
+                return WaitOutcome(1, f"PR #{number} head differs from {expected_head}. "
+                                   "Review and reverify the new candidate before merging.")
             if state == "MERGED":
                 merge_commit = (pull_request.get("mergeCommit") or {}).get("oid", "")
                 return WaitOutcome(0, f"PR #{number} merged as {merge_commit or 'an unknown commit'}.",
@@ -169,7 +180,7 @@ def wait_for_pull_request(repository: str, number: int, *, merge_method: str | N
                 # GitHub can report a mergeable state before noticing the base moved, and words the
                 # refusal differently by rule; when the reread PR is behind, update and wait.
                 if merge.returncode and head_commit not in updated_heads and (
-                        OUT_OF_DATE_REFUSAL in refusal or is_behind_now(repository, number, run_command)):
+                        OUT_OF_DATE_REFUSAL in refusal or is_behind_now(repository, number, head_commit, run_command)):
                     update = run_command(["pr", "update-branch", str(number), "--repo", repository])
                     updated_heads.add(head_commit)
                     print(f"PR #{number} was not up to date at merge time; branch update "
@@ -275,19 +286,22 @@ def wait_for_default_branch_live(repository: str, branch: str, auto_deploy: Auto
 
 
 def merge_queue(repository: str, branch: str, auto_deploy: AutoDeploy, numbers: list[int], *, merge_method: str,
-                timeout_seconds: float, interval_seconds: float, run_command: CommandRunner = run_gh,
-                fetch: Callable[[str], str] = fetch_text, sleep: Callable[[float], None] = time.sleep,
+                timeout_seconds: float, interval_seconds: float, expected_heads: list[str] | None = None,
+                run_command: CommandRunner = run_gh, fetch: Callable[[str], str] = fetch_text, sleep: Callable[[float], None] = time.sleep,
                 clock: Callable[[], float] = time.monotonic) -> WaitOutcome:
     """Merges each PR in order, releasing it only when production serves the default branch's head."""
+    if (not numbers or not expected_heads or len(numbers) != len(expected_heads)
+            or len(set(numbers)) != len(numbers) or not all(valid_head(head) for head in expected_heads)):
+        return WaitOutcome(2, "Pass one verified full SHA in --expect-heads for each distinct PR in --numbers.")
     timing = {"timeout_seconds": timeout_seconds, "interval_seconds": interval_seconds,
               "run_command": run_command, "sleep": sleep, "clock": clock}
     last_merge_commit = ""
-    for number in numbers:
+    for number, expected_head in zip(numbers, expected_heads, strict=True):
         released = wait_for_default_branch_live(repository, branch, auto_deploy, fetch=fetch, **timing)
         print(released.message, flush=True)
         if released.exit_code:
             return WaitOutcome(released.exit_code, f"PR #{number} was not released: {released.message}")
-        merged = wait_for_pull_request(repository, number, merge_method=merge_method, **timing)
+        merged = wait_for_pull_request(repository, number, merge_method=merge_method, expected_head=expected_head, **timing)
         print(merged.message, flush=True)
         if merged.exit_code:
             return merged
@@ -313,6 +327,7 @@ def main() -> int:
     pr_parser = modes.add_parser("pr", help="Wait for a pull request's checks, optionally merging it")
     pr_parser.add_argument("--repo", required=True, help="owner/name")
     pr_parser.add_argument("--number", type=int, required=True)
+    pr_parser.add_argument("--expect-head", help="Full locally verified commit ID. Required with --merge.")
     pr_parser.add_argument("--merge", choices=MERGE_METHODS, help="Merge the head observed green with this method")
     live_parser = modes.add_parser("live", help="Wait for a URL to serve expected text")
     live_parser.add_argument("--url", required=True)
@@ -323,6 +338,7 @@ def main() -> int:
     queue_parser = modes.add_parser("queue", help="Merge PRs one at a time behind an autoDeploy spoke's deployment")
     queue_parser.add_argument("--spoke", required=True, help="Registered spoke slug")
     queue_parser.add_argument("--numbers", type=int, nargs="+", required=True, help="PR numbers in merge order")
+    queue_parser.add_argument("--expect-heads", nargs="+", required=True, help="Verified IDs in PR order")
     queue_parser.add_argument("--merge", choices=MERGE_METHODS, required=True)
     for mode_parser in (pr_parser, live_parser, deployed_parser, queue_parser):
         mode_parser.add_argument("--timeout-minutes", type=float, default=60.0)
@@ -336,7 +352,7 @@ def main() -> int:
         if not REPOSITORY_RE.fullmatch(args.repo):
             print("--repo must be owner/name.", file=sys.stderr)
             return 2
-        outcome = wait_for_pull_request(args.repo, args.number, merge_method=args.merge,
+        outcome = wait_for_pull_request(args.repo, args.number, merge_method=args.merge, expected_head=args.expect_head,
                                         timeout_seconds=timeout_seconds, interval_seconds=args.interval_seconds)
     elif args.mode == "live":
         if not args.url.startswith(("https://", "http://")):
@@ -358,6 +374,7 @@ def main() -> int:
                                                interval_seconds=args.interval_seconds)
         else:
             outcome = merge_queue(repository, branch, auto_deploy, args.numbers, merge_method=args.merge,
+                                  expected_heads=args.expect_heads,
                                   timeout_seconds=timeout_seconds, interval_seconds=args.interval_seconds)
     print(outcome.message)
     return outcome.exit_code

@@ -35,6 +35,8 @@ python .agents/skills/publish-builder-changes/scripts/publish_builder_changes.py
 
 The hub parses imports in Python skill scripts and shared modules. Keep shared code in `.agents/lib`. A skill can import its own helpers. If another skill or the library imports a script by its module name, move the shared function into the library. Rename scripts that conflict with package names. This check covers direct absolute imports.
 
+Refresh reuses successful plan and report schema checks under the local Git directory. Content or validator changes invalidate reuse. Links, registry membership and indexes are always checked. Use `refresh --full` to bypass reuse. Read-only `check` always validates everything.
+
 ## Local quality checks
 
 Both hub modes check production Python in skill scripts and the shared library. The checks flag mutable collection literals used as defaults, assertions that disappear under optimization and broad exception handlers that only pass, skip, break or return a constant. Use a fresh collection, an explicit error or a specific handler. Tests remain outside these rules.
@@ -51,4 +53,4 @@ For another project, define its forbidden outcome and a small input alphabet. Co
 
 ## Checkpoints
 
-Run the [phase finalizer](references/phase-finalization.md) after `write-implementation-plan` plan mode, `write-test-report` report mode, `save-session-memory`, and other authorized Builder persistence. Keep the delivery loop's phase commits separate. A Git or network failure leaves the checkpoint failed until the commit is published.
+Run the [phase finalizer](references/phase-finalization.md) after `write-implementation-plan` plan mode, `write-test-report` report mode, `save-session-memory`, and other authorized Builder persistence. Keep full-loop checkpoints separate. Bundle fast-track Builder work in one push. A Git or network failure leaves the checkpoint failed until the commit is published.

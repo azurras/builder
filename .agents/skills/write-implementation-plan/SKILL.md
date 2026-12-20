@@ -5,7 +5,7 @@ description: Create, update, review or validate a Builder implementation plan. D
 
 # Write Implementation Plan
 
-Keep one plan for each change that needs a plan under AGENTS.md. Reuse an existing plan when its goals cover the request. Use the [Simplified Technical English skill](../write-simplified-technical-english/SKILL.md) for plans and reviews.
+Fast-track work uses the inline scope in deliver-change. For full-loop work keep one plan for each change that needs a plan under AGENTS.md. Reuse an existing plan when its goals cover the request. Use the [Simplified Technical English skill](../write-simplified-technical-english/SKILL.md) for plans and reviews.
 
 ## Write a new plan
 

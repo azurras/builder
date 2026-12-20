@@ -6,8 +6,10 @@ walk them and `pytest` is not a dependency. Each `test_*.py` under `.agents` is 
 unittest in its own process, whether or not the file has a `__main__` block, and a file in
 which no test ran counts as a failure.
 
-Usage: python .agents/run_tests.py [name-substring ...]
+Usage: python .agents/run_tests.py [--jobs N] [name-substring ...]
 """
+import argparse
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 import re
 import subprocess
@@ -57,14 +59,21 @@ def run_test_file(test_file: Path) -> tuple[bool, int, float, str]:
 
 
 def main() -> int:
-    test_files = find_test_files(sys.argv[1:])
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--jobs", type=int, default=4, help="Concurrent test processes, default 4")
+    parser.add_argument("filters", nargs="*")
+    args = parser.parse_args()
+    if args.jobs < 1:
+        parser.error("--jobs must be positive")
+    test_files = find_test_files(args.filters)
     if not test_files:
         print("No test files matched.", file=sys.stderr)
         return 2
     failed_files: list[tuple[Path, str]] = []
     total_tests_ran = 0
-    for test_file in test_files:
-        passed, tests_ran, elapsed_seconds, output = run_test_file(test_file)
+    with ThreadPoolExecutor(max_workers=args.jobs) as pool:
+        outcomes = list(pool.map(run_test_file, test_files))
+    for test_file, (passed, tests_ran, elapsed_seconds, output) in zip(test_files, outcomes, strict=True):
         total_tests_ran += tests_ran
         relative_path = test_file.relative_to(AGENTS_ROOT.parent).as_posix()
         print(f"[{'pass' if passed else 'FAIL'}] {relative_path}: {tests_ran} tests ({elapsed_seconds:.1f}s)")

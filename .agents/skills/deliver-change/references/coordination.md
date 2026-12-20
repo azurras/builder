@@ -1,6 +1,6 @@
 # Coordination
 
-Use the independent review procedure for all three review steps in the dev loop (plan, implementation and verification). Use Handoff and Return below when you delegate implementation or transfer delivery to someone else.
+For fast-track work, follow the dev loop’s single combined review or text-only check. Include the original scope, diff and evidence together. For full-loop work use the independent review procedure for all three review steps in the dev loop (plan, implementation and verification). Use Handoff and Return below when you delegate implementation or transfer delivery to someone else.
 
 ## Independent Review
 

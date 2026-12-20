@@ -17,7 +17,7 @@ Write test reports as evidence artifacts, not chat transcripts. Start with a `# 
 - Document Status: `draft`, `complete`, `blocked` or `superseded`, defined in the skill's Statuses table. It and Project close the report as metadata; the Pass / Fail callout carries the outcome for readers.
 - Project: one slug, the spoke whose candidate ran (or `builder`, or an active project from spokes.json). publish-spoke-changes' preflight refuses a report whose Project is not the spoke.
 
-For planned work, tag each runtime test case with the plan `AC-N` IDs it proves in `Test Cases` and `Pass / Fail`, and account for any native-only `AC-N` in `Bugs / Follow-ups` so `validate_test_report.py --plan` and `preflight_spoke_pr.py --plan` can check coverage. Ad-hoc verification reports outside a plan do not need plan references. Record deployment proof only when deployment was in scope.
+Tag each check with the criteria it proves. Use the same number, name and [AC-N] tags in Test Cases and Pass / Fail. Record native-only checks as separate cases. Keep gaps in Bugs / Follow-ups. They cannot satisfy coverage.
 
 ## Presentation
 
@@ -41,4 +41,4 @@ Pasting the real input and output as fenced blocks is the reliable form; it neve
 
 A report whose only evidence is `npm test`, `pytest`, `./gradlew test`, `mvn test` or similar automated test output fails. Mentioning those checks is fine alongside a real local run.
 
-When `--plan <plan>` is passed to `validate_test_report.py` or `preflight_spoke_pr.py`, every `AC-N` defined in a living plan (`task-contract-v2` or `task-contract-v3`) must appear outside fenced code blocks in `Test Cases`, `Pass / Fail` or `Bugs / Follow-ups`.
+Use the plan for full-loop coverage and the original criterion count for the fast track. Each expected ID requires a matching passing result. Duplicate numbers, failures and unmatched tags need correction.

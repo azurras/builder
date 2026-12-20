@@ -6,6 +6,9 @@ from __future__ import annotations
 import argparse
 import ast
 import datetime as dt
+import hashlib
+import json
+import tempfile
 from pathlib import Path
 import re
 import sys
@@ -187,9 +190,58 @@ def validate_record_project(path: Path, project: str | None, project_statuses: d
         errors.append(f"{path}: filename must start with YYYY-MM-DD-HH-MM-{project}- to match its Project section")
 
 
+def successful_checks(cache: Path) -> dict[str, str]:
+    try:
+        checks = json.loads(cache.read_text(encoding="utf-8"))
+        return checks if isinstance(checks, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def save_checks(cache: Path, checks: dict[str, str]) -> None:
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=cache.parent, delete=False) as output:
+            json.dump(checks, output)
+        Path(output.name).replace(cache)
+    except OSError as error:
+        print(f"Could not cache schema results: {error}", file=sys.stderr)
+
+
+def validate_schemas(root: Path, previous: dict[str, str], projects: dict[str, ProjectStatus] | None,
+                     errors: list[str], warnings: list[str]) -> dict[str, str]:
+    rules = hashlib.sha256(sys.version.encode())
+    for source in [Path(__file__), *sorted(LIB.glob("*.py"))]:
+        rules.update(source.read_bytes())
+    current = {}
+    reused = 0
+    for directory, validate in (("docs/implementation-plans", validate_implementation_plan_text),
+                                ("docs/test-reports", validate_test_report_text)):
+        for path in list_markdown(root, directory):
+            if path.name == "index.md":
+                continue
+            content = read_text(path)
+            if projects is not None:
+                validate_record_project(path, project_of(content), projects, errors)
+            if (directory == "docs/implementation-plans" and path.name in LEGACY_PLAN_NAMES
+                    and "#### Code Edit" not in content and "## Plan Format" not in content):
+                warnings.append(f"{path}: historical implementation plan predates the quality schema")
+                continue
+            key = path.relative_to(root).as_posix()
+            digest = rules.copy()
+            digest.update(content.encode("utf-8"))
+            current[key] = digest.hexdigest()
+            if previous.get(key) == current[key]:
+                reused += 1
+            else:
+                errors.extend(validate(content, path))
+    print(f"Document schemas: {len(current) - reused} checked, {reused} reused.")
+    return current
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate Builder hub state.")
     parser.add_argument("--root", default=".")
+    parser.add_argument("--reuse-schemas", action="store_true")
     args = parser.parse_args()
     root = Path(args.root).expanduser().resolve()
     errors: list[str] = []
@@ -220,24 +272,10 @@ def main() -> int:
                 errors.append(f"{path}: filename must use YYYY-MM-DD-HH-MM-title.md")
             validate_links(path, root, errors)
 
-    for path in list_markdown(root, "docs/implementation-plans"):
-        if path.name == "index.md":
-            continue
-        content = read_text(path)
-        if path.name in LEGACY_PLAN_NAMES and "#### Code Edit" not in content and "## Plan Format" not in content:
-            warnings.append(f"{path}: historical implementation plan predates the quality schema")
-        else:
-            errors.extend(validate_implementation_plan_text(content, path))
-        if project_statuses is not None:
-            validate_record_project(path, project_of(content), project_statuses, errors)
-
-    for path in list_markdown(root, "docs/test-reports"):
-        if path.name == "index.md":
-            continue
-        content = read_text(path)
-        errors.extend(validate_test_report_text(content, path))
-        if project_statuses is not None:
-            validate_record_project(path, project_of(content), project_statuses, errors)
+    cache = root / ".git/builder-schema-results.json"
+    reuse = args.reuse_schemas and cache.parent.is_dir() and not cache.parent.is_symlink()
+    previous = successful_checks(cache) if reuse else {}
+    current = validate_schemas(root, previous, project_statuses, errors, warnings)
 
     validate_skill_frontmatter(root, errors)
     validate_skill_imports(root, errors)
@@ -252,6 +290,8 @@ def main() -> int:
         for error in errors:
             print(f"- {error}")
         return 1
+    if reuse:
+        save_checks(cache, current)
     print("Hub state validation passed.")
     return 0
 

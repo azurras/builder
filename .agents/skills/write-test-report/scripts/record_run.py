@@ -17,6 +17,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
+from artifact_quality import compact_criteria, plan_acceptance_criteria_of, project_of, validate_case_coverage
 from runtime_evidence import (EvidenceState, RecordedCase, append_case, fenced, parse_criteria,
                               read_cases, record_command, record_http)
 
@@ -103,6 +104,7 @@ def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: 
 {responses}
 
 ## Evidence
+- {len(cases)} cases, {len(cases) - passed_count} failures, {sum(case.elapsed_ms for case in cases)} ms of recorded execution.
 {evidence}
 
 ## Bugs / Follow-ups
@@ -148,7 +150,10 @@ def main() -> int:
     render_parser.add_argument("--branch", required=True)
     render_parser.add_argument("--project", required=True)
     render_parser.add_argument("--env", action="append", default=[], help="Setting=value row; repeatable")
-    render_parser.add_argument("--cleanup", default="Stopped the candidate process tree; no fixtures remain.")
+    render_parser.add_argument("--cleanup", default="Cleanup not recorded.")
+    scope = render_parser.add_mutually_exclusive_group()
+    scope.add_argument("--plan", type=Path, help="Check coverage before emitting a planned report")
+    scope.add_argument("--criteria-count", type=int, help="Check compact AC-1 through AC-N coverage")
     args = parser.parse_args()
 
     if args.mode == "render":
@@ -158,8 +163,24 @@ def main() -> int:
             # Reports contain non-ASCII marks; a Windows console code page cannot encode them, and
             # redirected output would otherwise gain CRLF line endings.
             sys.stdout.reconfigure(encoding="utf-8", newline="\n")
-            print(render_report(read_cases(args.evidence), title=args.title, story=args.story, branch=args.branch,
-                                project=args.project, environment=args.env, cleanup=args.cleanup), end="")
+            cases = read_cases(args.evidence)
+            report = render_report(cases, title=args.title, story=args.story, branch=args.branch,
+                                   project=args.project, environment=args.env, cleanup=args.cleanup)
+            if args.plan or args.criteria_count is not None:
+                if args.plan:
+                    plan = args.plan.read_text(encoding="utf-8")
+                    if project_of(plan) not in (None, args.project):
+                        raise ValueError("Plan project differs from the report project.")
+                    required = plan_acceptance_criteria_of(plan)
+                else:
+                    required = compact_criteria(args.criteria_count)
+                recorded = {tag for case in cases if case.passed is True for tag in case.criteria}
+                errors = validate_case_coverage(report, required)
+                if recorded != set(required):
+                    errors.append("Record the exact required criteria with --ac on passing cases.")
+                if errors:
+                    raise ValueError("; ".join(errors))
+            print(report, end="")
         except (OSError, ValueError, TypeError, json.JSONDecodeError) as error:
             print(f"cannot render {args.evidence}: {error}", file=sys.stderr)
             return 2

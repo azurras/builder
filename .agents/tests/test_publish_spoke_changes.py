@@ -37,6 +37,19 @@ def mark_published(repo, branch="main"):
     git(repo, "update-ref", f"refs/remotes/origin/{branch}", "HEAD")
 
 
+def with_passing_cases(report, cases):
+    rows = []
+    for line in cases.splitlines():
+        number, description = line.split(". **", 1)
+        label = description.split(":**", 1)[0]
+        rows.append(f"| {number} | {label} | ✅ PASS | verified |")
+    for section, body in (("Test Cases", cases), ("Pass / Fail", "\n".join(rows))):
+        start = report.index(f"## {section}\n") + len(f"## {section}\n")
+        end = report.index("\n## ", start)
+        report = report[:start] + body + "\n" + report[end:]
+    return report
+
+
 def with_candidate(report, revision):
     start = report.index("## Branch")
     end = report.index("\n## ", start)
@@ -66,11 +79,14 @@ class PreflightTests(unittest.TestCase):
         status_section = sample_text.split("## Document Status", 1)[1].split("##", 1)[0]
         project_section = f"## Project\n{project}\n\n" if project is not None else ""
         report_text = sample_text.replace(status_section, f"\n{status}\n\n{project_section}", 1)
+        report_text = with_passing_cases(report_text, "1. **Footer [AC-1]:** renders.")
         named_candidate = self.candidate[:7] if candidate_text is None else candidate_text
         commit_file(self.builder, REPORT_PATH, with_candidate(report_text, named_candidate), "Report")
         mark_published(self.builder)
 
-    def preflight(self, *extra_args, report=REPORT_PATH):
+    def preflight(self, *extra_args, report=REPORT_PATH, compact=True):
+        if compact and "--plan" not in extra_args:
+            extra_args = (*extra_args, "--criteria-count", "1")
         return subprocess.run([sys.executable, "-B", str(SCRIPT), "--spoke", "site-dev", "--path", str(self.spoke),
                                "--report", report, "--root", str(self.builder), *extra_args],
                               capture_output=True, text=True, encoding="utf-8", timeout=30)
@@ -87,6 +103,13 @@ class PreflightTests(unittest.TestCase):
         self.assertNotIn("[FAIL]", result.stdout)
         self.assertIn(f"Candidate {self.candidate} is ready", result.stdout)
         self.assertIn(f"https://github.com/example/builder/blob/main/{REPORT_PATH}", result.stdout)
+
+    def test_preflight_requires_scope_and_all_compact_criteria(self):
+        self.publish_report()
+        self.assertEqual(2, self.preflight(compact=False).returncode)
+        incomplete = self.preflight("--criteria-count", "2", compact=False)
+        self.assertEqual(1, incomplete.returncode)
+        self.assertIn("missing coverage for AC-2", incomplete.stdout)
 
     def test_candidate_in_output_cannot_override_a_stale_branch(self):
         self.publish_report(candidate_text="0000000")
@@ -268,8 +291,7 @@ class ReportPlanCoveragePreflightTests(unittest.TestCase):
         sample_text = SAMPLE_REPORT.read_text(encoding="utf-8")
         status_section = sample_text.split("## Document Status", 1)[1].split("##", 1)[0]
         report_text = sample_text.replace(status_section, "\ncomplete\n\n## Project\nsite-dev\n\n", 1)
-        cases_section = report_text.split("## Test Cases", 1)[1].split("##", 1)[0]
-        report_text = report_text.replace(cases_section, f"\n{test_cases}\n\n", 1)
+        report_text = with_passing_cases(report_text, test_cases)
         commit_file(self.builder, REPORT_PATH, with_candidate(report_text, self.candidate), "Report")
         mark_published(self.builder)
 

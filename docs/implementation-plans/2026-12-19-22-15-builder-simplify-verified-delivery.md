@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-ready-for-execution
+in-progress
 
 ## Overview
 
@@ -61,6 +61,12 @@ None.
 - **Change:** Independent reviewer /root/plan found 64fd9abf ready with zero blockers.
 - **Reason:** The evidence rule and revision guard protect the compact route.
 - **Impact:** Test changed heads on merged readback. Keep registry and link checks independent of schema reuse.
+
+### 2026-12-20 - Review implementation and test the new checks
+
+- **Change:** Reviewer /root/implementation found one blocker on d083148e. A second inconsistent row could hide behind a valid case. A tag in the case name could also replace recorded criteria. Both regressions failed before the fixes and passed afterwards.
+- **Reason:** Every tagged pair must agree. Scoped rendering must check the recorded tags. The initial cache test also expected a different registry diagnostic. Corrected the assertion and verified the exit status.
+- **Impact:** The reviewer found 4bb5c4b1f8223504c45dbb7167ab38f0f22d2a4e ready with zero blockers against ba074b1. The native suite passed 230 tests in 19 files in 30.6 seconds with four workers. The cache only skips matching plan and report schemas. Global checks remain active.
 
 ## References
 

@@ -440,7 +440,6 @@ def _validate_living_plan(
 
 
 AC_DEFINITION_RE = re.compile(r"(?m)^[ \t]*(?:[-*|][ \t]*)?\**AC-(\d+)\b")
-REPORT_COVERAGE_SECTIONS = ("Test Cases", "Pass / Fail", "Bugs / Follow-ups")
 
 
 def _acceptance_criterion_ids(criteria: str, path: Path | None, errors: list[str], section: str) -> list[str]:
@@ -602,24 +601,60 @@ def validate_test_report_text(markdown: str, path: Path | None = None) -> list[s
     return errors
 
 
+CASE_TAGS = re.compile(r"\[(AC-[1-9][0-9]*(?:, *AC-[1-9][0-9]*)*)\]$")
+CASE_LINE = re.compile(r"^ *(\d+)\. +(.+?\](?:\*\*)?):(?:\*\*)? +.+$")
+RESULT_LINE = re.compile(r"^ *\| *(\d+) *\|([^|]+)\|([^|]+)\|.*\| *$")
+
+
+def compact_criteria(count: int) -> list[str]:
+    if not 1 <= count <= 1000:
+        raise ValueError("--criteria-count must be between 1 and 1000")
+    return [f"AC-{number}" for number in range(1, count + 1)]
+
+
+def validate_case_coverage(report: str, required: list[str], source: str = "scope") -> list[str]:
+    """Count a tag only on the same numbered case and passing result."""
+    if not required:
+        return ["No criteria found. Supply a living plan or the compact criterion count."]
+    sections = markdown_sections(report)
+    cases: dict[str, str] = {}
+    results: dict[str, str] = {}
+    errors: list[str] = []
+    for section, pattern, labels in (("Test Cases", CASE_LINE, cases), ("Pass / Fail", RESULT_LINE, results)):
+        for line in mask_fenced_code(sections.get(section, "")).splitlines():
+            match = pattern.fullmatch(line)
+            if not match:
+                continue
+            number, label = match[1], match[2].replace("**", "").strip()
+            if number in labels:
+                errors.append(f"duplicate case {number} in {section}")
+            if section == "Pass / Fail" and match[3].strip() not in {"✅ PASS", "PASS"}:
+                errors.append(f"case {number} did not pass")
+                continue
+            labels[number] = label
+    covered: set[str] = set()
+    for number in sorted(cases.keys() | results.keys()):
+        case = cases.get(number, "")
+        result = results.get(number, "")
+        tags = CASE_TAGS.search(case)
+        if case != result and (tags or CASE_TAGS.search(result)):
+            errors.append(f"case {number} must have the same name and tags in Test Cases and Pass / Fail")
+        elif tags:
+            covered.update(tag.strip() for tag in tags[1].split(","))
+    errors.extend(f"missing coverage for {criterion} from {source}. Match the numbered case and PASS row."
+                  for criterion in required if criterion not in covered)
+    errors.extend(f"unexpected criterion {tag} outside {source}" for tag in sorted(covered.difference(required)))
+    return errors
+
+
 def validate_report_covers_plan(
     report_markdown: str,
     plan_markdown: str,
     report_path: Path | None = None,
     plan_path: Path | None = None,
 ) -> list[str]:
-    """Verify every AC-N in a living plan appears in the report's non-fenced coverage sections."""
     criterion_ids = plan_acceptance_criteria_of(plan_markdown)
     if not criterion_ids:
         return []
-    report_sections = markdown_sections(report_markdown)
-    coverage_text = "\n".join(
-        mask_fenced_code(report_sections.get(section, ""))
-        for section in REPORT_COVERAGE_SECTIONS
-    )
-    plan_source = str(plan_path) if plan_path else "plan"
-    errors: list[str] = []
-    for criterion_id in criterion_ids:
-        if not re.search(rf"\b{re.escape(criterion_id)}\b", coverage_text):
-            errors.append(f"{_label(report_path)}missing coverage for {criterion_id} from {plan_source}")
-    return errors
+    errors = validate_case_coverage(report_markdown, criterion_ids, str(plan_path or "plan"))
+    return [f"{_label(report_path)}{error}" for error in errors]

@@ -19,6 +19,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("mode", nargs="?", choices=("check", "refresh"), default="check")
     parser.add_argument("--root", default=".")
     parser.add_argument("--seed", type=int, help="Replay the local evidence generator with this seed")
+    parser.add_argument("--full", action="store_true", help="Refresh without reusing prior schema checks")
     args = parser.parse_args(argv)
     seed = secrets.randbits(32) if args.seed is None else args.seed
     try:
@@ -32,6 +33,8 @@ def main(argv: list[str] | None = None) -> int:
     ]
     if args.mode == "check":
         commands[0].append("--check")
+    elif not args.full:
+        commands[1].append("--reuse-schemas")
     failed = False
     for command in commands:
         result = subprocess.run(command, check=False)

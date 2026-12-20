@@ -82,6 +82,42 @@ class RepositoryInspectionTests(unittest.TestCase):
 
 
 class MaintenanceModeTests(unittest.TestCase):
+    def test_refresh_reuses_only_valid_unchanged_schemas(self):
+        script = SKILLS / "publish-builder-changes/scripts/check_hub.py"
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            write_project_registry(root, active=("example-app",))
+            (root / ".git").mkdir()
+            path = root / "docs/test-reports/2026-12-20-10-01-example-app-check.md"
+            path.parent.mkdir(parents=True)
+            example = (SKILLS / "write-test-report/references/example.md").read_text(encoding="utf-8")
+            path.write_text(example, encoding="utf-8")
+
+            def refresh(*options):
+                return run(script, "refresh", "--root", root, *options)
+
+            initial = refresh()
+            self.assertEqual(0, initial.returncode, initial.stdout + initial.stderr)
+            self.assertIn("1 checked, 0 reused", initial.stdout)
+            self.assertIn("0 checked, 1 reused", refresh().stdout)
+            self.assertIn("1 checked, 0 reused", refresh("--full").stdout)
+            cache = root / ".git/builder-schema-results.json"
+            cache.write_text("invalid", encoding="utf-8")
+            self.assertIn("1 checked, 0 reused", refresh().stdout)
+            write_project_registry(root)
+            unregistered = refresh()
+            self.assertNotEqual(0, unregistered.returncode)
+            self.assertIn("0 checked, 1 reused", unregistered.stdout)
+            self.assertIn("Project 'example-app' is not builder", unregistered.stdout)
+            write_project_registry(root, active=("example-app",))
+            path.write_text(example.replace("## Test Cases", "## Missing"), encoding="utf-8")
+            broken = refresh()
+            self.assertNotEqual(0, broken.returncode, broken.stdout)
+            self.assertIn("1 checked, 0 reused", broken.stdout)
+            self.assertIn("Test Cases", broken.stdout)
+            self.assertNotEqual(0, refresh().returncode)
+
+
     def test_check_read_only_and_refresh_only_three_folders(self):
         script = SKILLS / "publish-builder-changes/scripts/check_hub.py"
         with tempfile.TemporaryDirectory() as temp:

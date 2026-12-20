@@ -15,7 +15,7 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 
 | Request | Procedure | Stop when |
 |---|---|---|
-| Implementation meets every fast-track condition | Use the [fast track](#fast-track). | You reach the completion condition from step 1. |
+| Implementation meets every fast-track condition | Use the [fast track](#fast-track). | Verify publication and applicable delivery readback. |
 | Any other implementation, including uncertain cases | Follow steps 1 through 11. | You reach the completion condition from step 1. |
 | Question or status check | Answer from the available facts. Use read-only inspection when evidence is needed. | You provide the answer or report the current status. |
 | Publish only | Use the applicable publication skill for existing work. Confirm its scope, authority and required evidence. | You verify the requested publication or report the specific gate that prevents it. |
@@ -43,39 +43,29 @@ Choose the next unfinished task within the authorized plan. Work on one change a
 4. Continue the matching plan. Leave unrelated plans alone.
 5. Resume at the first step that lacks current evidence. Evidence is stale if the files or commit it covers have changed. Reuse evidence that still applies.
 
-Check the independent verdicts for the plan, implementation and verification and verify publication of the current plan. If a material plan change affects the work ahead, repeat steps 3 through 5 before that work. If the implementation changes after review, return to step 7 with the updated diff. Changes limited to status or evidence records keep the existing verdict valid.
+For fast-track work resume the first incomplete action below. For full-loop work check the independent verdicts for the plan, implementation and verification and verify publication of the current plan. If a material plan change affects the work ahead, repeat steps 3 through 5 before that work. If the implementation changes after review, return to step 7 with the updated diff. Changes limited to status or evidence records keep the existing verdict valid.
 
 ## Fast Track
 
-Choose the track in step 1 for the whole requested outcome. Recheck it when resuming implementation or when the diff grows. Record the track and a brief reason in the plan.
+Use this route only for one known, reversible outcome in one repository with a concrete check and at most three deliverable files. Count tests and configuration. Count a rename once. Exclude routine delivery records and indexes.
 
-Use the **full dev loop** for any change to persistent data or schema, security or permissions, public interfaces or compatibility, build or deployment behavior, or shared workflow gates. Also use it when changes across components must ship together.
+Use the full loop for uncertainty, cross-component releases, changes to persistent data, permissions, security, public interfaces, compatibility, build, deployment or workflow gates. A spoke that needs a no-runtime plan uses the full loop. Recheck scope when the diff grows. If it stops qualifying, preserve the work and complete full-loop planning and review before proceeding.
 
-Otherwise, use the **fast track** only when all of these conditions hold.
+1. **Scope.** State the outcome, why it qualifies, numbered criteria starting at AC-1, checks and rollback inline. Reuse current evidence. No standalone plan or plan checkpoint. Keep planning-only requests on their requested route.
+2. **Change and verify.** Apply the coding standard and prevention rules. Run independent checks concurrently where isolated. Inspect the diff. For applications, commit locally and run the full local verification checklist, including negative paths and browser checks when applicable. Record passing cases with `--ac`. Use `render --criteria-count N` for the original N criteria. Keep failures for diagnosis. Never reduce N to fit a report.
+3. **Review.** For a harmless Builder text correction, inspect the wording and run the relevant checks. For everything else, send one reviewer the scope, current diff, tests and applicable evidence together. The reviewer must be independent of implementation and verification. Fix blockers, rerun affected checks and repeat this combined review on the new candidate.
+4. **Publish and confirm.** For Builder, combine the change, brief dated entry, any report and changed indexes in one push. A local candidate commit can travel with the records. Verify the remote files. For a spoke, publish the reviewed report first. Use [spoke publication](../publish-spoke-changes/SKILL.md) with the same criterion count, required CI, pinned merge and deployment readback. Record the result in dated memory. Follow the usual external closure rules when applicable.
 
-- The request has one bounded outcome in one repository.
-- At most three deliverable files change. Count source, tests, configuration, documentation and generated files that form part of the deliverable. Count a rename once. Exclude routine updates to the plan, report, session memory and their indexes.
-- The design is known, and a concrete check can verify the outcome.
-- Reverting the scoped change will undo its effects.
-
-Use the full loop if any condition fails or remains uncertain. Both tracks follow steps 1 through 11, including independent plan, implementation and verification reviews, publication of the reviewed plan, a scope check and applicable runtime checks. Keep a fast-track plan brief. In a full-loop plan, describe affected boundaries, dependencies, verification and recovery in the detail the work requires. Either track can reuse a plan and evidence that still cover the work.
-
-| Change | Track and reason |
-|---|---|
-| Correct a label, or fix a local bug in one source file and add its regression test | Fast track when the fix is known, reversible and meets the other conditions. The test counts toward the three files. |
-| Change one permission rule already covered by a plan, or introduce a schema migration | Full loop because the change affects access or stored data. |
-| Refactor four files, or change a public response whose compatibility is uncertain | Full loop because the refactor exceeds the file limit or the response affects a public interface. |
-
-If a fast-track change grows to a fourth deliverable file or otherwise stops qualifying, pause the affected implementation. Record what changed and update the existing plan for the full loop. Repeat steps 3 through 5 before doing work that depends on a material revision.
+A label correction can qualify. A permission change always requires the full loop. Resume a failed fast-track delivery at the failed action and repeat any check invalidated by a change.
 
 ## Prevent recurrence
 
-Apply this procedure on both tracks, including repairs after review or CI. Keep the result in the existing plan and tests.
+Apply this procedure on both tracks, including repairs after review or CI. Keep the result in the tests and the applicable delivery record.
 
 1. At scope, identify the user action and the invariant. Find the existing feature map, driver, tests and a correct example. Use the smallest counterexample that would expose the mistake.
 2. At implementation, reproduce the correction. First remove the invalid choice through the API, types or module boundary. Otherwise add an actionable compiler, lint or architecture check. Use a regression test for behavior. Fix affected examples in scope. Run the check on the counterexample and a valid control.
-3. For races, retries and state transitions, name the forbidden outcome. Enumerate small state spaces or use a model checker when examples miss interleavings. Compare the model with real behavior. Preserve a shortest failing trace. Document bounds and assumptions. If a decision still requires judgment, explain why in Implementation Notes.
-4. Before verification, update the [feature map and driver](../verify-local-app/SKILL.md#replay-user-workflows) for repeatable actions. Run applicable maps at step 8 and after relevant fixes. Include a different seed for independent scenarios. Replay new failures, minimize the input and add a regression. Keep spontaneous exploration and the real browser checks.
+3. For races, retries and state transitions, name the forbidden outcome. Enumerate small state spaces or use a model checker when examples miss interleavings. Compare the model with real behavior. Preserve a shortest failing trace. Document bounds and assumptions. If a decision still requires judgment, explain why in the delivery record.
+4. Before verification, update the [feature map and driver](../verify-local-app/SKILL.md#replay-user-workflows) for repeatable actions. Run applicable maps during verification and after relevant fixes. Include a different seed for independent scenarios. Replay new failures, minimize the input and add a regression. Keep spontaneous exploration and the real browser checks.
 5. At review and closeout, link the prevention check, its evidence and any residual risk. Report the measured case count, failures, seed and execution time. Distinguish failed attempts from final passes. Do not infer production quality from throughput.
 
 The [local quality checks](../publish-builder-changes/SKILL.md#local-quality-checks) run during hub validation on both tracks. Reproduce failures with the printed seed. Add the minimized input or state trace to the native suite. Fix the underlying rule before retrying. Use project drivers for application behavior.
@@ -89,6 +79,8 @@ The [local quality checks](../publish-builder-changes/SKILL.md#local-quality-che
 | Spoke code | Use `publish-spoke-changes` for the branch, PR, required CI checks, merge and verification of the merge. |
 
 ## Steps
+
+These numbered steps govern the full loop. The fast track above is complete on its own.
 
 ### 1. Scope
 
@@ -171,7 +163,7 @@ If the change has no runnable application, record the specific reason under Veri
 
 Use the publication procedure for the target repository. For a spoke PR, include the local verification evidence and pass `--plan <plan>` to `preflight_spoke_pr.py` when a plan covers the change. Wait for the required CI checks. Fix failures within scope.
 
-If verification, CI or conflict resolution changes the implementation, repeat step 7 before publishing the update. If an edit affects runtime, repeat the affected checks with `verify-local-app`, update the report with `write-test-report` and complete independent verification review before you push again. Merge the PR only after the required checks pass. Verify the merge on the remote.
+If verification, CI or conflict resolution changes the implementation, repeat step 7 before publishing the update. If the head changes, repeat preflight with a newly verified candidate. If an edit affects runtime, repeat the affected checks with `verify-local-app`, update the report with `write-test-report` and complete independent verification review before you push again. Merge the PR only after the required checks pass. Verify the merge on the remote.
 
 For an authorized deployment, use the supported deployment procedure. Verify the result.
 
@@ -179,7 +171,7 @@ For an authorized deployment, use the supported deployment procedure. Verify the
 
 ### 10. Record
 
-For planned work, record the result of each acceptance criterion in the plan's Outcome. Link the evidence for each result. Set the plan status to `complete`.
+For full-loop work, record the result of each acceptance criterion in the plan's Outcome. Link the evidence for each result. Set the plan status to `complete`.
 
 Use `save-session-memory` for the dated delivery entry. Link the plan. Record the proposed closure. Publish the completed plan and dated entry with the phase finalizer.
 

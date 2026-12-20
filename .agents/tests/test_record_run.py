@@ -41,10 +41,10 @@ class RecordRunTests(unittest.TestCase):
         return subprocess.run([sys.executable, "-B", str(SCRIPT), *args], capture_output=True, text=True,
                               encoding="utf-8", timeout=60)
 
-    def render(self):
+    def render(self, *scope):
         return self.record("render", "--evidence", str(self.evidence), "--title", "Health endpoint",
                            "--story", "Health check returns UP", "--branch", "claude/health-20261005",
-                           "--project", "builder", "--env", "Port=ephemeral")
+                           "--project", "builder", "--env", "Port=ephemeral", *scope)
 
     def test_passing_cases_render_a_complete_report_the_validator_accepts(self):
         http_result = self.record("http", "--evidence", str(self.evidence), "--case", "Health is UP",
@@ -117,6 +117,20 @@ class RecordRunTests(unittest.TestCase):
         )
         self.assertEqual(validate_test_report_text(report.stdout), [])
         self.assertEqual(validate_report_covers_plan(report.stdout, plan), [])
+
+    def test_scoped_render_requires_recorded_coverage(self):
+        self.record("http", "--evidence", str(self.evidence), "--case", "Readiness", "--ac", "AC-1",
+                    "--url", f"{self.base_url}/health", "--expect-status", "200")
+        self.assertEqual(0, self.render("--criteria-count", "1").returncode)
+        missing = self.render("--criteria-count", "2")
+        self.assertEqual(2, missing.returncode)
+        self.assertIn("missing coverage for AC-2", missing.stderr)
+        self.assertEqual("", missing.stdout)
+
+    def test_case_name_cannot_substitute_for_recorded_tags(self):
+        self.record("http", "--evidence", str(self.evidence), "--case", "Readiness [AC-1]",
+                    "--url", f"{self.base_url}/health", "--expect-status", "200")
+        self.assertEqual(2, self.render("--criteria-count", "1").returncode)
 
     def test_invalid_ac_exits_two_without_writing_evidence(self):
         result = self.record("run", "--evidence", str(self.evidence), "--case", "Bad criterion",

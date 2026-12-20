@@ -58,12 +58,25 @@ class FakeClock:
 
 def wait_for(fake_github, *, merge_method=None, timeout_seconds=600):
     clock = FakeClock()
-    return wait_for_github.wait_for_pull_request(REPOSITORY, 7, merge_method=merge_method,
+    return wait_for_github.wait_for_pull_request(REPOSITORY, 7, merge_method=merge_method, expected_head=HEAD_COMMIT,
                                                  timeout_seconds=timeout_seconds, interval_seconds=60,
                                                  run_command=fake_github, sleep=clock.sleep, clock=clock)
 
 
 class PullRequestWaitTests(unittest.TestCase):
+    def test_green_replacement_must_not_inherit_review(self):
+        pending = pull_request_view(check_run("ci", status="IN_PROGRESS"))
+        changed = dict(pull_request_view(check_run("ci")), headRefOid="e" * 40)
+        merged = dict(changed, state="MERGED", mergeCommit={"oid": "f" * 40})
+        behind = dict(pending, mergeStateStatus="BEHIND")
+        for views in ((pending, changed, merged), (changed, merged), (merged,), (behind, changed, merged)):
+            with self.subTest(views=views):
+                github = FakeGitHub(*views)
+                outcome = wait_for(github, merge_method="squash")
+                self.assertEqual(1, outcome.exit_code)
+                self.assertIn("reverify", outcome.message)
+                self.assertEqual([], github.calls_starting("pr", "merge"))
+
     def test_green_checks_merge_the_observed_head_then_report_the_merge(self):
         fake_github = FakeGitHub(pull_request_view(check_run("build", status="IN_PROGRESS", conclusion="")),
                                  pull_request_view(check_run("build")),
@@ -294,6 +307,32 @@ class DeployedWaitTests(unittest.TestCase):
 
 
 class MergeQueueTests(unittest.TestCase):
+    def test_rejects_unpinned_merges_before_contacting_github(self):
+        github = FakeGitHub()
+        for invalid in (None, "", HEAD_COMMIT[:7], "x" * 40):
+            outcome = wait_for_github.wait_for_pull_request(
+                REPOSITORY, 7, merge_method="squash", expected_head=invalid,
+                timeout_seconds=10, interval_seconds=5, run_command=github)
+            self.assertEqual(2, outcome.exit_code)
+        for heads in ([], [HEAD_COMMIT], [HEAD_COMMIT, "bad"]):
+            outcome = wait_for_github.merge_queue(
+                REPOSITORY, "main", AUTO_DEPLOY, [7, 8], merge_method="squash", expected_heads=heads,
+                timeout_seconds=10, interval_seconds=5, run_command=github)
+            self.assertEqual(2, outcome.exit_code)
+        self.assertEqual([], github.calls)
+
+    def test_queue_stops_at_changed_head(self):
+        green = pull_request_view(check_run("build"))
+        production = FakeProduction([MAIN_HEAD], pull_requests={"7": [green]})
+        clock = FakeClock()
+        outcome = wait_for_github.merge_queue(
+            REPOSITORY, "main", AUTO_DEPLOY, [7, 8], merge_method="squash",
+            expected_heads=[NEXT_HEAD, HEAD_COMMIT], timeout_seconds=60, interval_seconds=5,
+            run_command=production, fetch=production.fetch, sleep=clock.sleep, clock=clock)
+        self.assertEqual(1, outcome.exit_code)
+        self.assertIn("reverify", outcome.message)
+        self.assertFalse(any(call[:2] == ["pr", "merge"] for call in production.calls))
+
     def test_each_pr_waits_for_production_to_serve_the_previous_merge(self):
         green = dict(pull_request_view(check_run("build")), mergeStateStatus="CLEAN")
         production = FakeProduction(
@@ -305,6 +344,7 @@ class MergeQueueTests(unittest.TestCase):
         clock = FakeClock()
 
         outcome = wait_for_github.merge_queue(REPOSITORY, "main", AUTO_DEPLOY, [7, 8], merge_method="squash",
+                                              expected_heads=[HEAD_COMMIT, HEAD_COMMIT],
                                               timeout_seconds=900, interval_seconds=60, run_command=production,
                                               fetch=production.fetch, sleep=clock.sleep, clock=clock)
 
@@ -321,6 +361,7 @@ class MergeQueueTests(unittest.TestCase):
         clock = FakeClock()
 
         outcome = wait_for_github.merge_queue(REPOSITORY, "main", AUTO_DEPLOY, [7, 8], merge_method="squash",
+                                              expected_heads=[HEAD_COMMIT, HEAD_COMMIT],
                                               timeout_seconds=900, interval_seconds=60, run_command=production,
                                               fetch=production.fetch, sleep=clock.sleep, clock=clock)
 

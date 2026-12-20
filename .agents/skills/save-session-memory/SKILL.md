@@ -13,7 +13,8 @@ Use docs/session-memory/YYYY-MM-DD.md for the actual work date. Every entry for 
 
 Any request to deliver, fix, build or change something carries persistence authority; write without asking. Review-only and inspection-only requests do not write memory.
 
-- **Delivery recorded.** In dev loop step 10, write one entry after you record the plan's Outcome.
+- **Fast track.** Combine the scope, criteria, checks, review when required and result in a short entry. Link any report. No standalone plan is needed.
+- **Full loop.** In dev loop step 10, write one entry after you record the plan's Outcome.
 - **Blocked:** what blocks the work, who can unblock it and the next action.
 - **Proposed closure** (before any external issue update): the issue link, the exact text you will post, the evidence links, and the state you will set. Without a source issue, write "No source issue; external closure does not apply" in the delivery entry instead.
 - **Closure result:** the actual issue state read back, on the date it happened, linking the proposal when it was on an earlier date.

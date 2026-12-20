@@ -1013,7 +1013,7 @@ class PresentationFormTests(unittest.TestCase):
 class PlanToReportCoverageTests(unittest.TestCase):
     validate_report_script = ROOT / ".agents/skills/write-test-report/scripts/validate_test_report.py"
 
-    def sample_report(self, *, test_cases: str, pass_fail: str = "| 1 | Case | ✅ PASS | OK |",
+    def sample_report(self, *, test_cases: str, pass_fail: str = "| 1 | Health [AC-2] | ✅ PASS | OK |",
                       follow_ups: str = "None.") -> str:
         return f"""# Sample: Test Report
 
@@ -1067,6 +1067,7 @@ builder
 
     def test_report_covers_all_plan_criteria_or_reports_missing_ids(self) -> None:
         covered = self.sample_report(
+            pass_fail="| 1 | Missing secret [AC-1] | ✅ PASS | OK |\n| 2 | Health [AC-2] | ✅ PASS | OK |",
             test_cases="1. **Missing secret [AC-1]:** exits.\n2. **Health [AC-2]:** returns 200."
         )
         self.assertEqual(validate_report_covers_plan(covered, V3_PLAN), [])
@@ -1075,12 +1076,32 @@ builder
             test_cases="1. **Health [AC-2]:** returns 200.",
             follow_ups="- AC-1 verified by native unit tests only.",
         )
-        self.assertEqual(validate_report_covers_plan(follow_up_covered, V3_PLAN), [])
+        self.assertIn("missing coverage for AC-1", str(validate_report_covers_plan(follow_up_covered, V3_PLAN)))
 
         missing = self.sample_report(test_cases="1. **Health [AC-2]:** returns 200.")
         errors = validate_report_covers_plan(missing, V3_PLAN)
         self.assertEqual(len(errors), 1)
         self.assertIn("missing coverage for AC-1", errors[0])
+
+    def test_unmatched_failed_or_duplicated_rows_cannot_prove_coverage(self):
+        row = "| 1 | Health [AC-1, AC-2] | ✅ PASS | OK |"
+        for invalid in (row.replace("PASS", "FAIL"), row.replace("1 |", "2 |"),
+                        row.replace("Health", "Other"), row + "\n" + row,
+                        "```text\n" + row + "\n```"):
+            report = self.sample_report(test_cases="1. **Health** [AC-1, AC-2]: verified.", pass_fail=invalid)
+            self.assertTrue(validate_report_covers_plan(report, V3_PLAN), invalid)
+
+    def test_a_passing_case_cannot_hide_a_conflicting_second_case(self):
+        report = self.sample_report(
+            test_cases="1. **Health** [AC-1, AC-2]: OK.\n2. **Other** [AC-1]: OK.",
+            pass_fail="| 1 | Health [AC-1, AC-2] | PASS | OK |\n| 2 | Conflict [AC-1] | PASS | OK |")
+        self.assertIn("case 2", str(validate_report_covers_plan(report, V3_PLAN)))
+
+    def test_untested_note_cannot_cover_an_absent_case(self):
+        report = self.sample_report(test_cases="1. **Health** [AC-1]: returns 200.",
+                                    pass_fail="| 1 | Health [AC-1] | ✅ PASS | OK |",
+                                    follow_ups="AC-2 was never tested.")
+        self.assertIn("missing coverage for AC-2", str(validate_report_covers_plan(report, V3_PLAN)))
 
     def test_fenced_code_in_report_does_not_satisfy_ac_coverage(self) -> None:
         fenced_only = self.sample_report(
@@ -1102,7 +1123,8 @@ builder
             plan_file.write_text(V3_PLAN, encoding="utf-8")
 
             report_file.write_text(
-                self.sample_report(test_cases="1. **Secret [AC-1, AC-2]:** verified."),
+                self.sample_report(test_cases="1. **Secret [AC-1, AC-2]:** verified.",
+                                   pass_fail="| 1 | Secret [AC-1, AC-2] | ✅ PASS | exit 0 |"),
                 encoding="utf-8",
             )
             passed = subprocess.run(
