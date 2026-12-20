@@ -6,6 +6,9 @@ import tempfile
 import threading
 import unittest
 
+from spec_fixture import reviewed_spec
+from change_spec import report_errors
+
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / ".agents/skills/write-test-report/scripts/record_run.py"
 sys.path.insert(0, str(ROOT / ".agents/lib"))
@@ -45,6 +48,21 @@ class RecordRunTests(unittest.TestCase):
         return self.record("render", "--evidence", str(self.evidence), "--title", "Health endpoint",
                            "--story", "Health check returns UP", "--branch", "claude/health-20261005",
                            "--project", "builder", "--env", "Port=ephemeral", *scope)
+
+    def test_render_binds_spec_and_candidate(self):
+        candidate = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        spec = reviewed_spec(candidate, project="builder")
+        path = self.workspace / "spec.md"
+        path.write_text(spec, encoding="utf-8")
+        result = self.record("run", "--evidence", str(self.evidence), "--case", "Footer", "--ac", "AC-1",
+                             "--cwd", str(ROOT), "--", sys.executable, "-c", "print('visible')")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        rendered = self.render("--spec", str(path))
+        self.assertEqual(rendered.returncode, 0, rendered.stderr)
+        self.assertEqual(report_errors(spec, rendered.stdout), [])
+        self.assertTrue(report_errors(spec.replace(candidate, "b"*40), rendered.stdout))
+        path.write_text(spec.replace("footer is visible", "footer is optional"), encoding="utf-8")
+        self.assertNotEqual(self.render("--spec", str(path)).returncode, 0)
 
     def test_passing_cases_render_a_complete_report_the_validator_accepts(self):
         http_result = self.record("http", "--evidence", str(self.evidence), "--case", "Health is UP",

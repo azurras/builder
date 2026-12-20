@@ -1,6 +1,6 @@
 interface:
   display_name: "Write Test Report"
   short_description: "Save or validate local application evidence"
-  default_prompt: "Use $write-test-report to save actual supplied runtime evidence or validate a report without restarting completed verification. Check that every passing case identifies the same candidate. Record the full available revision in Branch. Match numbered passing cases to the plan or compact scope."
+  default_prompt: "Use $write-test-report to record local evidence and validate numbered passing cases against the reviewed spec and exact candidate without repeating completed work."
 policy:
   allow_implicit_invocation: true

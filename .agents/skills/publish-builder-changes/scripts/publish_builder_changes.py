@@ -8,6 +8,11 @@ from pathlib import Path
 import subprocess
 import sys
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
+from artifact_quality import markdown_sections
+from change_spec import contract_id, report_errors, validate_spec
+from spoke_registry import require_active_project
+
 
 EXPECTED_REMOTE = "https://github.com/azurras/builder.git"
 EXPECTED_BRANCH = "main"
@@ -34,7 +39,12 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Validate and show intended actions without changing Git state.",
     )
-    return parser.parse_args()
+    parser.add_argument("--report", type=Path, help="Local runtime evidence for the outgoing spec")
+    parser.add_argument("--commit-only", action="store_true", help="Create the local candidate without publishing")
+    args = parser.parse_args()
+    if args.push_only and args.commit_only:
+        parser.error("--push-only and --commit-only are exclusive")
+    return args
 
 
 def run_git(root: Path, args: list[str], check: bool = True) -> subprocess.CompletedProcess[str]:
@@ -43,6 +53,7 @@ def run_git(root: Path, args: list[str], check: bool = True) -> subprocess.Compl
         cwd=root,
         check=check,
         text=True,
+        encoding="utf-8",
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
     )
@@ -86,6 +97,53 @@ def selected_paths(root: Path, paths: list[str]) -> list[str]:
         if normalized not in selected:
             selected.append(normalized)
     return selected
+
+
+def check_publication(root: Path, head: str, report: Path | None) -> None:
+    base = "origin/main"
+    run_git(root, ["merge-base", "--is-ancestor", base, head])
+    changed = run_git(root, ["diff", "--no-renames", "--name-only", "-z", base, head]).stdout
+    records = ("docs/specs/", "docs/test-reports/", "docs/implementation-plans/", "docs/session-memory/")
+    paths = [path for path in changed.split("\0") if path]
+    implementation = [path for path in paths if not path.startswith(records)]
+    specs = [path for path in paths if Path(path).parent == Path("docs/specs") and path != "docs/specs/index.md"]
+    if implementation and len(specs) != 1:
+        raise ValueError("Publish one completed Builder spec with the candidate")
+    for path in specs:
+        text = run_git(root, ["show", f"{head}:{path}"]).stdout
+        problems = validate_spec(text, Path(path))
+        if problems:
+            raise ValueError("\n".join(problems))
+        fields = markdown_sections(text)
+        require_active_project(root, fields["Project"])
+        if fields["Status"] in {"complete", "verified"} and fields["Proof Mode"] == "runtime":
+            if report is None:
+                raise ValueError("Runtime proof requires --report on publication and retry")
+            errors = report_errors(text, report.read_text(encoding="utf-8"))
+            if errors:
+                raise ValueError("\n".join(errors))
+        previous = run_git(root, ["show", f"{base}:{path}"], check=False)
+        if previous.returncode == 0:
+            if implementation and markdown_sections(previous.stdout)["Status"] == "complete":
+                raise ValueError("A new change requires its own spec")
+            prior = contract_id(previous.stdout)
+            if prior != contract_id(text) and prior not in fields["Revision History"]:
+                raise ValueError("Record the prior fingerprint and reason for changing the contract")
+        if not implementation:
+            if fields["Project"] == "builder" and fields["Status"] == "complete":
+                raise ValueError("Publish the completed Builder spec with its implementation")
+            if fields["Status"] == "draft":
+                raise ValueError("Review the spec before publication")
+            continue
+        if fields["Project"] != "builder" or fields["Status"] != "complete":
+            raise ValueError("The Builder spec must be complete")
+        candidate = fields["Candidate"]
+        run_git(root, ["merge-base", "--is-ancestor", candidate, head])
+        if run_git(root, ["merge-base", "--is-ancestor", candidate, base], check=False).returncode == 0:
+            raise ValueError("Candidate must be an outgoing commit")
+        changes = run_git(root, ["diff", "--no-renames", "--name-only", "-z", candidate, head]).stdout
+        if any(path and not path.startswith(records) for path in changes.split("\0")):
+            raise ValueError("Implementation differs from the verified candidate")
 
 
 def main() -> int:
@@ -150,16 +208,19 @@ def main() -> int:
             commit = run_git(root, ["commit", "-m", message])
             print(commit.stdout.strip())
 
-        commit_hash = run_git(root, ["rev-parse", "--short", "HEAD"]).stdout.strip()
+        if args.commit_only:
+            return 0
+        commit_hash = run_git(root, ["rev-parse", "HEAD"]).stdout.strip()
+        check_publication(root, commit_hash, args.report)
         print(f"Pushing existing commit {commit_hash}; a failed push can be retried with --push-only.")
-        push = run_git(root, ["push", "origin", EXPECTED_BRANCH])
+        push = run_git(root, ["push", "origin", f"{commit_hash}:refs/heads/{EXPECTED_BRANCH}"])
         if push.stdout.strip():
             print(push.stdout.strip())
         if push.stderr.strip():
             print(push.stderr.strip())
         print(f"Pushed {commit_hash} to origin {EXPECTED_BRANCH}.")
         return 0
-    except ValueError as exc:
+    except (ValueError, OSError) as exc:
         return fail(str(exc))
     except subprocess.CalledProcessError as exc:
         if exc.stdout.strip():

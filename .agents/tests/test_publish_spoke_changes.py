@@ -5,6 +5,11 @@ import sys
 import tempfile
 import unittest
 
+from spec_fixture import reviewed_spec
+from change_spec import contract_id
+
+SPEC_PATH = "docs/specs/2026-12-20-09-00-site-dev-footer.md"
+
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / ".agents/skills/publish-spoke-changes/scripts/preflight_spoke_pr.py"
 SAMPLE_REPORT = ROOT / "docs/test-reports/2026-10-04-software-handoff-removal-runtime-verification.md"
@@ -74,21 +79,31 @@ class PreflightTests(unittest.TestCase):
                                 "defaultBranch": "main", "description": "Sample spoke"}]}
         commit_file(self.builder, "spokes.json", json.dumps(registry), "Register spoke")
 
-    def publish_report(self, *, candidate_text=None, status="complete", project=None):
+        self.save_spec()
+
+    def save_spec(self, **options):
+        path = self.builder / SPEC_PATH
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(reviewed_spec(self.candidate, **options), encoding="utf-8")
+
+    def publish_report(self, *, candidate_text=None, status="complete", project="site-dev"):
         sample_text = SAMPLE_REPORT.read_text(encoding="utf-8")
         status_section = sample_text.split("## Document Status", 1)[1].split("##", 1)[0]
         project_section = f"## Project\n{project}\n\n" if project is not None else ""
         report_text = sample_text.replace(status_section, f"\n{status}\n\n{project_section}", 1)
         report_text = with_passing_cases(report_text, "1. **Footer [AC-1]:** renders.")
-        named_candidate = self.candidate[:7] if candidate_text is None else candidate_text
+        named_candidate = self.candidate if candidate_text is None else candidate_text
+        fingerprint = contract_id((self.builder / SPEC_PATH).read_text(encoding="utf-8"))
+        report_text = report_text.replace("## Evidence\n", f"## Evidence\nSpec {fingerprint}\n")
         commit_file(self.builder, REPORT_PATH, with_candidate(report_text, named_candidate), "Report")
         mark_published(self.builder)
 
-    def preflight(self, *extra_args, report=REPORT_PATH, compact=True):
-        if compact and "--plan" not in extra_args:
-            extra_args = (*extra_args, "--criteria-count", "1")
+    def preflight(self, *extra_args, report=REPORT_PATH, spec=SPEC_PATH):
+        options = ["--spec", spec] if spec else []
+        if report:
+            options.extend(["--report", report])
         return subprocess.run([sys.executable, "-B", str(SCRIPT), "--spoke", "site-dev", "--path", str(self.spoke),
-                               "--report", report, "--root", str(self.builder), *extra_args],
+                               *options, "--root", str(self.builder), *extra_args],
                               capture_output=True, text=True, encoding="utf-8", timeout=30)
 
     def assert_fails_check(self, check_name, expected_detail):
@@ -96,20 +111,35 @@ class PreflightTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertRegex(result.stdout, rf"\[FAIL\] {check_name}: .*{expected_detail}")
 
-    def test_ready_branch_prints_report_link_for_pull_request(self):
+    def test_ready_branch_prints_proof_for_pull_request(self):
         self.publish_report()
         result = self.preflight()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertNotIn("[FAIL]", result.stdout)
         self.assertIn(f"Candidate {self.candidate} is ready", result.stdout)
-        self.assertIn(f"https://github.com/example/builder/blob/main/{REPORT_PATH}", result.stdout)
+        self.assertIn("AC-1 | PASS | Footer visible", result.stdout)
 
-    def test_preflight_requires_scope_and_all_compact_criteria(self):
+    def test_scope_cannot_be_replaced_by_a_count_or_plan(self):
+        for options in ((), ("--criteria-count", "1"), ("--plan", "old.md"), ("--no-runtime-plan", "old.md")):
+            self.assertEqual(2, self.preflight(*options, spec=None).returncode)
+
+    def test_all_reviewed_criteria_are_required(self):
+        self.save_spec(count=2)
         self.publish_report()
-        self.assertEqual(2, self.preflight(compact=False).returncode)
-        incomplete = self.preflight("--criteria-count", "2", compact=False)
-        self.assertEqual(1, incomplete.returncode)
-        self.assertIn("missing coverage for AC-2", incomplete.stdout)
+        self.assert_fails_check("report", "missing coverage for AC-2")
+
+    def test_native_reason_must_be_reviewed_and_candidate_bound(self):
+        self.assertEqual(self.preflight(report=None).returncode, 1)
+        self.save_spec(mode="native | Only documentation changed.")
+        result = self.preflight(report=None)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.save_spec(mode="native | ")
+        self.assertEqual(self.preflight(report=None).returncode, 1)
+        self.save_spec(mode="native | Only documentation changed.", project="other")
+        self.assertEqual(self.preflight(report=None).returncode, 1)
+        self.save_spec(mode="native | Only documentation changed.")
+        commit_file(self.spoke, "README.md", "later", "Change head")
+        self.assertEqual(self.preflight(report=None).returncode, 1)
 
     def test_candidate_in_output_cannot_override_a_stale_branch(self):
         self.publish_report(candidate_text="0000000")
@@ -117,7 +147,7 @@ class PreflightTests(unittest.TestCase):
         output = f"\n```text\n## Branch\n`other` at `{self.candidate}`\n```\n"
         commit_file(self.builder, REPORT_PATH, original + output, "Include output with a different revision")
         mark_published(self.builder)
-        self.assert_fails_check("report names candidate", "does not name candidate")
+        self.assert_fails_check("report", "does not name candidate")
 
     def test_origin_mismatch_stops_before_other_checks(self):
         self.publish_report()
@@ -146,28 +176,26 @@ class PreflightTests(unittest.TestCase):
         mark_published(self.spoke)
         self.assert_fails_check("commits ahead", "no commits ahead of origin/main")
 
-    def test_report_must_be_published_and_identical(self):
+    def test_local_report_must_match_reviewed_contract(self):
         self.publish_report()
         git(self.builder, "update-ref", "refs/remotes/origin/main", "HEAD~1")
-        self.assert_fails_check("report published", "is not on Builder origin/main")
-        mark_published(self.builder)
-        with (self.builder / REPORT_PATH).open("a", encoding="utf-8") as report_file:
-            report_file.write("Unpublished note.\n")
-        self.assert_fails_check("report published", "differs from Builder origin/main")
+        self.assertEqual(self.preflight().returncode, 0)
+        self.save_spec(count=2)
+        self.assert_fails_check("report", "Render evidence against this spec")
 
     def test_report_must_name_candidate_and_be_complete(self):
         self.publish_report(candidate_text="0000000")
-        self.assert_fails_check("report names candidate", f"does not name candidate {self.candidate[:7]}")
+        self.assert_fails_check("report", f"does not name candidate {self.candidate[:7]}")
         self.publish_report(status="draft")
         self.assert_fails_check("report", "Document Status is draft, not complete")
 
     def test_report_project_must_be_the_spoke(self):
         self.publish_report(project="other-site")
-        self.assert_fails_check("report project", "report Project is other-site, not spoke site-dev")
+        self.assert_fails_check("report", "report Project is other-site, expected site-dev")
         self.publish_report(project="site-dev")
         result = self.preflight()
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("[pass] report project: report Project is site-dev", result.stdout)
+        self.assertIn("[pass] report: Complete coverage for site-dev", result.stdout)
 
     def test_fetch_refreshes_origin_refs_before_checking(self):
         self.publish_report()
@@ -207,132 +235,3 @@ class PreflightTests(unittest.TestCase):
         result = self.preflight(report="docs/session-memory/2026-10-04-builder.md")
         self.assertEqual(result.returncode, 2)
         self.assertIn("docs/test-reports", result.stderr)
-
-
-PLAN_PATH = "docs/implementation-plans/2026-10-05-09-00-site-dev-workflow-only.md"
-NO_RUNTIME_REASON = "Only .github/workflows changes; the application is untouched."
-
-
-class NoRuntimePreflightTests(unittest.TestCase):
-    """A change with nothing runnable records why in its published plan instead of a report."""
-
-    setUp = PreflightTests.setUp
-    publish_report = PreflightTests.publish_report
-
-    def publish_plan(self, *, project="site-dev", reason=NO_RUNTIME_REASON):
-        reason_line = f"- **Runtime proof not applicable:** {reason}\n" if reason is not None else ""
-        plan_text = (
-            "# Workflow-only change\n\n## Document Status\nin-progress\n\n## Test Plan\n"
-            f"{reason_line}- Contract test covers the workflow.\n\n## Project\n{project}\n"
-        )
-        commit_file(self.builder, PLAN_PATH, plan_text, "Plan")
-        mark_published(self.builder)
-
-    def preflight_without_runtime(self, plan=PLAN_PATH):
-        return subprocess.run([sys.executable, "-B", str(SCRIPT), "--spoke", "site-dev", "--path", str(self.spoke),
-                               "--no-runtime-plan", plan, "--root", str(self.builder)],
-                              capture_output=True, text=True, encoding="utf-8", timeout=30)
-
-    def test_published_plan_reason_replaces_the_report(self):
-        self.publish_plan()
-
-        result = self.preflight_without_runtime()
-
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("[pass] no-runtime plan:", result.stdout)
-        self.assertIn(f"Runtime proof not applicable: {NO_RUNTIME_REASON}", result.stdout)
-        self.assertIn(f"https://github.com/example/builder/blob/main/{PLAN_PATH}", result.stdout)
-
-    def test_plan_without_a_reason_is_refused(self):
-        self.publish_plan(reason=None)
-
-        result = self.preflight_without_runtime()
-
-        self.assertEqual(result.returncode, 1)
-        self.assertRegex(result.stdout, r"\[FAIL\] no-runtime plan: .*Runtime proof not applicable")
-
-    def test_unpublished_or_foreign_plan_is_refused(self):
-        self.publish_plan()
-        with (self.builder / PLAN_PATH).open("a", encoding="utf-8") as plan_file:
-            plan_file.write("Unpublished edit.\n")
-        self.assertRegex(self.preflight_without_runtime().stdout, r"\[FAIL\] no-runtime plan published: .*differs")
-
-        self.publish_plan(project="other-site")
-        self.assertRegex(self.preflight_without_runtime().stdout,
-                         r"\[FAIL\] no-runtime plan: .*Project is other-site, not spoke site-dev")
-
-    def test_report_and_no_runtime_plan_are_exclusive(self):
-        self.publish_plan()
-        self.publish_report()
-
-        result = subprocess.run([sys.executable, "-B", str(SCRIPT), "--spoke", "site-dev", "--path", str(self.spoke),
-                                 "--report", REPORT_PATH, "--no-runtime-plan", PLAN_PATH, "--root", str(self.builder)],
-                                capture_output=True, text=True, encoding="utf-8", timeout=30)
-
-        self.assertEqual(result.returncode, 2)
-
-
-class ReportPlanCoveragePreflightTests(unittest.TestCase):
-    setUp = PreflightTests.setUp
-    preflight = PreflightTests.preflight
-
-    def publish_living_plan(self, *, project="site-dev"):
-        plan_text = (
-            "# Footer change\n\n"
-            "## Status of Change\nin-progress\n\n"
-            "## Requirements\n- AC-1: Footer renders.\n- AC-2: Missing page returns 404.\n\n"
-            f"## Project\n{project}\n\n"
-            "## Plan Format\ntask-contract-v3\n"
-        )
-        commit_file(self.builder, PLAN_PATH, plan_text, "Plan")
-        mark_published(self.builder)
-
-    def publish_report_with_cases(self, test_cases):
-        sample_text = SAMPLE_REPORT.read_text(encoding="utf-8")
-        status_section = sample_text.split("## Document Status", 1)[1].split("##", 1)[0]
-        report_text = sample_text.replace(status_section, "\ncomplete\n\n## Project\nsite-dev\n\n", 1)
-        report_text = with_passing_cases(report_text, test_cases)
-        commit_file(self.builder, REPORT_PATH, with_candidate(report_text, self.candidate), "Report")
-        mark_published(self.builder)
-
-    def test_preflight_with_plan_passes_when_report_covers_all_criteria(self):
-        self.publish_living_plan()
-        self.publish_report_with_cases("1. **Footer [AC-1]:** renders.\n2. **Missing page [AC-2]:** 404.")
-
-        result = self.preflight("--plan", PLAN_PATH)
-
-        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        self.assertIn("[pass] report covers plan:", result.stdout)
-
-    def test_preflight_with_plan_fails_when_criterion_is_missing(self):
-        self.publish_living_plan()
-        self.publish_report_with_cases("1. **Footer [AC-1]:** renders.")
-
-        result = self.preflight("--plan", PLAN_PATH)
-
-        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
-        self.assertRegex(result.stdout, r"\[FAIL\] report covers plan: .*missing coverage for AC-2")
-
-    def test_preflight_with_plan_rejects_foreign_project_and_bad_flag_combinations(self):
-        self.publish_living_plan(project="other-site")
-        self.publish_report_with_cases("1. **Footer [AC-1, AC-2]:** renders.")
-
-        foreign = self.preflight("--plan", PLAN_PATH)
-        self.assertEqual(foreign.returncode, 1, foreign.stdout + foreign.stderr)
-        self.assertRegex(foreign.stdout, r"\[FAIL\] report covers plan: .*other-site, not spoke site-dev")
-
-        bad_path = self.preflight("--plan", "docs/test-reports/not-a-plan.md")
-        self.assertEqual(bad_path.returncode, 2)
-        self.assertIn("--plan must be a dated plan", bad_path.stderr)
-
-        combined = subprocess.run(
-            [sys.executable, "-B", str(SCRIPT), "--spoke", "site-dev", "--path", str(self.spoke),
-             "--no-runtime-plan", PLAN_PATH, "--plan", PLAN_PATH, "--root", str(self.builder)],
-            capture_output=True, text=True, encoding="utf-8", timeout=30,
-        )
-        self.assertEqual(combined.returncode, 2)
-        self.assertIn("--plan cannot be combined with --no-runtime-plan", combined.stderr)
-
-
-if __name__ == "__main__":
-    unittest.main()

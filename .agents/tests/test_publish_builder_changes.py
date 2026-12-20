@@ -7,6 +7,8 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+
+from spec_fixture import reviewed_spec
 from unittest.mock import patch
 
 
@@ -45,7 +47,8 @@ class CommitPushBehaviorTests(unittest.TestCase):
         subprocess.run(["git", "init", "--bare", str(self.remote)], check=True, capture_output=True)
         self.git("remote", "add", "origin", str(self.remote))
         (self.root / "baseline.md").write_text("baseline\n", encoding="utf-8")
-        self.git("add", "baseline.md")
+        (self.root / "spokes.json").write_text('{"spokes":[]}', encoding="utf-8")
+        self.git("add", "baseline.md", "spokes.json")
         self.git("commit", "-m", "Baseline")
         self.git("push", "-u", "origin", "main")
         self.module = load_module()
@@ -73,7 +76,7 @@ class CommitPushBehaviorTests(unittest.TestCase):
     def test_commits_only_selected_literal_file(self) -> None:
         for name in ("chosen[1].md", "chosen1.md", "unrelated.md"):
             (self.root / name).write_text(name, encoding="utf-8")
-        result = self.invoke("--message", "Selected", "--path", "chosen[1].md")
+        result = self.invoke("--commit-only", "--message", "Selected", "--path", "chosen[1].md")
         self.assertEqual(result, 0, self.output)
         self.assertEqual(self.git("diff-tree", "--no-commit-id", "--name-only", "-r", "HEAD"), "chosen[1].md")
         self.assertIn("?? unrelated.md", self.git("status", "--short"))
@@ -84,7 +87,7 @@ class CommitPushBehaviorTests(unittest.TestCase):
         (self.root / "unrelated.md").write_text("unrelated", encoding="utf-8")
         self.git("add", "unrelated.md")
         before = self.git("write-tree")
-        self.assertNotEqual(self.invoke("--message", "Selected", "--path", "chosen.md"), 0)
+        self.assertNotEqual(self.invoke("--commit-only", "--message", "Selected", "--path", "chosen.md"), 0)
         self.assertEqual(self.git("write-tree"), before)
         self.assertEqual(self.git("log", "-1", "--format=%s"), "Baseline")
 
@@ -144,21 +147,21 @@ class CommitPushBehaviorTests(unittest.TestCase):
 
     def test_selected_deletion_is_committed(self) -> None:
         (self.root / "baseline.md").unlink()
-        self.assertEqual(self.invoke("--message", "Delete selected", "--path", "baseline.md"), 0)
-        self.assertEqual(self.git("ls-tree", "--name-only", "HEAD"), "")
+        self.assertEqual(self.invoke("--commit-only", "--message", "Delete selected", "--path", "baseline.md"), 0)
+        self.assertEqual(self.git("ls-tree", "--name-only", "HEAD"), "spokes.json")
 
     def test_staged_rename_is_committed(self) -> None:
         self.git("mv", "baseline.md", "renamed.md")
-        result = self.invoke("--message", "Rename selected", "--path", "baseline.md", "--path", "renamed.md")
+        result = self.invoke("--commit-only", "--message", "Rename selected", "--path", "baseline.md", "--path", "renamed.md")
         self.assertEqual(result, 0, self.output)
         self.assertEqual(self.git("diff-tree", "--no-commit-id", "--name-status", "--no-renames", "-r", "HEAD"), "D\tbaseline.md\nA\trenamed.md")
         self.assertEqual(self.git("status", "--short"), "")
 
     def test_staged_removal_is_committed(self) -> None:
         self.git("rm", "-q", "baseline.md")
-        result = self.invoke("--message", "Remove selected", "--path", "baseline.md")
+        result = self.invoke("--commit-only", "--message", "Remove selected", "--path", "baseline.md")
         self.assertEqual(result, 0, self.output)
-        self.assertEqual(self.git("ls-tree", "--name-only", "HEAD"), "")
+        self.assertEqual(self.git("ls-tree", "--name-only", "HEAD"), "spokes.json")
 
     def test_dry_run_with_staged_deletion_changes_nothing(self) -> None:
         self.git("mv", "baseline.md", "renamed.md")
@@ -167,12 +170,48 @@ class CommitPushBehaviorTests(unittest.TestCase):
         self.assertEqual(result, 0, self.output)
         self.assertEqual((self.git("write-tree"), self.git("rev-parse", "HEAD"), self.git("ls-remote", "origin", "refs/heads/main")), before)
 
+    def prepare_candidate(self):
+        (self.root / "chosen.md").write_text("selected", encoding="utf-8")
+        self.assertEqual(self.invoke("--commit-only", "--message", "Local", "--path", "chosen.md"), 0)
+        spec = "docs/specs/2026-12-20-09-00-builder-footer.md"
+        path = self.root / spec
+        path.parent.mkdir(parents=True)
+        path.write_text(reviewed_spec(self.git("rev-parse", "HEAD"), project="builder", mode="native | Text only."), encoding="utf-8")
+        return spec
+
+    def test_missing_spec_blocks_both_publication_routes(self):
+        (self.root / "chosen.md").write_text("selected", encoding="utf-8")
+        self.assertNotEqual(self.invoke("--message", "Missing", "--path", "chosen.md"), 0)
+        self.assertIn("completed Builder spec", self.output)
+        self.assertNotEqual(self.invoke("--push-only"), 0)
+        self.assertEqual(self.git("rev-parse", "origin/main"), self.git("rev-parse", "HEAD~1"))
+
+    def test_stale_candidate_cannot_be_published(self):
+        spec = self.prepare_candidate()
+        (self.root / "chosen.md").write_text("later", encoding="utf-8")
+        self.assertNotEqual(self.invoke("--message", "Stale", "--path", spec, "--path", "chosen.md"), 0)
+        self.assertIn("differs from the verified candidate", self.output)
+
+    def test_runtime_spec_requires_the_local_report_on_retry_too(self):
+        spec = self.prepare_candidate()
+        text = reviewed_spec(self.git("rev-parse", "HEAD"), project="builder")
+        (self.root / spec).write_text(text, encoding="utf-8")
+        self.assertNotEqual(self.invoke("--message", "Missing proof", "--path", spec), 0)
+        self.assertIn("requires --report", self.output)
+        self.assertNotEqual(self.invoke("--push-only"), 0)
+        self.assertIn("requires --report", self.output)
+
+    def test_publish_verified_change(self):
+        spec = self.prepare_candidate()
+        self.assertEqual(self.invoke("--message", "Verified", "--path", spec), 0, self.output)
+        self.assertEqual(self.git("rev-parse", "origin/main"), self.git("rev-parse", "HEAD"))
+
     def test_push_only_recovers_committed_change_after_failed_push(self) -> None:
         subprocess.run(["git", "--git-dir", str(self.remote), "config", "receive.denyCurrentBranch", "refuse"], check=True)
         subprocess.run(["git", "--git-dir", str(self.remote), "config", "core.bare", "false"], check=True)
         subprocess.run(["git", "--git-dir", str(self.remote), "symbolic-ref", "HEAD", "refs/heads/main"], check=True)
-        (self.root / "chosen.md").write_text("selected", encoding="utf-8")
-        self.assertNotEqual(self.invoke("--message", "Recoverable", "--path", "chosen.md"), 0)
+        spec = self.prepare_candidate()
+        self.assertNotEqual(self.invoke("--message", "Recoverable", "--path", spec), 0)
         committed = self.git("rev-parse", "HEAD")
         self.assertEqual(self.git("log", "-1", "--format=%s"), "Recoverable")
         self.assertEqual(self.git("status", "--short"), "")

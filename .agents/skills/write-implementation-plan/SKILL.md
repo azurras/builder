@@ -1,47 +1,49 @@
 ---
 name: write-implementation-plan
-description: Create, update, review or validate a Builder implementation plan. Define the problem, requirements and task instructions. Record verification, decisions and the outcome.
+description: Define or review the authoritative change spec and maintain a separate local implementation plan. Validate historical plans when requested.
 ---
 
-# Write Implementation Plan
+# Write a change spec and plan the work
 
-Fast-track work uses the inline scope in deliver-change. For full-loop work keep one plan for each change that needs a plan under AGENTS.md. Reuse an existing plan when its goals cover the request. Use the [Simplified Technical English skill](../write-simplified-technical-english/SKILL.md) for plans and reviews.
+Use [Simplified Technical English](../write-simplified-technical-english/SKILL.md). Both delivery tracks require one spec. Scale the detail to the risk. A short sentence can fill a section. The agent owns the implementation plan and may change its sequence without changing the agreement.
 
-## Write a new plan
+## Change spec
 
-Start with one descriptive H1. Name the result, for example, `# Preserve Unicode in published report comparisons`. Use each of the following H2 headings once. The names and spaces matter.
+Create `docs/specs/YYYY-MM-DD-HH-MM-project-title.md` in Builder using local time and the registered slug. Resume the same file across sessions. Start with one descriptive H1 and use each H2 below once. Write plain rows separated by literal pipes, one row per line without table headers or outer pipes.
 
-| Heading | What to write |
+| Section | Required content |
 |---|---|
-| Status of Change | Write one bare status value. Choose `draft`, `ready-for-review`, `ready-for-execution`, `in-progress`, `blocked` or `complete`. |
-| Overview | In one or two sentences, state who needs the change and what they will be able to do. |
-| Problem | Describe the current behavior, the conditions that cause it and its effect. Cite the observation that supports it. |
-| Goals | List the intended outcomes. Link each goal to its requirement IDs. |
-| Non Goals | Name nearby work that the request excludes. Give the reason for each exclusion. |
-| Requirements | Assign consecutive IDs from `AC-1`. For each ID, state an observable condition for acceptance. Include the authorized delivery boundary. |
-| Design | Describe how the proposed change meets the requirements. Identify the affected components, their interactions and failure behavior. |
-| Decisions | Record each material choice, its reason and the alternatives considered. Identify the source of a scope decision. |
-| Open Questions | For each unresolved question, name who can answer it and which task depends on the answer. Write `None.` when all are resolved. |
-| Verification | For each requirement ID, name the check, input and expected result. Include native checks and applicable local runtime proof. |
-| Implementation Notes | Start with `No entries yet.` Append dated entries for discoveries, deviations and corrections. Each entry needs Change, Reason and Impact. |
-| References | Link the request, relevant records and inspected sources. Identify the revision when the source can change. |
-| Tasks Instructions | Write ordered `### Task N - Title` entries. For each task, give executable steps, the inspected targets and the check that proves completion. |
-| Branch | Identify the repository, working branch and inspected base revision. |
-| Assumptions | Name conditions the design relies on. State how to check each assumption that could change the plan. |
-| Expected Changes | Identify each file or area and the change the reviewer should expect there. |
-| Rollback or Recovery | Give the steps to restore service or complete interrupted work. Include data handling and the check that confirms recovery. |
-| Risks | For each credible failure, describe the consequence and how to detect or reduce it. |
-| Outcome | Start with `Pending.` At closure, record the actual result and evidence for every requirement ID. Identify any remaining work. |
-| Project | Write one registered project slug from `spokes.json`, or `builder` for hub work. New records require an active project. |
-| Plan Format | Write the bare value `task-contract-v3`. Preserve the original format when you update an older plan. |
+| Project | Active Builder project slug. |
+| Status | draft, reviewed, blocked, verified or complete. |
+| Problem | Who is affected, under what conditions and the evidence. |
+| Intended Outcome | Observable user benefit. |
+| Goals | Outcomes and the requirement IDs that deliver them. |
+| Non-goals | Exclusions and why they are outside scope. |
+| Current Behavior | Inspected baseline, revision and reproduction. |
+| Proposed Behavior | Expected behavior on success and failure. |
+| Requirements | Consecutive rows like `R-1 \| The footer remains visible.` Include the delivery boundary. |
+| Acceptance Criteria | Consecutive testable rows like `AC-1 \| R-1 \| The footer is visible at 320 px.` Cover every requirement. |
+| Constraints | Compatibility, cost, authority and data boundaries. |
+| Design Decisions | Material choices, alternatives, assumptions, dependencies and reasons. Leave working steps local. |
+| Risks | Failure modes, detection, mitigation and recovery. |
+| Verification Strategy | For every AC write a row like `AC-1 \| At 320 px check that the full label fits.` Include negative paths and native checks. |
+| Proof Mode | `runtime` for runnable changes. Otherwise `native \| concrete reason nothing runs`. |
+| Regression Protection | Repeatable checks, including the failing case that prompted a fix. |
+| Open Questions | Decision owner and blocked work, or `None.` when resolved. |
+| Revision History | Initial authority. Append prior fingerprint, changed obligations, reason, authority and impact for every amendment. |
+| Review | After independent review write `reviewer \| fingerprint`. |
+| Candidate | Full verified commit SHA. |
+| Completion Evidence | One row per criterion like `AC-1 \| PASS \| At 320 px the label fit in 286 px.` Name actual checks and observations. |
+| Outcome | Result, implementation and verification reviewers, gaps, recovery or follow-up, merge and deployment readback where applicable. |
 
-Inspect the targets and validate the draft. At the [independent plan review step](../deliver-change/SKILL.md#3-independent-plan-review), send it to a reviewer who did not write it. Correct blockers and repeat review until the reviewer reports `ready` with zero blockers on the current plan. Then mark it `ready-for-execution` and publish it. For delivery, [confirm scope](../deliver-change/SKILL.md#5-confirm-scope) and continue authorized development automatically. For application changes, plan to run the local candidate and publish its test report before the PR, including a draft PR.
+Use `Pending.` for Review, Candidate, Completion Evidence and Outcome until available. Run `python .agents/skills/deliver-change/scripts/check_spec.py <spec>` before review. Give the reviewer the exact draft and fingerprint, request, baseline and private plan. Check that all goals map to obligations, criteria are measurable, constraints hold and proposed checks can disprove the claim. Require a ready verdict with zero blockers. Enter the reviewer and fingerprint, set reviewed, validate again and retain a copy outside the checkout.
 
-## Choose the mode
+A fingerprint detects edits. It cannot authenticate a reviewer or decide whether wording is weaker. Compare against the original request and retained reviewed copy with `--previous <copy>` at each review and before publication. Never reset the baseline to hide a change. Preserve prior IDs. Obtain authority for scope changes, record amendments, return to draft, review again and rerun affected checks. Keep failures visible and use blocked when delivery cannot continue. Verified means the local candidate passed. Complete means the evidence and delivery record are ready for final publication. Only remote readback establishes delivery.
 
-- **Plan.** Follow the [authoring and save instructions](references/plan.md). Use the [completed example](references/example.md) to see how requirements connect to tasks, checks and evidence.
-- **Update.** Follow the [update instructions](references/update.md) when work starts, evidence changes the plan, or the work ends. Link the plan from dated session memory.
-- **Review.** Apply the [readiness criteria](references/review.md). Return findings for the requested revision.
-- **Validate.** Run the [structural checks](references/validation.md) for the plan's format.
+## Internal implementation plan
 
-Review and validation requests authorize inspection. A planning-only request ends at the published plan. Use the [phase finalizer](../publish-builder-changes/references/phase-finalization.md) for the applicable publication checkpoint.
+Keep a working checklist outside tracked files. Identify the base revision, inspected files and callers, Before-Edit Brief, sequence, dependencies, checks per criterion and rollback steps. Update it as findings change. Reconstruct from the spec and checkout on resume. Never expand scope through the checklist. For planning-only requests return the requested draft or plan and stop. Publish only on explicit request.
+
+## Historical records
+
+The [previous format](references/plan.md), [updates](references/update.md), [reviews](references/review.md) and [validation](references/validation.md) apply to historical records only. Preserve them in place. When resuming old implementation work, carry its obligations and links into a reviewed spec before new edits.

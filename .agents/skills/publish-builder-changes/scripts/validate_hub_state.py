@@ -16,6 +16,7 @@ import sys
 LIB = Path(__file__).resolve().parents[3] / "lib"
 sys.path.insert(0, str(LIB))
 
+from change_spec import validate_spec
 from artifact_quality import project_of, validate_implementation_plan_text, validate_test_report_text
 from project_memory import PROJECT_LINE_RE
 from builder_hub import list_markdown, markdown_links, parse_dated_file, read_text
@@ -35,7 +36,7 @@ LEGACY_PLAN_NAMES = frozenset({
 })
 
 
-ARTIFACT_DIRS = ("docs/session-memory", "docs/implementation-plans", "docs/test-reports")
+ARTIFACT_DIRS = ("docs/specs", "docs/session-memory", "docs/implementation-plans", "docs/test-reports")
 INDEX_FILES = tuple(f"{directory}/index.md" for directory in ARTIFACT_DIRS)
 SPECIAL_DOC_NAMES = {"index.md"}
 
@@ -214,7 +215,8 @@ def validate_schemas(root: Path, previous: dict[str, str], projects: dict[str, P
         rules.update(source.read_bytes())
     current = {}
     reused = 0
-    for directory, validate in (("docs/implementation-plans", validate_implementation_plan_text),
+    for directory, validate in (("docs/specs", validate_spec),
+                                ("docs/implementation-plans", validate_implementation_plan_text),
                                 ("docs/test-reports", validate_test_report_text)):
         for path in list_markdown(root, directory):
             if path.name == "index.md":

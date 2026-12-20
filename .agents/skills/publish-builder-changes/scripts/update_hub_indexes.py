@@ -16,6 +16,7 @@ from project_memory import PROJECT_LINE_RE
 
 
 INDEX_TARGETS = {
+    "docs/specs": "Change Specifications",
     "docs/implementation-plans": "Implementation Plans",
     "docs/test-reports": "Test Reports",
     "docs/session-memory": "Session Memory",

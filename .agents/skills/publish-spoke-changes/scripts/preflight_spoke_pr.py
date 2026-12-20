@@ -1,31 +1,19 @@
 #!/usr/bin/env python3
-"""Check that a spoke branch is ready to become a pull request backed by published runtime evidence,
-or by a published plan that records why runtime proof does not apply.
-
-It never writes, pushes or calls GitHub. Pass --fetch to fetch origin in the spoke and Builder first, so
-the origin/<branch> refs it reads are current; without it, the checks read the refs as they are.
-"""
+"""Verify a spoke candidate against its reviewed spec and local evidence before a PR."""
 import argparse
 from dataclasses import dataclass
 import os
 from pathlib import Path, PurePosixPath
-import re
 import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
-from artifact_quality import (compact_criteria, markdown_section_headings, markdown_sections,
-                              plan_acceptance_criteria_of, project_of, validate_case_coverage,
-                              validate_test_report_text)
-from spoke_registry import Spoke, find_spoke, normalize_remote, resolve_spoke_location
+from artifact_quality import markdown_sections
+from change_spec import branch_revision, contract_id, report_errors, validate_spec
+from spoke_registry import Spoke, find_spoke, resolve_spoke_location
 from spoke_state import git, origin_mismatch
 
 REPORT_FOLDER = PurePosixPath("docs/test-reports")
-PLAN_FOLDER = PurePosixPath("docs/implementation-plans")
-NO_RUNTIME_REASON_RE = re.compile(r"\*\*Runtime proof not applicable:\*\*[ \t]*(?P<reason>\S[^\n]*)")
-BUILDER_PUBLISHED_REF = "origin/main"
-SHORT_SHA_LENGTH = 7
-BRANCH_LINE = re.compile(r"`[^`\r\n]+` at (?:candidate )?`([0-9a-f]{7,64})`")
 GIT_FAILURES = (ValueError, OSError, subprocess.TimeoutExpired)
 FETCH_TIMEOUT_SECONDS = 300
 
@@ -80,127 +68,30 @@ def check_commits_ahead(spoke: Spoke, checkout: Path) -> Check:
 
 def builder_report_path_of(raw_report: str) -> PurePosixPath:
     report_path = PurePosixPath(raw_report.replace("\\", "/"))
-    if report_path.parent != REPORT_FOLDER or report_path.suffix != ".md" or report_path.name == "index.md":
-        raise ValueError(f"--report must be a dated report under {REPORT_FOLDER}, relative to the Builder root")
+    if report_path.parent not in {REPORT_FOLDER, PurePosixPath(".git/builder-evidence")} or report_path.suffix != ".md" or report_path.name == "index.md":
+        raise ValueError(f"--report must be a report under .git/builder-evidence or {REPORT_FOLDER}, relative to the Builder root")
     return report_path
 
 
-def check_report_project(spoke: Spoke, report_text: str) -> Check:
-    report_project = project_of(report_text)
-    if report_project is None:
-        return Check("report project", True, "report predates the Project section")
-    return Check("report project", report_project == spoke.slug,
-                 f"report Project is {report_project}" if report_project == spoke.slug
-                 else f"report Project is {report_project}, not spoke {spoke.slug}")
-
-
-def branch_revision(report: str) -> str | None:
-    headings = [match["heading"].strip() for match in markdown_section_headings(report)]
-    if headings.count("Branch") != 1:
-        return None
-    identity = BRANCH_LINE.fullmatch(markdown_sections(report)["Branch"])
-    return identity.group(1) if identity else None
-
-
-def check_report(builder_root: Path, spoke: Spoke, report_path: PurePosixPath, candidate_commit: str) -> list[Check]:
-    report_file = builder_root / report_path
-    try:
-        report_text = report_file.read_text(encoding="utf-8")
-    except OSError as error:
-        return [Check("report", False, f"cannot read {report_path}: {error}")]
-    report_errors = validate_test_report_text(report_text, report_file)
-    status_lines = markdown_sections(report_text).get("Document Status", "").splitlines() or [""]
-    status = status_lines[0].strip().lstrip("-* ").strip("`").lower()
-    if status != "complete":
-        report_errors.append(f"Document Status is {status or 'missing'}, not complete")
-    checks = [Check("report", not report_errors, "; ".join(report_errors) or f"{report_path} is a complete report"),
-              check_report_project(spoke, report_text)]
-    try:
-        published_text = git(builder_root, "show", f"{BUILDER_PUBLISHED_REF}:{report_path}")
-    except GIT_FAILURES:
-        published_text = None
-    if published_text is None:
-        checks.append(Check("report published", False, f"{report_path} is not on Builder {BUILDER_PUBLISHED_REF}"))
-    elif published_text.replace("\r\n", "\n").strip() != report_text.replace("\r\n", "\n").strip():
-        checks.append(Check("report published", False,
-                            f"local {report_path} differs from Builder {BUILDER_PUBLISHED_REF}; publish it first"))
-    else:
-        checks.append(Check("report published", True, f"identical on Builder {BUILDER_PUBLISHED_REF}"))
-    revision = branch_revision(report_text)
-    matches = revision is not None and candidate_commit.startswith(revision)
-    checks.append(Check("report names candidate", matches, f"report names {revision}" if matches else
-                        f"report does not name candidate {candidate_commit[:SHORT_SHA_LENGTH]} "
-                        "in one Branch section. Use `branch` at `commit`."))
-    return checks
-
-
-def builder_plan_path_of(raw_plan: str, *, flag_name: str = "--no-runtime-plan") -> PurePosixPath:
-    plan_path = PurePosixPath(raw_plan.replace("\\", "/"))
-    if plan_path.parent != PLAN_FOLDER or plan_path.suffix != ".md" or plan_path.name == "index.md":
-        raise ValueError(f"{flag_name} must be a dated plan under {PLAN_FOLDER}, relative to the Builder root")
-    return plan_path
-
-
-def check_report_covers_plan(
-    builder_root: Path,
-    spoke: Spoke,
-    report_path: PurePosixPath,
-    plan_path: PurePosixPath,
-) -> Check:
-    try:
-        plan_text = (builder_root / plan_path).read_text(encoding="utf-8")
-    except OSError as error:
-        return Check("report covers plan", False, f"cannot read {plan_path}: {error}")
-    plan_project = project_of(plan_text)
-    if plan_project is not None and plan_project != spoke.slug:
-        return Check("report covers plan", False, f"plan Project is {plan_project}, not spoke {spoke.slug}")
-    try:
-        report_text = (builder_root / report_path).read_text(encoding="utf-8")
-    except OSError as error:
-        return Check("report covers plan", False, f"cannot read {report_path}: {error}")
-    try:
-        published = git(builder_root, "show", f"{BUILDER_PUBLISHED_REF}:{plan_path}")
-    except GIT_FAILURES:
-        return Check("report covers plan", False, f"Publish {plan_path} before preflight.")
-    required = plan_acceptance_criteria_of(plan_text)
-    if required != plan_acceptance_criteria_of(published) or project_of(published) != plan_project:
-        return Check("report covers plan", False, "The project or criteria differ from the published plan.")
-    coverage_errors = validate_case_coverage(report_text, required, str(plan_path))
-    if coverage_errors:
-        return Check("report covers plan", False, "; ".join(coverage_errors))
-    return Check("report covers plan", True, f"report covers all acceptance criteria in {plan_path}")
-
-
-def no_runtime_reason_of(plan_text: str) -> str | None:
-    match = NO_RUNTIME_REASON_RE.search(plan_text)
-    return match.group("reason").strip() if match else None
-
-
-def check_no_runtime_plan(builder_root: Path, spoke: Spoke, plan_path: PurePosixPath) -> list[Check]:
-    """For a change with nothing runnable, the published plan must say why runtime proof does not apply."""
-    try:
-        plan_text = (builder_root / plan_path).read_text(encoding="utf-8")
-    except OSError as error:
-        return [Check("no-runtime plan", False, f"cannot read {plan_path}: {error}")]
-    problems = []
-    plan_project = project_of(plan_text)
-    if plan_project != spoke.slug:
-        problems.append(f"Project is {plan_project or 'missing'}, not spoke {spoke.slug}")
-    reason = no_runtime_reason_of(plan_text)
-    if not reason:
-        problems.append("plan has no '**Runtime proof not applicable:** <reason>' line")
-    checks = [Check("no-runtime plan", not problems, "; ".join(problems) or f"{plan_path}: {reason}")]
-    try:
-        published_text = git(builder_root, "show", f"{BUILDER_PUBLISHED_REF}:{plan_path}")
-    except GIT_FAILURES:
-        published_text = None
-    if published_text is None:
-        checks.append(Check("no-runtime plan published", False, f"{plan_path} is not on Builder {BUILDER_PUBLISHED_REF}"))
-    elif published_text.replace("\r\n", "\n").strip() != plan_text.replace("\r\n", "\n").strip():
-        checks.append(Check("no-runtime plan published", False,
-                            f"local {plan_path} differs from Builder {BUILDER_PUBLISHED_REF}; publish it first"))
-    else:
-        checks.append(Check("no-runtime plan published", True, f"identical on Builder {BUILDER_PUBLISHED_REF}"))
+def check_evidence(root: Path, spoke: Spoke, candidate: str, spec: str,
+                   report_path: PurePosixPath | None) -> list[Check]:
+    problems = validate_spec(spec)
+    fields = markdown_sections(spec)
+    if fields.get("Project") != spoke.slug or fields.get("Status") != "verified":
+        problems.append(f"Require a verified spec for {spoke.slug}")
+    if fields.get("Candidate") != candidate:
+        problems.append("Spec candidate differs from HEAD")
+    if problems:
+        return [Check("spec", False, "; ".join(problems))]
+    checks = [Check("spec", True, contract_id(spec))]
+    if fields["Proof Mode"] != "runtime":
+        return checks + [Check("native proof", report_path is None, fields["Proof Mode"])]
+    if report_path is None:
+        return checks + [Check("report", False, "Runtime proof requires --report")]
+    report_file = root / report_path
+    report = report_file.read_text(encoding="utf-8")
+    errors = report_errors(spec, report)
+    checks.append(Check("report", not errors, "; ".join(errors) or "Complete coverage for " + spoke.slug))
     return checks
 
 
@@ -213,31 +104,13 @@ def fetch_origin(repository: Path) -> None:
         raise ValueError(f"git fetch origin failed in {repository}: {completed.stderr.strip()}")
 
 
-def report_url_of(builder_root: Path, report_path: PurePosixPath) -> str:
-    builder_remote = normalize_remote(git(builder_root, "remote", "get-url", "origin"))
-    return f"https://{builder_remote}/blob/main/{report_path}"
-
-
-def preflight(builder_root: Path, spoke: Spoke, checkout: Path, report_path: PurePosixPath | None,
-              no_runtime_plan_path: PurePosixPath | None = None,
-              plan_path: PurePosixPath | None = None,
-              criteria_count: int | None = None) -> tuple[list[Check], str]:
+def preflight(builder_root: Path, spoke: Spoke, checkout: Path, spec: str,
+              report_path: PurePosixPath | None) -> tuple[list[Check], str]:
     checkout_check = check_checkout(spoke, checkout)
     if not checkout_check.passed:
         return [checkout_check], ""
     candidate_commit = git(checkout, "rev-parse", "HEAD")
-    if no_runtime_plan_path is not None:
-        evidence_checks = check_no_runtime_plan(builder_root, spoke, no_runtime_plan_path)
-    else:
-        evidence_checks = check_report(builder_root, spoke, report_path, candidate_commit)
-        if plan_path is not None:
-            evidence_checks.append(check_report_covers_plan(builder_root, spoke, report_path, plan_path))
-        elif criteria_count is not None:
-            report = (builder_root / report_path).read_text(encoding="utf-8")
-            errors = validate_case_coverage(report, compact_criteria(criteria_count))
-            evidence_checks.append(Check("compact coverage", not errors, "; ".join(errors) or "all criteria passed"))
-        else:
-            raise ValueError("Use --plan or --criteria-count with --report.")
+    evidence_checks = check_evidence(builder_root, spoke, candidate_commit, spec, report_path)
     checks = [checkout_check, check_branch(spoke, checkout), check_tracked_changes(checkout),
               check_commits_ahead(spoke, checkout), *evidence_checks]
     return checks, candidate_commit
@@ -247,35 +120,23 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spoke", required=True, help="Registered spoke slug from spokes.json")
     parser.add_argument("--path", type=Path, help="Spoke checkout or linked worktree; defaults to the resolved spoke")
-    evidence = parser.add_mutually_exclusive_group(required=True)
-    evidence.add_argument("--report", help="Builder test report, e.g. docs/test-reports/<date>-<title>.md")
-    evidence.add_argument("--no-runtime-plan",
-                          help="Published Builder plan whose '**Runtime proof not applicable:** <reason>' line explains "
-                               "why the change has nothing runnable, e.g. a workflow-only or docs-only change")
-    scope = parser.add_mutually_exclusive_group()
-    scope.add_argument("--plan", help="Published plan whose criteria the report must cover")
-    scope.add_argument("--criteria-count", type=int, help="Fast track only. Check AC-1 through AC-N")
+    parser.add_argument("--spec", required=True, type=Path, help="Reviewed local spec relative to Builder")
+    parser.add_argument("--report", help="Local runtime report under .git/builder-evidence")
     parser.add_argument("--root", default=".", help="Builder root containing spokes.json")
     parser.add_argument("--fetch", action="store_true", help="Fetch origin in the spoke and Builder before checking")
     args = parser.parse_args()
-    if args.plan and args.no_runtime_plan:
-        print("--plan cannot be combined with --no-runtime-plan", file=sys.stderr)
-        return 2
-    if args.report and not args.plan and args.criteria_count is None:
-        parser.error("--report requires --plan or --criteria-count")
-    if args.criteria_count is not None and (not args.report or not 1 <= args.criteria_count <= 1000):
-        parser.error("--criteria-count requires --report and an integer from 1 to 1000")
     builder_root = Path(args.root).expanduser().resolve()
     try:
         report_path = builder_report_path_of(args.report) if args.report else None
-        no_runtime_plan_path = builder_plan_path_of(args.no_runtime_plan) if args.no_runtime_plan else None
-        plan_path = builder_plan_path_of(args.plan, flag_name="--plan") if args.plan else None
+        if args.spec.parent != Path("docs/specs") or args.spec.suffix != ".md":
+            parser.error("--spec must name a file under docs/specs")
+        spec = (builder_root / args.spec).read_text(encoding="utf-8")
         spoke = find_spoke(builder_root, args.spoke)
         checkout = args.path.expanduser().resolve() if args.path else resolve_spoke_location(builder_root, spoke).path
         if args.fetch:
             fetch_origin(checkout)
             fetch_origin(builder_root)
-        checks, candidate_commit = preflight(builder_root, spoke, checkout, report_path, no_runtime_plan_path, plan_path, args.criteria_count)
+        checks, candidate_commit = preflight(builder_root, spoke, checkout, spec, report_path)
     except GIT_FAILURES as error:
         print(str(error), file=sys.stderr)
         return 2
@@ -284,15 +145,9 @@ def main() -> int:
     if not all(check.passed for check in checks):
         print("Preflight failed; do not push or open the pull request until every check passes.")
         return 1
-    if no_runtime_plan_path is not None:
-        reason = no_runtime_reason_of((builder_root / no_runtime_plan_path).read_text(encoding="utf-8"))
-        print(f"\nCandidate {candidate_commit} is ready. Add to the pull request body:\n\n"
-              f"## Local Verification\nRuntime proof not applicable: {reason} "
-              f"({report_url_of(builder_root, no_runtime_plan_path)})")
-        return 0
-    print(f"\nCandidate {candidate_commit} is ready. Add to the pull request body:\n\n"
-          f"## Local Verification\nRuntime report for candidate `{candidate_commit[:SHORT_SHA_LENGTH]}`: "
-          f"{report_url_of(builder_root, report_path)}")
+    print(f"Candidate {candidate_commit} is ready. Include this evidence in the pull request:")
+    print(f"## Local Verification\nSpec {contract_id(spec)} at {candidate_commit}")
+    print(markdown_sections(spec)["Completion Evidence"])
     return 0
 
 

@@ -17,7 +17,8 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
-from artifact_quality import compact_criteria, plan_acceptance_criteria_of, project_of, validate_case_coverage
+from change_spec import contract_id, criteria_of, validate_spec
+from artifact_quality import markdown_sections, compact_criteria, plan_acceptance_criteria_of, project_of, validate_case_coverage
 from runtime_evidence import (EvidenceState, RecordedCase, append_case, fenced, parse_criteria,
                               read_cases, record_command, record_http)
 
@@ -152,6 +153,7 @@ def main() -> int:
     render_parser.add_argument("--env", action="append", default=[], help="Setting=value row; repeatable")
     render_parser.add_argument("--cleanup", default="Cleanup not recorded.")
     scope = render_parser.add_mutually_exclusive_group()
+    scope.add_argument("--spec", type=Path, help="Check the reviewed change spec")
     scope.add_argument("--plan", type=Path, help="Check coverage before emitting a planned report")
     scope.add_argument("--criteria-count", type=int, help="Check compact AC-1 through AC-N coverage")
     args = parser.parse_args()
@@ -166,8 +168,15 @@ def main() -> int:
             cases = read_cases(args.evidence)
             report = render_report(cases, title=args.title, story=args.story, branch=args.branch,
                                    project=args.project, environment=args.env, cleanup=args.cleanup)
-            if args.plan or args.criteria_count is not None:
-                if args.plan:
+            if args.spec or args.plan or args.criteria_count is not None:
+                if args.spec:
+                    spec = args.spec.read_text(encoding="utf-8")
+                    problems = validate_spec(spec)
+                    if problems or project_of(spec) != args.project or markdown_sections(spec)["Status"] == "draft":
+                        raise ValueError("; ".join(problems) or "Use a reviewed spec for this project.")
+                    required = criteria_of(spec)
+                    report = report.replace("\n## Evidence\n", f"\n## Evidence\nSpec {contract_id(spec)}\n", 1)
+                elif args.plan:
                     plan = args.plan.read_text(encoding="utf-8")
                     if project_of(plan) not in (None, args.project):
                         raise ValueError("Plan project differs from the report project.")

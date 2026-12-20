@@ -134,7 +134,7 @@ class MaintenanceModeTests(unittest.TestCase):
             result = run(script, "refresh", "--root", temp)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual({p.name for p in (root / "docs").iterdir()},
-                             {"implementation-plans", "test-reports", "session-memory"})
+                             {"specs", "implementation-plans", "test-reports", "session-memory"})
             memory = root / "docs/session-memory/2099-01-01.md"
             memory.write_text("# 2099-01-01 Session Memory\n\n## 2099-01-01 09:00 - Progress\n\n**Project:** sample\n\nEvidence.\n",
                               encoding="utf-8")

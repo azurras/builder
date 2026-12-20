@@ -1,6 +1,6 @@
 interface:
   display_name: "Deliver Change"
   short_description: "Implement and deliver Builder and spoke changes"
-  default_prompt: "Use $deliver-change for implementation and delivery in Builder or a spoke. Continue authorized plan tasks one change at a time in the primary checkout. Select the route and stop at the requested outcome. Select the fast track for bounded low-risk work and the full loop for consequential changes. Apply the review and evidence rules of that track. Preserve minimized regression inputs from local checks."
+  default_prompt: "Use $deliver-change for implementation or delivery. Require a reviewed spec on both tracks, keep the plan local and publish once per repository. Preserve regression checks."
 policy:
   allow_implicit_invocation: true
