@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -68,6 +68,12 @@ None.
 - **Reason:** Every tagged pair must agree. Scoped rendering must check the recorded tags. The initial cache test also expected a different registry diagnostic. Corrected the assertion and verified the exit status.
 - **Impact:** The reviewer found 4bb5c4b1f8223504c45dbb7167ab38f0f22d2a4e ready with zero blockers against ba074b1. The native suite passed 230 tests in 19 files in 30.6 seconds with four workers. The cache only skips matching plan and report schemas. Global checks remain active.
 
+### 2026-12-20 - Verify the published candidate
+
+- **Change:** Independent reviewer /root/verification found report bf7d78e7 ready with zero blockers for 0c1f902.
+- **Reason:** The two audit failures need negative controls and a valid path through each check.
+- **Impact:** All 13 CLI cases passed. GitHub and deployment responses were simulated. Remote main at 5be5374 matched the tested helpers, instructions and reviewed report.
+
 ## References
 
 - The user accepted the preceding read-only audit on 2026-12-19.
@@ -119,7 +125,12 @@ A missing pin or an older free-form report can stop delivery. Print the required
 
 ## Outcome
 
-Pending.
+The [runtime report](../test-reports/2026-12-20-07-08-builder-simplify-verified-delivery.md) records all 13 cases.
+
+- AC-1 and AC-2 passed. The note failed coverage. A replacement head caused zero merge requests. The unchanged head caused one pinned request in simulation.
+- AC-3 passed. Qualifying Builder work uses inline criteria and one publication. Application proof remains required.
+- AC-4 passed. Four workers ran the suite. The full check validated 547 schemas in 2063 ms. Refresh reused 547 in 1188 ms. The fixture rejected an invalid edit.
+- AC-5 passed. Verified the reviewed files and report on origin/main at 5be5374. No live merge or deployment occurred.
 
 ## Project
 
