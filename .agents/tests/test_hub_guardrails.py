@@ -8,6 +8,7 @@ sys.path.insert(0, str(ROOT / ".agents/skills/publish-builder-changes/scripts"))
 from validate_hub_state import (
     validate_doc_and_skill_links,
     validate_portable_paths,
+    validate_single_root_policy,
     validate_skill_frontmatter,
     validate_skill_metadata,
 )
@@ -46,7 +47,6 @@ class HubGuardrailTests(unittest.TestCase):
     def test_doc_and_skill_links_detect_broken_targets_with_line_and_repair(self):
         self.write_valid_skill()
         self.write("AGENTS.md", "# Policy\n\nSee [ok](README.md).\n")
-        self.write("CLAUDE.md", "Import [policy](AGENTS.md).\n")
         self.write("README.md", "# Hub\n\nSee [skill](.agents/skills/demo-skill/SKILL.md).\n")
 
         valid_errors: list[str] = []
@@ -54,7 +54,6 @@ class HubGuardrailTests(unittest.TestCase):
         self.assertEqual([], valid_errors)
 
         self.write("AGENTS.md", "# Policy\n```md\n[ignored](missing.md)\n```\nSee [bad](missing.md).\n")
-        self.write("CLAUDE.md", "Broken [ref](nope.md).\n")
         self.write("README.md", "Broken [doc](gone.md).\n")
         self.write(
             ".agents/skills/demo-skill/SKILL.md",
@@ -64,14 +63,24 @@ class HubGuardrailTests(unittest.TestCase):
 
         errors: list[str] = []
         validate_doc_and_skill_links(self.root, errors)
-        self.assertEqual(5, len(errors))
+        self.assertEqual(4, len(errors))
         self.assertTrue(any("AGENTS.md:5:" in error and "broken local link missing.md" in error for error in errors))
-        self.assertTrue(any("CLAUDE.md:1:" in error and "nope.md" in error for error in errors))
         self.assertTrue(any("README.md:1:" in error and "gone.md" in error for error in errors))
         self.assertTrue(any("SKILL.md:5:" in error and "references/absent.md" in error for error in errors))
         self.assertTrue(any("guide.md:1:" in error and "other.md" in error for error in errors))
         for error in errors:
             self.assertIn("Update or remove", error)
+
+    def test_single_root_policy_rejects_reintroduced_claude_md(self):
+        ok_errors: list[str] = []
+        validate_single_root_policy(self.root, ok_errors)
+        self.assertEqual([], ok_errors)
+
+        self.write("CLAUDE.md", "@AGENTS.md\n")
+        bad_errors: list[str] = []
+        validate_single_root_policy(self.root, bad_errors)
+        self.assertEqual(1, len(bad_errors))
+        self.assertIn("Remove CLAUDE.md", bad_errors[0])
 
     def test_skill_frontmatter_and_openai_metadata_enforce_alignment(self):
         self.write_valid_skill("demo-skill")

@@ -29,7 +29,7 @@ Register a new spoke in [spokes.json](spokes.json) with `manage_spoke_repositori
 
 ## Agents
 
-[AGENTS.md](AGENTS.md) is the shared policy: Codex and ChatGPT read it directly, and Claude Code imports it through [CLAUDE.md](CLAUDE.md). Skills live in one folder, `.agents/skills`. `.claude/skills` is a symlink to it, so both agents read the same files; the hub check (`publish-builder-changes/scripts/check_hub.py`) reports a checkout where the link is missing.
+[AGENTS.md](AGENTS.md) is the single shared policy file read directly by Claude Code, Codex, Cursor, ChatGPT and Antigravity. Skills live in one folder, `.agents/skills`. `.claude/skills` is a symlink to it, so Claude Code and other agents read the same files; the hub check (`publish-builder-changes/scripts/check_hub.py`) reports a checkout where the link is missing.
 
 ## Documents
 

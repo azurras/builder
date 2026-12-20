@@ -249,7 +249,7 @@ class SkillDiscoveryTests(unittest.TestCase):
         claude_skills = ROOT / ".claude/skills"
         self.assertTrue(claude_skills.is_symlink(), "Enable symlinks (see README) and re-checkout .claude/skills")
         self.assertEqual(claude_skills.resolve(), SKILLS.resolve())
-        self.assertIn("@AGENTS.md", (ROOT / "CLAUDE.md").read_text(encoding="utf-8"))
+        self.assertFalse((ROOT / "CLAUDE.md").exists())
 
     def test_validation_rejects_claude_skills_that_are_not_the_shared_link(self):
         validate = SKILLS / "publish-builder-changes/scripts/validate_hub_state.py"

@@ -2,7 +2,7 @@
 
 Builder is the workflow hub. Prefer its checked-in helpers; shared Python code lives in .agents/lib. Keep skill entrypoints, references and metadata aligned.
 
-These instructions are shared by every agent: Codex and ChatGPT read this file directly and Claude Code imports it through CLAUDE.md. Skills live in exactly one folder, .agents/skills (Codex metadata in agents/openai.yaml). .claude/skills is a tracked symlink to that same folder so Claude Code reads the same files; never copy, generate or edit skills anywhere else. Never hard-code machine-specific paths in tracked files; resolve locations from the Builder root, Git, the spoke registry or per-machine ignored configuration. Run helpers from the Builder root with python, or python3 where python is unavailable.
+These instructions are shared by every agent: Claude Code, Codex, Cursor, ChatGPT and Antigravity read AGENTS.md directly. Skills live in exactly one folder, .agents/skills (Codex metadata in agents/openai.yaml). .claude/skills is a tracked symlink to that same folder so Claude Code reads the same files; never copy, generate or edit skills anywhere else. Never hard-code machine-specific paths in tracked files; resolve locations from the Builder root, Git, the spoke registry or per-machine ignored configuration. Run helpers from the Builder root with python, or python3 where python is unavailable.
 
 ## Choose the workflow
 

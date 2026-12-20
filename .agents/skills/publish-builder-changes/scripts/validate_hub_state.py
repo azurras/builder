@@ -49,7 +49,7 @@ WINDOWS_USER_PATH_RE = re.compile(
 POSIX_USER_PATH_RE = re.compile(
     r"(?:^|[^A-Za-z0-9_.:/-])(?:/" + "Users" + r"/|/" + "home" + r"/)[^\s'\"`<>]+"
 )
-ROOT_DOC_FILES = ("AGENTS.md", "CLAUDE.md", "README.md")
+ROOT_DOC_FILES = ("AGENTS.md", "README.md")
 REQUIRED_OPENAI_INTERFACE_FIELDS = ("display_name", "short_description", "default_prompt")
 
 
@@ -249,6 +249,15 @@ def validate_eval_suite(root: Path, errors: list[str]) -> None:
     errors.extend(catalog_errors)
 
 
+def validate_single_root_policy(root: Path, errors: list[str]) -> None:
+    """Every major agent reads AGENTS.md directly; forbid redundant CLAUDE.md wrappers."""
+    claude_md = root / "CLAUDE.md"
+    if claude_md.exists() or claude_md.is_symlink():
+        errors.append(
+            f"{claude_md}: redundant root instruction file. Remove CLAUDE.md and keep shared instructions in AGENTS.md."
+        )
+
+
 def validate_claude_skills_link(root: Path, errors: list[str]) -> None:
     """Claude Code reads .claude/skills; it must be a link to the one canonical .agents/skills folder."""
     canonical = root / ".agents" / "skills"
@@ -440,6 +449,7 @@ def main() -> int:
     previous = successful_checks(cache) if reuse else {}
     current = validate_schemas(root, previous, project_statuses, errors, warnings)
 
+    validate_single_root_policy(root, errors)
     validate_doc_and_skill_links(root, errors)
     validate_portable_paths(root, errors)
     validate_skill_frontmatter(root, errors)
