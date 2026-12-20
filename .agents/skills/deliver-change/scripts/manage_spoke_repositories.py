@@ -3,6 +3,7 @@
 import argparse
 import datetime as dt
 import hashlib
+import json
 from pathlib import Path
 import re
 import subprocess
@@ -13,7 +14,8 @@ from project_memory import append_entry, memory_day_path, project_entries
 from spoke_registry import (Spoke, find_spoke, load_spokes, register_spoke, require_active_project,
                             resolve_spoke_location)
 from spoke_state import inspect_repository, origin_mismatch
-from spoke_worktrees import (github_repository_of, merged_heads_of, pull_request_summary, pull_requests_by_branch,
+from spoke_worktrees import (create_worker_worktree, github_repository_of, list_worker_worktrees,
+                             merged_heads_of, pull_request_summary, pull_requests_by_branch,
                              remove_worktree, stale_worktree_decisions)
 
 
@@ -60,6 +62,37 @@ def register_new_spoke(builder_root: Path, arguments: argparse.Namespace) -> int
     return 0
 
 
+def verified_spoke_checkout(builder_root: Path, spoke: Spoke) -> Path:
+    checkout = resolve_spoke_location(builder_root, spoke).path
+    if not checkout.exists():
+        raise ValueError(f"Spoke '{spoke.slug}' is not cloned at {checkout}")
+    mismatch = origin_mismatch(spoke, checkout)
+    if mismatch:
+        raise ValueError(mismatch)
+    return checkout
+
+
+def create_spoke_worktree(builder_root: Path, spoke: Spoke, worker_name: str, *,
+                          branch: str | None = None, base_ref: str | None = None) -> int:
+    checkout = verified_spoke_checkout(builder_root, spoke)
+    slot = create_worker_worktree(checkout, worker_name, spoke.default_branch, base_ref=base_ref, branch=branch)
+    print(json.dumps(slot.as_dict(), indent=2, sort_keys=True))
+    return 0
+
+
+def list_spoke_worktrees(builder_root: Path, spoke: Spoke) -> int:
+    checkout = verified_spoke_checkout(builder_root, spoke)
+    worktrees = list_worker_worktrees(checkout)
+    if not worktrees:
+        print(f"No linked worker worktrees for '{spoke.slug}'.")
+        return 0
+    for worktree in worktrees:
+        lock_note = " [locked]" if worktree.is_locked else ""
+        branch_note = worktree.branch or "detached"
+        print(f"{worktree.path.name}\t{branch_note}\t{worktree.head[:12]}\t{worktree.path}{lock_note}")
+    return 0
+
+
 def prune_spoke_worktrees(builder_root: Path, spoke: Spoke, *, minimum_age_days: float, dry_run: bool,
                           use_pull_requests: bool) -> int:
     checkout = resolve_spoke_location(builder_root, spoke).path
@@ -94,7 +127,15 @@ def prune_spoke_worktrees(builder_root: Path, spoke: Spoke, *, minimum_age_days:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("mode", nargs="?", choices=("inspect", "snapshot", "list", "register", "locate", "clone", "prune-worktrees"), default="inspect")
+    parser.add_argument(
+        "mode",
+        nargs="?",
+        choices=(
+            "inspect", "snapshot", "list", "register", "locate", "clone",
+            "create-worktree", "list-worktrees", "prune-worktrees",
+        ),
+        default="inspect",
+    )
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--spoke", help="Registered spoke slug from spokes.json; for register, the new slug")
     target.add_argument("--path", help="Verified repository path when the repository is not a registered spoke")
@@ -104,6 +145,9 @@ def main() -> int:
     parser.add_argument("--repository", help="register: https, ssh or user@host:path remote")
     parser.add_argument("--description", help="register: one sentence; say which instructions own build and run")
     parser.add_argument("--default-branch", default="main", help="register: default branch (default: main)")
+    parser.add_argument("--worker", help="create-worktree: worker slug (lowercase letters, digits, hyphens)")
+    parser.add_argument("--branch", help="create-worktree: optional branch name (default: work/<worker>)")
+    parser.add_argument("--base", help="create-worktree: optional base revision (default: origin/<default-branch>)")
     parser.add_argument("--dry-run", action="store_true", help="prune-worktrees: report without removing")
     parser.add_argument("--min-age-days", type=float, default=7.0,
                         help="prune-worktrees: keep worktrees Git touched more recently (default: 7)")
@@ -123,9 +167,15 @@ def main() -> int:
                 parser.error("register requires --spoke, --name, --repository and --description, and not --path")
             return register_new_spoke(builder_root, args)
         spoke = find_spoke(builder_root, args.spoke) if args.spoke else None
-        if args.mode in {"locate", "clone", "prune-worktrees"}:
+        if args.mode in {"locate", "clone", "create-worktree", "list-worktrees", "prune-worktrees"}:
             if spoke is None:
                 parser.error(f"{args.mode} requires --spoke")
+            if args.mode == "create-worktree":
+                if not args.worker:
+                    parser.error("create-worktree requires --worker")
+                return create_spoke_worktree(builder_root, spoke, args.worker, branch=args.branch, base_ref=args.base)
+            if args.mode == "list-worktrees":
+                return list_spoke_worktrees(builder_root, spoke)
             if args.mode == "prune-worktrees":
                 return prune_spoke_worktrees(builder_root, spoke, minimum_age_days=args.min_age_days,
                                              dry_run=args.dry_run, use_pull_requests=args.pull_requests)

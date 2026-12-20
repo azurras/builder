@@ -13,7 +13,9 @@ from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
+import re
 import shutil
+import socket
 import subprocess
 import time
 
@@ -22,6 +24,27 @@ from spoke_state import git
 
 REMOVE_TIMEOUT_SECONDS = 600
 SECONDS_PER_DAY = 86_400
+WORKER_SLUG_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,47}$")
+
+
+@dataclass(frozen=True)
+class WorkerSlot:
+    name: str
+    path: Path
+    branch: str
+    base_ref: str
+    port: int
+    scratch_dir: Path
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "name": self.name,
+            "path": str(self.path),
+            "branch": self.branch,
+            "base_ref": self.base_ref,
+            "port": self.port,
+            "scratch_dir": str(self.scratch_dir),
+        }
 
 
 @dataclass(frozen=True)
@@ -154,14 +177,80 @@ def decide(checkout: Path, worktree: LinkedWorktree, base_ref: str, minimum_age_
     return WorktreeDecision(worktree, True, f"merged {merge_route}, clean, idle {idle_days:.0f} day(s)")
 
 
+def require_primary_checkout(checkout: Path) -> Path:
+    resolved = checkout.resolve()
+    if Path(git(resolved, "rev-parse", "--show-toplevel")).resolve() != resolved:
+        raise ValueError(f"{resolved} is not a repository root")
+    if Path(git(resolved, "rev-parse", "--absolute-git-dir")).resolve() != (resolved / ".git").resolve():
+        raise ValueError(f"{resolved} is a linked worktree; pass the primary checkout")
+    return resolved
+
+
+def allocate_free_port() -> int:
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.bind(("127.0.0.1", 0))
+        return int(probe.getsockname()[1])
+
+
+def list_worker_worktrees(checkout: Path) -> list[LinkedWorktree]:
+    primary = require_primary_checkout(checkout)
+    owned = [folder.resolve() for folder in owned_worktree_folders(primary)]
+    return [
+        worktree
+        for worktree in linked_worktrees_of(primary)
+        if any(worktree.path.is_relative_to(folder) for folder in owned)
+    ]
+
+
+def create_worker_worktree(
+    checkout: Path,
+    worker_name: str,
+    default_branch: str,
+    *,
+    base_ref: str | None = None,
+    branch: str | None = None,
+) -> WorkerSlot:
+    """Provision an isolated linked worktree, branch, loopback port, and scratch directory."""
+    primary = require_primary_checkout(checkout)
+    if not WORKER_SLUG_RE.fullmatch(worker_name):
+        raise ValueError(
+            f"Invalid worker name {worker_name!r}; use 1-48 lowercase letters, digits, or hyphens starting with a letter or digit."
+        )
+    worktrees_root = owned_worktree_folders(primary)[0]
+    worktree_path = worktrees_root / worker_name
+    if worktree_path.exists():
+        raise ValueError(f"Worktree path already exists: {worktree_path}")
+
+    branch_name = branch or f"work/{worker_name}"
+    if git_succeeds(primary, "show-ref", "--verify", "--quiet", f"refs/heads/{branch_name}"):
+        raise ValueError(f"Local branch already exists: {branch_name}")
+
+    resolved_base = base_ref
+    if resolved_base is None:
+        origin_ref = f"origin/{default_branch}"
+        resolved_base = origin_ref if git_succeeds(primary, "rev-parse", "--verify", "--quiet", origin_ref) else default_branch
+    elif not git_succeeds(primary, "rev-parse", "--verify", "--quiet", resolved_base):
+        raise ValueError(f"Base revision does not exist: {resolved_base}")
+
+    worktrees_root.mkdir(parents=True, exist_ok=True)
+    git(primary, "worktree", "add", "-b", branch_name, str(worktree_path), resolved_base)
+    scratch_dir = worktrees_root / ".scratch" / worker_name
+    scratch_dir.mkdir(parents=True, exist_ok=True)
+    port = allocate_free_port()
+    return WorkerSlot(
+        name=worker_name,
+        path=worktree_path.resolve(),
+        branch=branch_name,
+        base_ref=resolved_base,
+        port=port,
+        scratch_dir=scratch_dir.resolve(),
+    )
+
+
 def stale_worktree_decisions(checkout: Path, default_branch: str, minimum_age_days: float,
                              now_seconds: float | None = None,
                              merged_pull_request_heads: frozenset[str] = frozenset()) -> list[WorktreeDecision]:
-    checkout = checkout.resolve()
-    if Path(git(checkout, "rev-parse", "--show-toplevel")).resolve() != checkout:
-        raise ValueError(f"{checkout} is not a repository root")
-    if Path(git(checkout, "rev-parse", "--absolute-git-dir")).resolve() != (checkout / ".git").resolve():
-        raise ValueError(f"{checkout} is a linked worktree; pass the primary checkout")
+    checkout = require_primary_checkout(checkout)
     now_seconds = time.time() if now_seconds is None else now_seconds
     base_ref = f"origin/{default_branch}"
     return [decide(checkout, worktree, base_ref, minimum_age_days, now_seconds, merged_pull_request_heads)

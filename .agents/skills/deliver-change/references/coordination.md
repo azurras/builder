@@ -48,3 +48,13 @@ For a spoke, locate the checkout with `manage_spoke_repositories.py locate`. For
 4. Keep the handoff local. Record material decisions and results in the spec.
 
 If work is blocked or parked, it remains incomplete. Keep the issue open unless the user requested cancellation.
+
+## Parallel Spoke Worktrees
+
+Independent spoke changes may run concurrently in isolated linked worktrees while Builder `main` remains single-writer from the primary Builder checkout.
+
+1. Provision one slot per worker from the primary Builder checkout:
+   `python .agents/skills/deliver-change/scripts/manage_spoke_repositories.py create-worktree --spoke <slug> --worker <worker-slug>`
+2. Pass the returned `path`, `branch`, `port`, and `scratch_dir` to the worker in its handoff.
+3. Each worker verifies its candidate on its assigned port and scratch folder, keeps its PR pinned to its own branch, and never touches the primary spoke checkout.
+4. List active worker slots with `list-worktrees --spoke <slug>` and clean up merged worktrees with `prune-worktrees --spoke <slug>`.

@@ -28,7 +28,7 @@ All work starts in Builder. Locate a spoke with `python .agents/skills/deliver-c
 ## Scope and Autonomy
 A request to deliver, fix, build or change something authorizes every deliver-change step up to its completion boundary: planning, implementation, local verification, test reports, session memory, Builder commits to `main`, and the spoke branch, pull request, CI fixes and merge. Stop at the applicable gates below. Continue through routine steps with the authority the request provides. Existing authorization persists across sessions. Resolve routine choices from repository evidence.
 
-For authorized delivery, choose the next unfinished task in the active spec and complete it through review, testing, merge and deployment verification where applicable. Work one change at a time in the primary checkout. Resolve routine failures independently. Stop at the requested boundary or when a decision requires authority the requester has not granted. The active spec cannot expand the request.
+For authorized delivery, choose the next unfinished task in the active spec and complete it through review, testing, merge and deployment verification where applicable. Independent spoke changes may run in parallel using isolated linked worktrees provisioned with `manage_spoke_repositories.py create-worktree` (each with its own branch, port, and scratch folder); Builder `main` publication remains single-writer from the primary Builder checkout. Resolve routine failures independently. Stop at the requested boundary or when a decision requires authority the requester has not granted. The active spec cannot expand the request.
 
 Only these need the user:
 
