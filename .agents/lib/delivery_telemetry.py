@@ -9,7 +9,7 @@ from builder_hub import list_markdown, read_text
 from change_spec import criteria_of, spec_metadata
 from skill_evals import EVAL_CASES_RELATIVE, validate_eval_catalog
 
-REVERT_SUBJECT_RE = re.compile(r"(?i)^revert(?:\s+\"|\s*:|\s+)")
+REVERT_SUBJECT_RE = re.compile(r'(?i)^revert(?:\s+"|\s*:)')
 
 
 def git_revert_metrics(root: Path) -> tuple[int, int, float]:

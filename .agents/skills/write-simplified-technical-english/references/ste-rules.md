@@ -16,5 +16,5 @@ Use this local checklist when the upstream ASD-STE100 skill cannot be fetched.
 
 - Every sentence outside code blocks has 25 words or fewer.
 - No vague hedge words appear in prose or table cells.
-- Tabular spec sections (`Requirements`, `Acceptance Criteria`, `Verification Strategy`, `Completion Evidence`) use standard GitHub Flavored Markdown tables.
+- Tabular spec sections (`Requirements`, `Acceptance Criteria`, `Verification`) use standard GitHub Flavored Markdown tables.
 - Commands, identifiers, links, and sanitized evidence remain exact.

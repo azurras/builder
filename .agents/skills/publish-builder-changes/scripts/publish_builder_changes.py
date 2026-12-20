@@ -9,7 +9,6 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
-from artifact_quality import markdown_sections
 from change_spec import contract_id, report_errors, spec_metadata, validate_spec
 from spoke_registry import require_active_project
 

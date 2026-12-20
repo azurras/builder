@@ -266,6 +266,9 @@ def remove_worktree(checkout: Path, worktree: LinkedWorktree, default_branch: st
         long_path = f"\\\\?\\{worktree.path}" if os.name == "nt" else str(worktree.path)
         shutil.rmtree(long_path)
     git(checkout, "worktree", "prune")
+    scratch_dir = worktree.path.parent / ".scratch" / worktree.path.name
+    if scratch_dir.exists():
+        shutil.rmtree(scratch_dir, ignore_errors=True)
     if worktree.branch and worktree.branch != default_branch:
         git(checkout, "branch", "-D", worktree.branch)
         return f"removed worktree and branch {worktree.branch}"

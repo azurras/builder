@@ -8,7 +8,6 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
-from artifact_quality import markdown_sections
 from change_spec import branch_revision, contract_id, report_errors, spec_metadata, validate_spec
 from spoke_registry import Spoke, find_spoke, resolve_spoke_location
 from spoke_state import git, origin_mismatch

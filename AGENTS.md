@@ -1,8 +1,8 @@
 # Builder Instructions
 
-Builder is the workflow hub. Prefer its checked-in helpers; shared Python code lives in .agents/lib. Keep skill entrypoints, references and metadata aligned.
+Builder is the workflow hub. Prefer its checked-in helpers; shared Python code lives in `.agents/lib`. `python .agents/check_all.py` mechanically enforces hub schemas, Spec v2, STE prose, links, portable paths, skill metadata, evals, and unit tests.
 
-These instructions are shared by every agent: Claude Code, Codex, Cursor, ChatGPT and Antigravity read AGENTS.md directly. Skills live in exactly one folder, .agents/skills (Codex metadata in agents/openai.yaml). .claude/skills is a tracked symlink to that same folder so Claude Code reads the same files; never copy, generate or edit skills anywhere else. Never hard-code machine-specific paths in tracked files; resolve locations from the Builder root, Git, the spoke registry or per-machine ignored configuration. Run helpers from the Builder root with python, or python3 where python is unavailable.
+These instructions are shared by every agent: Claude Code, Codex, Cursor, ChatGPT and Antigravity read `AGENTS.md` directly. Skills live only in `.agents/skills` (`.claude/skills` is a tracked symlink to it). Run helpers from the Builder root with `python`, or `python3` where unavailable.
 
 ## Choose the workflow
 
@@ -59,7 +59,7 @@ Only four folders belong under docs. Keep dated project specs in docs/specs. Pre
 ## Quality and Delivery
 Follow the [six delivery steps](.agents/skills/deliver-change/SKILL.md#steps) for every change. Before edits, have an independent reviewer check the spec and local plan. Verify every acceptance criterion against the candidate. Scale the depth of checks to risk. After verification, have someone who did not implement or verify the change review the diff and evidence together against the approved spec. Correct blockers and repeat affected checks and reviews until each current verdict is ready with zero blockers.
 
-Run Builder's own tests with `python .agents/run_tests.py [--jobs N] [name-filter ...]`, which loads each `.agents` test file through unittest in its own process, prints how many tests ran and fails a file in which none ran; pytest is not required. Pass Markdown to the plan, report and memory helpers with `--body-file <scratch file>` rather than through shell quoting, and record runtime evidence as you run it with write-test-report's `record_run.py`. In Git Bash on Windows, prefix commands whose arguments start with `/` (for example `gh api /repos/...`) with `MSYS_NO_PATHCONV=1` so the shell does not rewrite them into Windows paths.
+Run Builder's full local verification with `python .agents/check_all.py` (or tests alone with `python .agents/run_tests.py [--jobs N] [name-filter ...]`). Pass Markdown to helpers with `--body-file <scratch file>`, and record runtime evidence with `write-test-report`'s `record_run.py`. In Git Bash on Windows, prefix commands whose arguments start with `/` (such as `gh api /repos/...`) with `MSYS_NO_PATHCONV=1`.
 
 Apply write-chris-street-style-code before production code, tests, reusable scripts, migrations, code-bearing configuration or executable examples. It also owns read-only code review. Reuse the existing brief when it fits the change.
 

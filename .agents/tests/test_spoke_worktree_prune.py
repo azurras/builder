@@ -107,12 +107,16 @@ class WorktreePruneTests(unittest.TestCase):
 
     def test_removal_deletes_the_folder_and_its_branch(self):
         stale = self.add_worktree("stale", branch="work/stale")
+        scratch = self.worktrees / ".scratch" / "stale"
+        scratch.mkdir(parents=True)
+        (scratch / "run.log").write_text("log", encoding="utf-8")
         decision = self.decisions_by_name()["stale"]
 
         outcome = remove_worktree(self.checkout, decision.worktree, "main")
 
         self.assertEqual(outcome, "removed worktree and branch work/stale")
         self.assertFalse(stale.exists())
+        self.assertFalse(scratch.exists())
         self.assertEqual(git(self.checkout, "branch", "--list", "work/stale"), "")
         self.assertNotIn("stale", git(self.checkout, "worktree", "list"))
 

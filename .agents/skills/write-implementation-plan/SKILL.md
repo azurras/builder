@@ -9,7 +9,7 @@ Use [Simplified Technical English](../write-simplified-technical-english/SKILL.m
 
 ## Change spec (Spec v2)
 
-Create `docs/specs/YYYY-MM-DD-HH-MM-project-title.md` in Builder using local time and the registered slug. Resume the same file across sessions. Start with `# Spec: <Title>` followed by the eight header metadata bullets and the twelve H2 sections below. `check_spec.py` mechanically enforces header fields, bullet lists, GitHub Flavored Markdown tables, Mermaid architecture diagrams, `Definition of Done` checklists, and Simplified Technical English (maximum 25 words per sentence and no vague hedge words outside code blocks and URLs).
+Create `docs/specs/YYYY-MM-DD-HH-MM-project-title.md` in Builder using local time and the registered slug (scaffold with `python .agents/skills/write-implementation-plan/scripts/new_spec.py --project <slug> --title "<title>" --mode native --reason "<reason>"`). Resume the same file across sessions. Start with `# Spec: <Title>` followed by the eight header metadata bullets and the twelve H2 sections below. `check_spec.py` mechanically enforces header fields, bullet lists, GitHub Flavored Markdown tables, Mermaid architecture diagrams, `Definition of Done` checklists, and Simplified Technical English (maximum 25 words per sentence and no vague hedge words outside code blocks and URLs).
 
 ### Header Metadata (under `# Spec: <Title>`)
 

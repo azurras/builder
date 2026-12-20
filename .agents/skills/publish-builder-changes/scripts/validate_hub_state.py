@@ -42,7 +42,7 @@ INDEX_FILES = tuple(f"{directory}/index.md" for directory in ARTIFACT_DIRS)
 SPECIAL_DOC_NAMES = {"index.md"}
 
 
-URL_RE = re.compile(r"https?://\S+")
+URL_RE = re.compile(r"https?://[^\s'\"`<>)]+")
 WINDOWS_USER_PATH_RE = re.compile(
     r"(?i)(?:^|[^A-Za-z0-9_])[A-Za-z]:[\\/]+" + "Users" + r"[\\/]+[^\s'\"`<>]+"
 )
@@ -274,8 +274,12 @@ def validate_claude_skills_link(root: Path, errors: list[str]) -> None:
 
 def first_link_line(markdown: str, link: str) -> int:
     masked = mask_fenced_code(markdown)
-    for line_number, line in enumerate(masked.splitlines(), 1):
-        if f"({link})" in line or link in line:
+    lines = masked.splitlines()
+    for line_number, line in enumerate(lines, 1):
+        if f"({link})" in line:
+            return line_number
+    for line_number, line in enumerate(lines, 1):
+        if link in line:
             return line_number
     return 1
 

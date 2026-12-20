@@ -32,10 +32,10 @@ class DeliveryTelemetryTests(unittest.TestCase):
 
             (root / "a.txt").write_text("1\n", encoding="utf-8")
             git(root, "add", "a.txt")
-            git(root, "commit", "-m", "Add feature")
+            git(root, "commit", "-m", "Revert detection in telemetry")
             (root / "a.txt").write_text("0\n", encoding="utf-8")
             git(root, "add", "a.txt")
-            git(root, "commit", "-m", 'Revert "Add feature"')
+            git(root, "commit", "-m", 'Revert "Revert detection in telemetry"')
 
             specs = root / "docs/specs"
             specs.mkdir(parents=True)

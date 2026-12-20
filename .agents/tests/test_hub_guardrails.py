@@ -132,7 +132,7 @@ class HubGuardrailTests(unittest.TestCase):
         self.assertEqual([], valid_errors)
 
         self.write("AGENTS.md", "Local root: C:\\Users\\alice\\dev\\builder\n")
-        self.write("spokes.json", '{"path": "/Users/alice/dev/site"}\n')
+        self.write("spokes.json", '{"url":"https://example.com/home","path":"/Users/alice/dev/site"}\n')
         self.write(".agents/skills/demo-skill/SKILL.md", "Check /home/alice/project\n")
         self.write(".agents/lib/helper.py", 'LOCAL = r"D:\\Users\\bob\\repo"\n')
 
