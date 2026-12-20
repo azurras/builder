@@ -17,6 +17,7 @@ LIB = Path(__file__).resolve().parents[3] / "lib"
 sys.path.insert(0, str(LIB))
 
 from change_spec import validate_spec
+from skill_evals import EVAL_CASES_RELATIVE, validate_eval_catalog
 from artifact_quality import mask_fenced_code, project_of, validate_implementation_plan_text, validate_test_report_text
 from project_memory import PROJECT_LINE_RE
 from builder_hub import list_markdown, markdown_links, parse_dated_file, read_text
@@ -238,6 +239,16 @@ def validate_skill_metadata(root: Path, errors: list[str]) -> None:
             )
 
 
+def validate_eval_suite(root: Path, errors: list[str]) -> None:
+    """Validate .agents/evals/cases.json when the eval directory or catalog is present."""
+    evals_dir = root / EVAL_CASES_RELATIVE.parent
+    catalog = root / EVAL_CASES_RELATIVE
+    if not evals_dir.is_dir() and not catalog.is_file():
+        return
+    _, catalog_errors = validate_eval_catalog(root, catalog)
+    errors.extend(catalog_errors)
+
+
 def validate_claude_skills_link(root: Path, errors: list[str]) -> None:
     """Claude Code reads .claude/skills; it must be a link to the one canonical .agents/skills folder."""
     canonical = root / ".agents" / "skills"
@@ -433,6 +444,7 @@ def main() -> int:
     validate_portable_paths(root, errors)
     validate_skill_frontmatter(root, errors)
     validate_skill_metadata(root, errors)
+    validate_eval_suite(root, errors)
     validate_skill_imports(root, errors)
     validate_claude_skills_link(root, errors)
 

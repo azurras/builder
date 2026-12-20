@@ -1,0 +1,169 @@
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path[:0] = [
+    str(ROOT / ".agents/lib"),
+    str(ROOT / ".agents/skills/publish-builder-changes/scripts"),
+]
+
+from skill_evals import (
+    EvalCase,
+    grade_response,
+    load_eval_suite,
+    prepare_blind_ab,
+    resolve_blind_ab,
+    score_transcript,
+)
+from spec_fixture import reviewed_spec
+from validate_hub_state import validate_eval_suite
+
+RUN_EVALS = ROOT / ".agents/evals/run_evals.py"
+
+
+class SkillEvalTests(unittest.TestCase):
+    def test_real_eval_catalog_loads_and_covers_12_cases(self):
+        suite = load_eval_suite(ROOT)
+        self.assertEqual(12, len(suite))
+        self.assertEqual(12, len({case.case_id for case in suite}))
+        errors: list[str] = []
+        validate_eval_suite(ROOT, errors)
+        self.assertEqual([], errors)
+
+    def test_validate_eval_suite_rejects_unknown_skills_duplicate_ids_and_bad_regex(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / ".agents/skills/demo/SKILL.md").parent.mkdir(parents=True)
+            (root / ".agents/skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: Demo.\n---\n", encoding="utf-8")
+            catalog = root / ".agents/evals/cases.json"
+            catalog.parent.mkdir(parents=True)
+            catalog.write_text(
+                json.dumps({
+                    "version": 1,
+                    "cases": [
+                        {
+                            "id": "EVAL-01",
+                            "skill": "missing-skill",
+                            "title": "Bad skill",
+                            "prompt": "Prompt",
+                            "must_match": ["[unclosed"],
+                            "must_not_match": [],
+                            "judge_rubric": ["Check output."],
+                        },
+                        {
+                            "id": "EVAL-01",
+                            "skill": "demo",
+                            "title": "Duplicate",
+                            "prompt": "Prompt",
+                            "must_match": [],
+                            "must_not_match": [],
+                            "judge_rubric": ["Check output."],
+                        },
+                    ],
+                }),
+                encoding="utf-8",
+            )
+            errors: list[str] = []
+            validate_eval_suite(root, errors)
+            self.assertTrue(any("unknown skill 'missing-skill'" in err for err in errors))
+            self.assertTrue(any("invalid regex" in err for err in errors))
+            self.assertTrue(any("duplicate eval case id 'EVAL-01'" in err for err in errors))
+
+    def test_grade_response_enforces_patterns_and_spec_v2_validator(self):
+        spec_case = next(case for case in load_eval_suite(ROOT) if case.case_id == "EVAL-01")
+        valid_draft = (
+            reviewed_spec("a" * 40, project="builder", mode="native | Docs only.")
+            .replace("- **Status:** `complete`", "- **Status:** `draft`")
+            .replace("- **Revision:** `" + "a" * 40 + "`", "- **Revision:** Pending.")
+        )
+        passed = grade_response(spec_case, valid_draft)
+        self.assertTrue(passed.passed, passed.failures)
+
+        bad_draft = valid_draft.replace("Keep the footer legible on narrow screens.", "The system should utilize caches.")
+        failed = grade_response(spec_case, bad_draft)
+        self.assertFalse(failed.passed)
+        self.assertTrue(any("forbidden pattern" in err for err in failed.failures))
+        self.assertTrue(any("spec_v2:" in err for err in failed.failures))
+
+    def test_blind_ab_is_deterministic_by_seed_and_hides_source_labels(self):
+        case = EvalCase(
+            case_id="EVAL-99",
+            skill="deliver-change",
+            title="Test blind AB",
+            prompt="Do X.",
+            must_match=(),
+            must_not_match=(),
+            judge_rubric=("Clarity.",),
+        )
+        first = prepare_blind_ab(case, "Response Alpha", "Response Beta", seed=42)
+        second = prepare_blind_ab(case, "Response Alpha", "Response Beta", seed=42)
+        self.assertEqual(first, second)
+        self.assertNotIn("candidate_a", first.prompt)
+        self.assertNotIn("candidate_b", first.prompt)
+        self.assertEqual(set(first.key.values()), {"candidate_a", "candidate_b"})
+        self.assertEqual("tie", resolve_blind_ab(first, "Tie"))
+        self.assertIn(resolve_blind_ab(first, "Option 1"), {"candidate_a", "candidate_b"})
+
+    def test_cli_validate_list_grade_and_blind_ab(self):
+        validate_run = subprocess.run(
+            [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "validate"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(0, validate_run.returncode, validate_run.stderr)
+        self.assertIn("12 cases", validate_run.stdout)
+
+        list_run = subprocess.run(
+            [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "list", "--skill", "deliver-change"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(0, list_run.returncode, list_run.stderr)
+        self.assertIn("EVAL-03", list_run.stdout)
+        self.assertIn("EVAL-04", list_run.stdout)
+
+        with tempfile.TemporaryDirectory() as folder:
+            temp = Path(folder)
+            responses_file = temp / "responses.json"
+            responses_file.write_text(json.dumps({"EVAL-01": "incomplete"}), encoding="utf-8")
+            grade_fail = subprocess.run(
+                [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "grade", "--responses", str(responses_file)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(1, grade_fail.returncode)
+            payload = json.loads(grade_fail.stdout)
+            self.assertEqual(12, payload["total"])
+            self.assertEqual(0, payload["passed"])
+
+            a_file = temp / "a.txt"
+            b_file = temp / "b.txt"
+            key_file = temp / "key.json"
+            a_file.write_text("Output A", encoding="utf-8")
+            b_file.write_text("Output B", encoding="utf-8")
+            ab_run = subprocess.run(
+                [
+                    sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT),
+                    "blind-ab", "--case", "EVAL-03", "--a", str(a_file), "--b", str(b_file),
+                    "--seed", "7", "--key-out", str(key_file),
+                ],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(0, ab_run.returncode, ab_run.stderr)
+            self.assertIn("Option 1", ab_run.stdout)
+            self.assertIn("Option 2", ab_run.stdout)
+            self.assertNotIn("a.txt", ab_run.stdout)
+            key = json.loads(key_file.read_text(encoding="utf-8"))
+            self.assertEqual({"Option 1", "Option 2"}, set(key))
+
+    def test_score_transcript_reports_missing_and_passing_cases(self):
+        case = EvalCase("EVAL-01", "deliver-change", "Demo", "Prompt", (r"ok",), (), ("Rubric.",))
+        passing = score_transcript([case], {"EVAL-01": "all ok"})
+        self.assertEqual(1.0, passing["pass_rate"])
+        missing = score_transcript([case], {})
+        self.assertEqual(0.0, missing["pass_rate"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,235 @@
+"""Behavioral skill evaluation harness with deterministic grading and blind A/B comparison."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+import json
+from pathlib import Path
+import random
+import re
+
+from change_spec import validate_spec
+
+EVAL_CASES_RELATIVE = Path(".agents/evals/cases.json")
+SUPPORTED_VALIDATORS = frozenset({"spec_v2"})
+CASE_ID_RE = re.compile(r"^EVAL-\d{2,}$")
+
+
+@dataclass(frozen=True)
+class EvalCase:
+    case_id: str
+    skill: str
+    title: str
+    prompt: str
+    must_match: tuple[str, ...]
+    must_not_match: tuple[str, ...]
+    judge_rubric: tuple[str, ...]
+    validator: str | None = None
+
+
+@dataclass(frozen=True)
+class CaseGrade:
+    case_id: str
+    skill: str
+    passed: bool
+    matched: tuple[str, ...]
+    failures: tuple[str, ...]
+
+
+@dataclass(frozen=True)
+class BlindABBundle:
+    case_id: str
+    seed: int
+    prompt: str
+    key: dict[str, str]
+
+
+def registered_skills_of(root: Path) -> set[str]:
+    skills_dir = root / ".agents" / "skills"
+    if not skills_dir.is_dir():
+        return set()
+    return {skill_md.parent.name for skill_md in skills_dir.glob("*/SKILL.md")}
+
+
+def _compile_patterns(case_id: str, field: str, raw_patterns: object, errors: list[str]) -> tuple[str, ...]:
+    if not isinstance(raw_patterns, list) or not all(isinstance(item, str) and item.strip() for item in raw_patterns):
+        errors.append(f"{case_id}: {field} must be a list of non-empty regex strings.")
+        return ()
+    compiled: list[str] = []
+    for pattern in raw_patterns:
+        try:
+            re.compile(pattern)
+        except re.error as error:
+            errors.append(f"{case_id}: invalid regex in {field} ({pattern!r}): {error}")
+            continue
+        compiled.append(pattern)
+    return tuple(compiled)
+
+
+def validate_eval_catalog(root: Path, cases_path: Path | None = None) -> tuple[list[EvalCase], list[str]]:
+    path = cases_path or (root / EVAL_CASES_RELATIVE)
+    errors: list[str] = []
+    if not path.is_file():
+        return [], [f"{path}: missing eval catalog."]
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        return [], [f"{path}: cannot parse eval catalog JSON: {error}"]
+
+    if not isinstance(payload, dict) or not isinstance(payload.get("cases"), list):
+        return [], [f"{path}: eval catalog must be a JSON object with a 'cases' list."]
+
+    known_skills = registered_skills_of(root)
+    seen_ids: set[str] = set()
+    cases: list[EvalCase] = []
+    for index, raw_case in enumerate(payload["cases"], 1):
+        if not isinstance(raw_case, dict):
+            errors.append(f"{path}: case #{index} must be a JSON object.")
+            continue
+        case_id = str(raw_case.get("id", "")).strip()
+        if not CASE_ID_RE.fullmatch(case_id):
+            errors.append(f"{path}: case #{index} id {case_id!r} must match EVAL-NN.")
+            continue
+        if case_id in seen_ids:
+            errors.append(f"{path}: duplicate eval case id {case_id!r}.")
+            continue
+        seen_ids.add(case_id)
+
+        skill = str(raw_case.get("skill", "")).strip()
+        if not skill or (known_skills and skill not in known_skills):
+            errors.append(f"{path}: {case_id} references unknown skill {skill!r}.")
+        title = str(raw_case.get("title", "")).strip()
+        prompt = str(raw_case.get("prompt", "")).strip()
+        if not title:
+            errors.append(f"{path}: {case_id} missing non-empty title.")
+        if not prompt:
+            errors.append(f"{path}: {case_id} missing non-empty prompt.")
+
+        must_match = _compile_patterns(case_id, "must_match", raw_case.get("must_match", []), errors)
+        must_not_match = _compile_patterns(case_id, "must_not_match", raw_case.get("must_not_match", []), errors)
+        rubric_raw = raw_case.get("judge_rubric")
+        if not isinstance(rubric_raw, list) or not rubric_raw or not all(
+            isinstance(item, str) and item.strip() for item in rubric_raw
+        ):
+            errors.append(f"{path}: {case_id} judge_rubric must be a non-empty list of strings.")
+            rubric: tuple[str, ...] = ()
+        else:
+            rubric = tuple(item.strip() for item in rubric_raw)
+
+        validator = raw_case.get("validator")
+        if validator is not None and validator not in SUPPORTED_VALIDATORS:
+            errors.append(f"{path}: {case_id} uses unsupported validator {validator!r}.")
+            validator = None
+
+        cases.append(
+            EvalCase(
+                case_id=case_id,
+                skill=skill,
+                title=title,
+                prompt=prompt,
+                must_match=must_match,
+                must_not_match=must_not_match,
+                judge_rubric=rubric,
+                validator=validator,
+            )
+        )
+    if not cases:
+        errors.append(f"{path}: eval catalog must define at least one case.")
+    return cases, errors
+
+
+def load_eval_suite(root: Path, cases_path: Path | None = None) -> list[EvalCase]:
+    cases, errors = validate_eval_catalog(root, cases_path)
+    if errors:
+        raise ValueError("\n".join(errors))
+    return cases
+
+
+def grade_response(case: EvalCase, response_text: str) -> CaseGrade:
+    normalized = response_text.replace("\r\n", "\n").replace("\r", "\n")
+    matched: list[str] = []
+    failures: list[str] = []
+    for pattern in case.must_match:
+        if re.search(pattern, normalized, re.MULTILINE):
+            matched.append(pattern)
+        else:
+            failures.append(f"missing required pattern: {pattern}")
+    for pattern in case.must_not_match:
+        if re.search(pattern, normalized, re.MULTILINE):
+            failures.append(f"matched forbidden pattern: {pattern}")
+    if case.validator == "spec_v2":
+        for spec_error in validate_spec(normalized):
+            failures.append(f"spec_v2: {spec_error}")
+    return CaseGrade(
+        case_id=case.case_id,
+        skill=case.skill,
+        passed=not failures,
+        matched=tuple(matched),
+        failures=tuple(failures),
+    )
+
+
+def score_transcript(suite: list[EvalCase], responses_by_case: dict[str, str]) -> dict[str, object]:
+    grades: list[CaseGrade] = []
+    by_skill: dict[str, dict[str, int]] = {}
+    for case in suite:
+        if case.case_id not in responses_by_case:
+            grade = CaseGrade(case.case_id, case.skill, False, (), ("missing response for case",))
+        else:
+            grade = grade_response(case, responses_by_case[case.case_id])
+        grades.append(grade)
+        bucket = by_skill.setdefault(case.skill, {"passed": 0, "total": 0})
+        bucket["total"] += 1
+        if grade.passed:
+            bucket["passed"] += 1
+    passed_count = sum(1 for item in grades if item.passed)
+    total = len(grades)
+    return {
+        "passed": passed_count,
+        "total": total,
+        "pass_rate": round(passed_count / total, 4) if total else 0.0,
+        "by_skill": by_skill,
+        "cases": [
+            {
+                "id": item.case_id,
+                "skill": item.skill,
+                "passed": item.passed,
+                "failures": list(item.failures),
+            }
+            for item in grades
+        ],
+    }
+
+
+def prepare_blind_ab(case: EvalCase, candidate_a: str, candidate_b: str, seed: int) -> BlindABBundle:
+    """Randomize two skill outputs into blind Option 1 / Option 2 without leaking source labels."""
+    rng = random.Random(seed)
+    entries = [("candidate_a", candidate_a.replace("\r\n", "\n")), ("candidate_b", candidate_b.replace("\r\n", "\n"))]
+    rng.shuffle(entries)
+    option_1_label, option_1_text = entries[0]
+    option_2_label, option_2_text = entries[1]
+    rubric_lines = "\n".join(f"- {criterion}" for criterion in case.judge_rubric)
+    prompt = (
+        f"# Blind A/B Evaluation: {case.case_id} ({case.title})\n\n"
+        f"## Task Prompt\n{case.prompt}\n\n"
+        f"## Grading Rubric\n{rubric_lines}\n\n"
+        f"## Option 1\n{option_1_text.strip()}\n\n"
+        f"## Option 2\n{option_2_text.strip()}\n\n"
+        "## Instructions\n"
+        "Judge Option 1 and Option 2 solely against the Task Prompt and Grading Rubric. "
+        "Return `Option 1`, `Option 2`, or `Tie` with concise evidence.\n"
+    )
+    return BlindABBundle(
+        case_id=case.case_id,
+        seed=seed,
+        prompt=prompt,
+        key={"Option 1": option_1_label, "Option 2": option_2_label},
+    )
+
+
+def resolve_blind_ab(bundle: BlindABBundle, winner_label: str) -> str:
+    cleaned = winner_label.strip()
+    if cleaned.lower() == "tie":
+        return "tie"
+    if cleaned not in bundle.key:
+        raise ValueError(f"Unknown winner label {winner_label!r}; expected 'Option 1', 'Option 2', or 'Tie'.")
+    return bundle.key[cleaned]
