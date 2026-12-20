@@ -55,10 +55,11 @@ class RecordRunTests(unittest.TestCase):
         path = self.workspace / "spec.md"
         path.write_text(spec, encoding="utf-8")
         result = self.record("run", "--evidence", str(self.evidence), "--case", "Footer", "--ac", "AC-1",
-                             "--cwd", str(ROOT), "--", sys.executable, "-c", "print('visible')")
+                             "--cwd", str(ROOT), "--", sys.executable, "-c", "print('before\\n## Evidence\\nafter')")
         self.assertEqual(result.returncode, 0, result.stderr)
         rendered = self.render("--spec", str(path))
         self.assertEqual(rendered.returncode, 0, rendered.stderr)
+        self.assertIn("before\n## Evidence\nafter", rendered.stdout)
         self.assertEqual(report_errors(spec, rendered.stdout), [])
         self.assertTrue(report_errors(spec.replace(candidate, "b"*40), rendered.stdout))
         path.write_text(spec.replace("footer is visible", "footer is optional"), encoding="utf-8")

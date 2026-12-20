@@ -17,6 +17,7 @@ class SpecTests(unittest.TestCase):
         valid = reviewed_spec("a"*40, count=2)
         self.assertEqual(validate_spec(valid), [])
         for before, after in [
+            ("# Show footer", "# Show footer\nOmit a requirement."),
             ("footer is visible", "footer is optional"),
             ("AC-1 | R-1", "AC-1 | R-2"),
             ("AC-2 | Inspect", "AC-1 | Inspect"),

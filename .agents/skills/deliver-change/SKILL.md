@@ -36,7 +36,7 @@ Inspect the request, spec, relevant dated discoveries, working tree, current tru
 
 Use this route only for one known, reversible outcome in one repository with a concrete check and at most three deliverable files. Count tests and configuration. Count a rename once. Exclude routine delivery records and indexes.
 
-Use the full loop for uncertainty, cross-component releases, changes to persistent data, permissions, security, public interfaces, compatibility, build, deployment or workflow gates. A spoke that needs a no-runtime plan uses the full loop. Recheck scope when the diff grows. If it stops qualifying, preserve the work and complete full-loop planning and review before proceeding.
+Use the full loop for uncertainty, cross-component releases, changes to persistent data, permissions, security, public interfaces, compatibility, build, deployment or workflow gates. Use the full loop for native-only spoke changes. Recheck scope when the diff grows. If it stops qualifying, preserve the work and complete full-loop planning and review before proceeding.
 
 Both tracks follow the procedure below. On the fast track keep the spec concise and combine implementation and verification review after testing. Never omit a spec, independent review, native checks or applicable local runtime verification.
 

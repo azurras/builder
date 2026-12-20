@@ -46,7 +46,10 @@ def criteria_of(text: str) -> list[str]:
 def validate_spec(text: str, path: Path | None = None) -> list[str]:
     errors = []
     sections = markdown_sections(text)
-    headings = [match["heading"].strip() for match in markdown_section_headings(text)]
+    locations = list(markdown_section_headings(text))
+    if locations and len(text[:locations[0].start()].strip().splitlines()) != 1:
+        errors.append("Put all scope text in the reviewed sections after the title")
+    headings = [match["heading"].strip() for match in locations]
     if not re.match(r"^# [^\s]", text) or len(re.findall(r"(?m)^# ", mask_fenced_code(text))) != 1:
         errors.append("Start with a single descriptive title")
     if len(headings) != len(set(headings)) or set(headings) != set(FIELDS):

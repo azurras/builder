@@ -28,9 +28,10 @@ def _criteria_suffix(criteria: tuple[str, ...]) -> str:
 
 
 def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: str, project: str,
-                  environment: list[str], cleanup: str) -> str:
+                  environment: list[str], cleanup: str, fingerprint: str | None = None) -> str:
     if not cases:
         raise ValueError("the evidence file has no recorded cases")
+    spec_line = f"Spec {fingerprint}\n" if fingerprint else ""
     state = EvidenceState()
     for case in cases:
         state = state.observe(case.candidate_commit, case.passed)
@@ -105,7 +106,7 @@ def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: 
 {responses}
 
 ## Evidence
-- {len(cases)} cases, {len(cases) - passed_count} failures, {sum(case.elapsed_ms for case in cases)} ms of recorded execution.
+{spec_line}- {len(cases)} cases, {len(cases) - passed_count} failures, {sum(case.elapsed_ms for case in cases)} ms of recorded execution.
 {evidence}
 
 ## Bugs / Follow-ups
@@ -166,23 +167,28 @@ def main() -> int:
             # redirected output would otherwise gain CRLF line endings.
             sys.stdout.reconfigure(encoding="utf-8", newline="\n")
             cases = read_cases(args.evidence)
+            fingerprint = None
+            required = None
+            if args.spec:
+                spec = args.spec.read_text(encoding="utf-8")
+                problems = validate_spec(spec)
+                if problems or project_of(spec) != args.project or markdown_sections(spec)["Status"] not in {
+                    "reviewed", "verified", "complete"
+                }:
+                    raise ValueError("; ".join(problems) or "Use a reviewed spec for this project.")
+                required = criteria_of(spec)
+                fingerprint = contract_id(spec)
+            elif args.plan:
+                plan = args.plan.read_text(encoding="utf-8")
+                if project_of(plan) not in (None, args.project):
+                    raise ValueError("Plan project differs from the report project.")
+                required = plan_acceptance_criteria_of(plan)
+            elif args.criteria_count is not None:
+                required = compact_criteria(args.criteria_count)
             report = render_report(cases, title=args.title, story=args.story, branch=args.branch,
-                                   project=args.project, environment=args.env, cleanup=args.cleanup)
-            if args.spec or args.plan or args.criteria_count is not None:
-                if args.spec:
-                    spec = args.spec.read_text(encoding="utf-8")
-                    problems = validate_spec(spec)
-                    if problems or project_of(spec) != args.project or markdown_sections(spec)["Status"] == "draft":
-                        raise ValueError("; ".join(problems) or "Use a reviewed spec for this project.")
-                    required = criteria_of(spec)
-                    report = report.replace("\n## Evidence\n", f"\n## Evidence\nSpec {contract_id(spec)}\n", 1)
-                elif args.plan:
-                    plan = args.plan.read_text(encoding="utf-8")
-                    if project_of(plan) not in (None, args.project):
-                        raise ValueError("Plan project differs from the report project.")
-                    required = plan_acceptance_criteria_of(plan)
-                else:
-                    required = compact_criteria(args.criteria_count)
+                                   project=args.project, environment=args.env, cleanup=args.cleanup,
+                                   fingerprint=fingerprint)
+            if required is not None:
                 recorded = {tag for case in cases if case.passed is True for tag in case.criteria}
                 errors = validate_case_coverage(report, required)
                 if recorded != set(required):
