@@ -15,8 +15,7 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 
 | Request | Procedure | Stop when |
 |---|---|---|
-| Implementation meets every fast-track condition | Use the [fast track](#fast-track). | Verify publication and applicable delivery readback. |
-| Any other implementation, including uncertain cases | Follow the full procedure below. | You reach the completion condition from step 1. |
+| Implementation or delivery | Follow the [six steps](#steps) for every change. | Confirm publication and applicable delivery readback. |
 | Question or status check | Answer from the available facts. Use read-only inspection when evidence is needed. | You provide the answer or report the current status. |
 | Publish only | Use the applicable publication skill for existing work. Confirm its scope, authority and required evidence. | You verify the requested publication or report the specific gate that prevents it. |
 | Plan only | Review the spec and local plan. | Return the requested work and stop before implementation. |
@@ -32,17 +31,9 @@ For any other limited request, use the specialist skill that owns the operation 
 
 Inspect the request, spec, relevant dated discoveries, working tree, current trusted base and candidate. Preserve unrelated changes. Continue the first unfinished authorized step. Recheck evidence invalidated by changes. A spec cannot expand the request.
 
-## Fast Track
-
-Use this route only for one known, reversible outcome in one repository with a concrete check and at most three deliverable files. Count tests and configuration. Count a rename once. Exclude routine delivery records and indexes.
-
-Use the full loop for uncertainty, cross-component releases, changes to persistent data, permissions, security, public interfaces, compatibility, build, deployment or workflow gates. Use the full loop for native-only spoke changes. Recheck scope when the diff grows. If it stops qualifying, preserve the work and complete full-loop planning and review before proceeding.
-
-Both tracks follow the procedure below. On the fast track keep the spec concise and combine implementation and verification review after testing. Never omit a spec, independent review, native checks or applicable local runtime verification.
-
 ## Prevent recurrence
 
-Apply this procedure on both tracks, including repairs after review or CI. Keep the result in the tests and the applicable delivery record.
+Apply this procedure to every change, including repairs after review or CI. Keep the result in the tests and the applicable delivery record.
 
 1. At scope, identify the user action and the invariant. Find the existing feature map, driver, tests and a correct example. Use the smallest counterexample that would expose the mistake.
 2. At implementation, reproduce the correction. First remove the invalid choice through the API, types or module boundary. Otherwise add an actionable compiler, lint or architecture check. Use a regression test for behavior. Fix affected examples in scope. Run the check on the counterexample and a valid control.
@@ -50,53 +41,45 @@ Apply this procedure on both tracks, including repairs after review or CI. Keep 
 4. Before verification, update the [feature map and driver](../verify-local-app/SKILL.md#replay-user-workflows) for repeatable actions. Run applicable maps during verification and after relevant fixes. Include a different seed for independent scenarios. Replay new failures, minimize the input and add a regression. Keep spontaneous exploration and the real browser checks.
 5. At review and closeout, link the prevention check, its evidence and any residual risk. Report the measured case count, failures, seed and execution time. Distinguish failed attempts from final passes. Do not infer production quality from throughput.
 
-The [local quality checks](../publish-builder-changes/SKILL.md#local-quality-checks) run during hub validation on both tracks. Reproduce failures with the printed seed. Add the minimized input or state trace to the native suite. Fix the underlying rule before retrying. Use project drivers for application behavior.
+The [local quality checks](../publish-builder-changes/SKILL.md#local-quality-checks) run during hub validation. Reproduce failures with the printed seed. Add the minimized input or state trace to the native suite. Fix the underlying rule before retrying. Use project drivers for application behavior.
 
 ## Steps
 
-### 1. Scope
+### 1. Write or update the spec
 
 Confirm the authorized outcome and stop condition. Follow the trust and authority rules in AGENTS.md. For issue and PR discussions use triage_github_comments.py. Only azurras may direct work there. Locate the registered project, refresh its trusted baseline, inspect instructions, reproduce the problem and identify applicable risks. For a spoke follow [repository inspection](references/repository-inspection.md) and [publication](../publish-spoke-changes/SKILL.md).
 
-### 2. Plan
-
 Use [the spec and internal planning procedure](../write-implementation-plan/SKILL.md). Preserve the user's original obligations. Check the scope, design rationale, risks and verification strategy before editing. Keep the implementation sequence local.
 
-### 3. Independent plan review
+### 2. Independently review the spec
 
 Obtain [independent review](references/coordination.md#independent-review) of the spec and local checklist. Fix blockers and repeat. Record the approved fingerprint and retain the reviewed copy. Stop at the requested boundary for planning only.
 
-### 4. Validate the agreement
-
 Run check_spec.py against the reviewed record. Resolve changed commitments through explicit revision and review. Keep the spec local until delivery.
-
-### 5. Confirm scope
 
 Proceed automatically within existing authority. Apply the gates in AGENTS.md when necessary.
 
-### 6. Implement
+### 3. Implement
 
 Apply write-chris-street-style-code. Reuse the Before-Edit Brief. Work in the primary checkout. Add regression cases, run independent native checks concurrently where isolated and inspect the complete diff. Commit the scoped candidate locally. For Builder use publish-builder-changes with --commit-only.
 
-### 7. Independent implementation review
+### 4. Verify every acceptance criterion
 
-Send the verified scope, candidate diff and test results to a reviewer who did not implement the change. Apply [Review Code Quality](../review-code-quality/SKILL.md). Check each obligation against the code and tests. Repeat on substantive fixes. For fast-track work combine this review with step 8.
+Run the native checks on the committed candidate. For any application repository use [verify-local-app](../verify-local-app/SKILL.md) before any PR, including drafts. Record local runtime cases with [write-test-report](../write-test-report/SKILL.md) and render with --spec. When nothing runs, give the reviewed reason in Proof Mode and record actual native results for each criterion.
 
-### 8. Verify
+Scale the checks to the failure risk. For a standalone text correction inspect the changed wording in context and check affected links. For an application change exercise the user flow, negative paths, edge cases, logs, side effects and cleanup. Include browser checks where applicable. For changes to persistent data, permissions or deployment, also test relevant failure and recovery scenarios in isolation.
 
-Use [verify-local-app](../verify-local-app/SKILL.md) on the committed candidate. Include negative controls, edge cases, side effects, logs, browser checks where applicable and cleanup. Use [write-test-report](../write-test-report/SKILL.md) to record actual runtime cases locally and render with --spec. For native-only work require the reviewed reason and actual native results.
+Record the candidate, actual results per criterion and outcome in the spec. Missing, failed or stale evidence blocks publication. Resolve the cause and rerun affected checks. Mark verified only when every criterion passes.
 
-Record the candidate, per-criterion results and outcome in the spec. Mark verified only after all pass. Obtain independent evidence review from someone who did not implement or verify it. Verify the original spec, actual results and exclusions. Fix blockers, rerun affected checks and repeat reviews. Record the verdicts in Outcome.
+### 5. Independently review the implementation and evidence
 
-### 9. Publish
+Assign one [combined review](references/coordination.md#independent-review) to someone who did not implement or verify the change. Send the approved spec, complete candidate diff, tests and evidence together. Apply [Review Code Quality](../review-code-quality/SKILL.md) to code. Compare the implementation and observed results with every criterion. Check exclusions and residual risks. Record the reviewer's verdict in Outcome. After corrections or a changed candidate repeat verification and combined review until ready with zero blockers.
 
-For spokes follow [spoke publication](../publish-spoke-changes/SKILL.md) through the PR, required CI, pinned merge and applicable deployment readback. Repeat review and verification on every changed candidate. For Builder keep the source commit local until step 10.
+### 6. Publish and confirm delivery
 
-### 10. Record
+For spokes follow [spoke publication](../publish-spoke-changes/SKILL.md) through the PR, required CI, pinned merge and applicable deployment readback. Repeat review and verification on every changed candidate. For Builder keep the candidate local until the completed spec is ready.
 
 Record actual spoke delivery in Outcome. Compare the spec with the reviewed baseline. Set complete and publish the spec and any Builder implementation together through the [phase finalizer](../publish-builder-changes/references/phase-finalization.md). One push includes all local commits. Verify remote contents. Keep transcripts local unless requested. Use save-session-memory only for durable cross-change discoveries or explicit requests.
-
-### 11. Close
 
 If a source issue exists and you have authority to update it, follow [Closure](references/closure.md). If there is no source issue, external closure does not apply.
 

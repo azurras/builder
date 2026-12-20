@@ -9,7 +9,7 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 
 ## When to Write
 
-Use docs/session-memory/YYYY-MM-DD.md for an explicit memory request or a durable discovery that affects future work. Keep change-specific evidence in the spec. Skip routine delivery entries on both tracks. Append under the actual work date and project. Preserve prior entries and record corrections later. Include the decision, reason and a link to the relevant spec where helpful. Bundle with the final publication.
+Use docs/session-memory/YYYY-MM-DD.md for an explicit memory request or a durable discovery that affects future work. Keep change-specific evidence in the spec. Skip routine delivery entries. Append under the actual work date and project. Preserve prior entries and record corrections later. Include the decision, reason and a link to the relevant spec where helpful. Bundle with the final publication.
 
 ## Helper
 

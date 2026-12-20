@@ -5,7 +5,7 @@ description: Define or review the authoritative change spec and maintain a separ
 
 # Write a change spec and plan the work
 
-Use [Simplified Technical English](../write-simplified-technical-english/SKILL.md). Both delivery tracks require one spec. Scale the detail to the risk. A short sentence can fill a section. The agent owns the implementation plan and may change its sequence without changing the agreement.
+Use [Simplified Technical English](../write-simplified-technical-english/SKILL.md). Every change requires one spec. Scale the detail to the risk. A short sentence can fill a section. The agent owns the implementation plan and may change its sequence without changing the agreement.
 
 ## Change spec
 
@@ -34,7 +34,7 @@ Create `docs/specs/YYYY-MM-DD-HH-MM-project-title.md` in Builder using local tim
 | Review | After independent review write `reviewer \| fingerprint`. |
 | Candidate | Full verified commit SHA. |
 | Completion Evidence | One row per criterion like `AC-1 \| PASS \| At 320 px the label fit in 286 px.` Name actual checks and observations. |
-| Outcome | Result, implementation and verification reviewers, gaps, recovery or follow-up, merge and deployment readback where applicable. |
+| Outcome | Result, combined reviewer and verdict, gaps, recovery or follow-up, merge and deployment readback where applicable. |
 
 Use `Pending.` for Review, Candidate, Completion Evidence and Outcome until available. Run `python .agents/skills/deliver-change/scripts/check_spec.py <spec>` before review. Give the reviewer the exact draft and fingerprint, request, baseline and private plan. Check that all goals map to obligations, criteria are measurable, constraints hold and proposed checks can disprove the claim. Require a ready verdict with zero blockers. Enter the reviewer and fingerprint, set reviewed, validate again and retain a copy outside the checkout.
 

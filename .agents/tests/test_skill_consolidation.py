@@ -169,6 +169,29 @@ class MaintenanceModeTests(unittest.TestCase):
 
 
 class SkillDiscoveryTests(unittest.TestCase):
+    def test_implementation_has_one_route_without_file_count_exceptions(self):
+        retired = re.compile(r"fast[- ]track|full[- ](?:loop|track)|both (?:delivery )?tracks|three deliverable files", re.I)
+        instructions = [ROOT / "AGENTS.md", *SKILLS.glob("*/SKILL.md"), *SKILLS.glob("*/agents/openai.yaml"),
+                        *SKILLS.glob("*/references/*.md")]
+        for path in instructions:
+            with self.subTest(path=path):
+                self.assertIsNone(retired.search(path.read_text(encoding="utf-8")), str(path))
+
+    def test_every_delivery_verifies_before_combined_review_and_publication(self):
+        workflow = (SKILLS / "deliver-change/SKILL.md").read_text(encoding="utf-8")
+        steps = workflow.split("## Steps\n", 1)[1].split("\n## ", 1)[0]
+        headings = re.findall(r"^### (.+)$", steps, re.MULTILINE)
+        self.assertEqual(headings, [
+            "1. Write or update the spec", "2. Independently review the spec", "3. Implement",
+            "4. Verify every acceptance criterion", "5. Independently review the implementation and evidence",
+            "6. Publish and confirm delivery",
+        ])
+        verification, review = steps.split("### 4. ", 1)[1].split("### 5. ", 1)
+        self.assertIn("verify-local-app", verification)
+        self.assertIn("native checks", verification)
+        self.assertIn("did not implement or verify", review.split("### 6. ", 1)[0])
+
+
     def test_discovery_is_exact_and_active_links_resolve(self):
         expected = {"deliver-change", "write-implementation-plan",
                     "write-test-report", "write-simplified-technical-english",
