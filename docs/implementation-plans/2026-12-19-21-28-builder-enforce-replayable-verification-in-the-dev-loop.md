@@ -2,7 +2,7 @@
 
 ## Status of Change
 
-in-progress
+complete
 
 ## Overview
 
@@ -68,6 +68,12 @@ None.
 - **Reason:** Two baseline regressions exposed false completion. The revised rule passes 584 short traces and the shared-prefix case. The native suite passed 208 tests across 17 files.
 - **Impact:** Check each driver against its actual candidate. A clean checkout alone cannot identify an external process.
 
+### 2026-12-19 - Verify the committed CLI
+
+- **Change:** Reviewer /root/verification found report 1ca54e1c ready with zero blockers for e47730a.
+- **Reason:** The raw runs show the same order on replay, a new order with another seed and one failed check after changing an expectation.
+- **Impact:** The shared CLI measures scenario results and order sensitivity. Drivers still own application-specific input generation and isolation.
+
 ## References
 
 - The requester accepted the Lauren Tan approach and clarified the shared loop scope on 2026-12-19.
@@ -120,7 +126,13 @@ An unsafe driver can change data. Require the normal isolation checks and review
 
 ## Outcome
 
-Pending.
+[Runtime evidence](../test-reports/2026-12-19-21-35-builder-replay-feature-checks-in-the-dev-loop.md) covers the committed CLI.
+
+- AC-1 met. Both tracks apply the same prevention and counterexample review. Native tests exercise the actual map and the recorder correction.
+- AC-2 met. The Builder map lists three actions. An invalid exit type stopped replay without creating evidence.
+- AC-3 met. Seeds 42, 42 and 17 passed three cases each. A wrong output fragment failed one of three. The runner returned 1.
+- AC-4 met. Unknown and mixed identities stayed in draft. The matching control completed. All bounded sequences passed.
+- AC-5 met. All 208 tests and the hub check passed. Remote main at 056c0f5 contained the unchanged implementation from e47730a and report blob 1ca54e1c. No spoke or deployment changed.
 
 ## Project
 
