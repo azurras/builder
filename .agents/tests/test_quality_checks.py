@@ -9,7 +9,14 @@ sys.path[:0] = [str(ROOT / ".agents/lib"), str(SKILLS / "publish-builder-changes
                 str(SKILLS / "publish-spoke-changes/scripts")]
 
 from preflight_spoke_pr import branch_revision
-from quality_checks import check_completion, check_quality, generated_outputs, preserves_output
+from quality_checks import (
+    check_completion,
+    check_property,
+    check_quality,
+    explore_state_space,
+    generated_outputs,
+    preserves_output,
+)
 from runtime_evidence import EvidenceState, fenced
 from validate_hub_state import source_violations
 
@@ -113,3 +120,45 @@ def good():
         self.assertEqual([6, 7, 8, 9, 10, 11], sorted(line for line, _ in findings))
         for _, message in findings:
             self.assertIn("argument list", message)
+
+    def test_explore_state_space_finds_shortest_trace_and_enforces_max_states(self):
+        states, edges = explore_state_space(
+            0,
+            (-1, 1),
+            lambda state, delta: max(0, min(3, state + delta)),
+            lambda state, _delta: 0 <= state <= 3,
+        )
+        self.assertEqual((4, 8), (states, edges))
+
+        with self.assertRaisesRegex(ValueError, r"\[1, 1\]"):
+            explore_state_space(
+                0,
+                (-1, 1),
+                lambda state, delta: max(0, state + delta),
+                lambda state, _delta: state < 2,
+                label="counter",
+            )
+
+        with self.assertRaisesRegex(ValueError, "exceeded 3 states"):
+            explore_state_space(
+                0,
+                (1,),
+                lambda state, delta: state + delta,
+                lambda _state, _delta: True,
+                max_states=3,
+                label="unbounded",
+            )
+
+    def test_check_property_replays_seed_and_shrinks_counterexample(self):
+        summary = check_property(42, 20, lambda rng: "a" * rng.randint(1, 5), lambda text: "b" not in text)
+        self.assertEqual({"seed": 42, "generated": 20}, summary)
+
+        with self.assertRaisesRegex(ValueError, "seed 7.*failed for 'BAD'") as failure:
+            check_property(
+                7,
+                10,
+                lambda rng: "x" * rng.randint(1, 4) + "BAD" + "y" * rng.randint(1, 4),
+                lambda text: "BAD" not in text,
+                label="no-bad",
+            )
+        self.assertIn("no-bad", str(failure.exception))

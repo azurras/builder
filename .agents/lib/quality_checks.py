@@ -1,44 +1,90 @@
-"""Offline checks for the evidence produced during Builder delivery."""
+"""Offline state-space and seeded property checks for Builder delivery."""
 from __future__ import annotations
 
 from collections import deque
+from collections.abc import Callable, Iterable, Iterator
 from itertools import product
 import json
 import random
-from collections.abc import Callable, Iterator
+from typing import TypeVar
 
 from artifact_quality import fenced_blocks, markdown_sections
 from runtime_evidence import EvidenceState, fenced
+
+S = TypeVar("S")
+A = TypeVar("A")
+T = TypeVar("T")
 
 VALID_IDS = ("abc1234", "a" * 40, "a" * 39 + "b")
 OBSERVATIONS = tuple(product((*VALID_IDS, None, "invalid"), (True, False)))
 Transition = Callable[[EvidenceState, str | None, bool], EvidenceState]
 
 
+def explore_state_space(
+    initial_state: S,
+    inputs: Iterable[A],
+    step: Callable[[S, A], S],
+    invariant: Callable[[S, A], bool],
+    *,
+    max_states: int = 4096,
+    label: str = "state model",
+    failure_message: Callable[[S, tuple[A, ...]], str] | None = None,
+) -> tuple[int, int]:
+    """Breadth-first search over reachable states; raises ValueError with a shortest failing trace."""
+    alphabet = tuple(inputs)
+    queue: deque[tuple[S, tuple[A, ...]]] = deque([(initial_state, ())])
+    visited: set[S] = {initial_state}
+    edges = 0
+    while queue:
+        state, trace = queue.popleft()
+        for action in alphabet:
+            edges += 1
+            next_state = step(state, action)
+            path = (*trace, action)
+            if not invariant(next_state, action):
+                if failure_message is not None:
+                    raise ValueError(failure_message(next_state, path))
+                raise ValueError(f"{label} invariant failed after {json.dumps(path, default=str)}")
+            if next_state not in visited:
+                if len(visited) >= max_states:
+                    raise ValueError(f"{label} exceeded {max_states} states. Check the state abstraction")
+                visited.add(next_state)
+                queue.append((next_state, path))
+    return len(visited), edges
+
+
 def check_completion(transition: Transition = EvidenceState.observe) -> tuple[int, int]:
     """Breadth-first search on implementation x reference, including cycles."""
     initial = (EvidenceState(), frozenset(), False)
-    queue = deque([(initial, ())])
-    visited = {initial}
-    edges = 0
-    while queue:
-        (state, revisions, failed), trace = queue.popleft()
-        for revision, passed in OBSERVATIONS:
-            edges += 1
-            actual = transition(state, revision, passed)
-            seen = revisions.union([revision])
-            any_failure = failed or not passed
-            expected = not any_failure and len(seen) == 1 and seen.issubset(VALID_IDS)
-            path = (*trace, (revision, passed))
-            if actual.complete != expected:
-                raise ValueError(f"completion expected {expected} after {json.dumps(path)}")
-            pair = (actual, seen, any_failure)
-            if pair not in visited:
-                if len(visited) >= 4096:
-                    raise ValueError("completion model exceeded 4096 states. Check the state abstraction")
-                visited.add(pair)
-                queue.append((pair, path))
-    return len(visited), edges
+
+    def step(pair: tuple[EvidenceState, frozenset[str | None], bool], action: tuple[str | None, bool]):
+        state, revisions, failed = pair
+        revision, passed = action
+        return (
+            transition(state, revision, passed),
+            revisions.union([revision]),
+            failed or not passed,
+        )
+
+    def matches_reference(pair: tuple[EvidenceState, frozenset[str | None], bool], _action: tuple[str | None, bool]) -> bool:
+        actual, seen, any_failure = pair
+        expected = not any_failure and len(seen) == 1 and seen.issubset(VALID_IDS)
+        return actual.complete == expected
+
+    def format_failure(pair: tuple[EvidenceState, frozenset[str | None], bool], trace: tuple[tuple[str | None, bool], ...]) -> str:
+        _, seen, any_failure = pair
+        expected = not any_failure and len(seen) == 1 and seen.issubset(VALID_IDS)
+        return f"completion expected {expected} after {json.dumps(trace)}"
+
+    return explore_state_space(
+        initial,
+        OBSERVATIONS,
+        step,
+        matches_reference,
+        max_states=4096,
+        label="completion model",
+        failure_message=format_failure,
+    )
 
 
 def generated_outputs(seed: int, count: int) -> Iterator[str]:
@@ -79,11 +125,39 @@ def minimize_failure(text: str, fails: Callable[[str], bool]) -> str:
     return text
 
 
+def check_property(
+    seed: int,
+    count: int,
+    generator: Callable[[random.Random], T],
+    holds: Callable[[T], bool],
+    *,
+    shrink: Callable[[T, Callable[[T], bool]], T] | None = None,
+    label: str = "property",
+) -> dict[str, int]:
+    """Run a seeded property check and report a minimized counterexample on failure."""
+    rng = random.Random(seed)
+    for index in range(1, count + 1):
+        sample = generator(rng)
+        if not holds(sample):
+            if shrink is not None:
+                minimal = shrink(sample, lambda item: not holds(item))
+            elif isinstance(sample, str):
+                minimal = minimize_failure(sample, lambda item: not holds(item))
+            else:
+                minimal = sample
+            raise ValueError(f"seed {seed}, example {index}: {label} failed for {minimal!r}")
+    return {"seed": seed, "generated": count}
+
+
 def check_quality(seed: int, formatter: Callable[[str, str], str] = fenced) -> dict[str, int]:
     states, transitions = check_completion()
     total = 128
-    for index, text in enumerate(generated_outputs(seed, total), 1):
-        if not preserves_output(text, formatter):
-            minimal = minimize_failure(text, lambda sample: not preserves_output(sample, formatter))
-            raise ValueError(f"seed {seed}, example {index}: evidence fence failed for {minimal!r}")
-    return dict(seed=seed, states=states, transitions=transitions, generated=total)
+    samples = iter(generated_outputs(seed, total))
+    summary = check_property(
+        seed,
+        total,
+        lambda _rng: next(samples),
+        lambda text: preserves_output(text, formatter),
+        label="evidence fence",
+    )
+    return dict(seed=summary["seed"], states=states, transitions=transitions, generated=summary["generated"])

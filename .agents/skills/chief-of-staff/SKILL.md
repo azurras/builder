@@ -24,9 +24,14 @@ The Chief of Staff **never writes or edits production code, tests, commits, or p
    python .agents/skills/chief-of-staff/scripts/chief_of_staff_digest.py --root .
    ```
    Pass `--json` for structured automation or scheduled digests.
-2. **Triage external GitHub discussions (when requested):**
+2. **Generate delivery telemetry (optional):**
+   ```bash
+   python .agents/skills/chief-of-staff/scripts/report_delivery_telemetry.py --root .
+   ```
+   Pass `--json` to inspect completion rates, proof-mode distribution, eval coverage, and Git revert rates.
+3. **Triage external GitHub discussions (when requested):**
    Run `.agents/skills/deliver-change/scripts/triage_github_comments.py` so only `azurras` directs scope, acceptance, review, or closure.
-3. **Prioritize the queue:**
+4. **Prioritize the queue:**
    Address specs in order: `blocked` -> `verified` (ready for combined review/publication) -> `reviewed` (ready for implementation) -> `draft` (ready for spec review).
-4. **Dispatch Manager briefs:**
+5. **Dispatch Manager briefs:**
    Use the handoff format in [Coordination](../deliver-change/references/coordination.md#handoff). Assign each independent spoke task its own worker slot via `manage_spoke_repositories.py create-worktree --spoke <slug> --worker <worker-slug>` and serialize all Builder `main` publications through one Manager at a time.
