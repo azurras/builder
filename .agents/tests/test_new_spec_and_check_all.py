@@ -131,6 +131,42 @@ class NewSpecAndCheckAllTests(unittest.TestCase):
         self.assertIn("[pass] eval catalog", ok_run.stdout)
         self.assertIn("[pass] unit tests", ok_run.stdout)
 
+    def test_check_all_validates_changed_skills_only_and_forwards_run_evals(self):
+        bad_combo = subprocess.run(
+            [sys.executable, "-B", str(CHECK_ALL), "--root", str(ROOT), "--skip-tests", "--changed-skills-only"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(2, bad_combo.returncode)
+        self.assertIn("--changed-skills-only requires --run-evals", bad_combo.stderr)
+
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder).resolve()
+            (repo / ".agents/skills/demo/SKILL.md").parent.mkdir(parents=True)
+            (repo / ".agents/skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: Demo.\n---\n", encoding="utf-8")
+            (repo / ".agents/evals/cases.json").parent.mkdir(parents=True)
+            (repo / ".agents/evals/cases.json").write_text(
+                json.dumps({"version": 2, "cases": [{
+                    "id": "EVAL-01", "skill": "demo", "title": "Demo", "prompt": "Say ok.",
+                    "must_match": ["ok"], "must_not_match": [], "judge_rubric": ["Contains ok."],
+                }]}),
+                encoding="utf-8",
+            )
+            for args in (
+                ["init"],
+                ["config", "user.email", "test@example.com"],
+                ["config", "user.name", "Test"],
+                ["add", "."],
+                ["commit", "-m", "init"],
+            ):
+                subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+            forwarded = subprocess.run(
+                [sys.executable, "-B", str(CHECK_ALL), "--root", str(repo), "--skip-tests",
+                 "--run-evals", "claude", "--changed-skills-only"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertIn("[pass] live skill evals", forwarded.stdout)
+            self.assertIn("No changed skills to evaluate.", forwarded.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -4,13 +4,23 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 from pathlib import Path
 import sys
 
 LIB = Path(__file__).resolve().parents[1] / "lib"
 sys.path.insert(0, str(LIB))
 
-from skill_evals import check_action_controls, load_eval_suite, prepare_blind_ab, score_transcript
+from skill_evals import (
+    RUNNER_PRESETS,
+    changed_skills_of,
+    check_action_controls,
+    load_eval_suite,
+    prepare_blind_ab,
+    run_eval_suite,
+    score_transcript,
+    split_runner_command,
+)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,6 +44,17 @@ def main(argv: list[str] | None = None) -> int:
     ab_parser.add_argument("--b", type=Path, required=True, help="Path to candidate B response file")
     ab_parser.add_argument("--seed", type=int, default=42, help="Deterministic shuffle seed")
     ab_parser.add_argument("--key-out", type=Path, help="Optional file path to write the hidden option-to-candidate JSON key")
+
+    run_parser = subparsers.add_parser("run", help="Run selected eval cases against a live CLI runner and grade responses")
+    runner_group = run_parser.add_mutually_exclusive_group(required=True)
+    runner_group.add_argument("--runner", choices=sorted(RUNNER_PRESETS), help="Built-in agent CLI preset")
+    runner_group.add_argument("--runner-cmd", help="Command string reading prompt on stdin (parsed into argv without shell)")
+    run_parser.add_argument("--skill", action="append", help="Filter to one or more skill names")
+    run_parser.add_argument("--case", action="append", help="Filter to one or more eval case IDs")
+    run_parser.add_argument("--changed", action="store_true", help="Evaluate only skills modified in the working tree")
+    run_parser.add_argument("--changed-since", help="Evaluate only skills modified in the working tree or since this Git ref")
+    run_parser.add_argument("--out", type=Path, help="Optional path to write collected {case_id: response} JSON")
+    run_parser.add_argument("--timeout-seconds", type=float, default=120.0, help="Per-case runner timeout in seconds")
 
     args = parser.parse_args(argv)
     root = args.root.expanduser().resolve()
@@ -102,6 +123,64 @@ def main(argv: list[str] | None = None) -> int:
             print(f"blind-ab-key: {json.dumps(bundle.key, sort_keys=True)}", file=sys.stderr)
         print(bundle.prompt)
         return 0
+
+    if args.command == "run":
+        if not math.isfinite(args.timeout_seconds) or args.timeout_seconds <= 0:
+            print("--timeout-seconds must be a finite positive number.", file=sys.stderr)
+            return 2
+        known_skills = {case.skill for case in suite}
+        known_cases = {case.case_id for case in suite}
+        selected_skills = set(args.skill or [])
+        selected_cases = set(args.case or [])
+        unknown_skills = selected_skills - known_skills
+        if unknown_skills:
+            print(f"Unknown skills: {sorted(unknown_skills)}", file=sys.stderr)
+            return 2
+        unknown_cases = selected_cases - known_cases
+        if unknown_cases:
+            print(f"Unknown cases: {sorted(unknown_cases)}", file=sys.stderr)
+            return 2
+        if args.changed or args.changed_since is not None:
+            try:
+                modified = changed_skills_of(root, base_ref=args.changed_since)
+            except ValueError as error:
+                print(error, file=sys.stderr)
+                return 2
+            selected_skills = (selected_skills & modified) if selected_skills else modified
+            if not selected_skills:
+                print("No changed skills to evaluate.")
+                return 0
+        selected = [
+            case for case in suite
+            if (not selected_skills or case.skill in selected_skills)
+            and (not selected_cases or case.case_id in selected_cases)
+        ]
+        if not selected:
+            print("No eval cases match the selected filters.")
+            return 0
+        if args.runner:
+            command = list(RUNNER_PRESETS[args.runner])
+        else:
+            try:
+                command = split_runner_command(args.runner_cmd)
+            except ValueError as error:
+                print(f"Invalid --runner-cmd: {error}", file=sys.stderr)
+                return 2
+            if not command:
+                print("--runner-cmd must not be blank.", file=sys.stderr)
+                return 2
+        responses, runner_errors = run_eval_suite(root, selected, command, timeout_seconds=args.timeout_seconds)
+        if args.out is not None:
+            try:
+                args.out.parent.mkdir(parents=True, exist_ok=True)
+                args.out.write_text(json.dumps(responses, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+            except OSError as error:
+                print(f"Cannot write responses JSON to {args.out}: {error}", file=sys.stderr)
+                return 2
+        summary = score_transcript(selected, responses)
+        summary["runner_errors"] = runner_errors
+        print(json.dumps(summary, indent=2, sort_keys=True))
+        return 0 if not runner_errors and summary["passed"] == summary["total"] else 1
 
     return 2
 

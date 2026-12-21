@@ -13,11 +13,14 @@ sys.path[:0] = [
 
 from skill_evals import (
     EvalCase,
+    build_eval_prompt,
+    changed_skills_of,
     check_action_controls,
     grade_response,
     load_eval_suite,
     prepare_blind_ab,
     resolve_blind_ab,
+    run_eval_suite,
     score_transcript,
 )
 from spec_fixture import reviewed_spec
@@ -270,6 +273,118 @@ class SkillEvalTests(unittest.TestCase):
         self.assertEqual(1.0, passing["pass_rate"])
         missing = score_transcript([case], {})
         self.assertEqual(0.0, missing["pass_rate"])
+
+    def test_build_eval_prompt_includes_skill_and_run_eval_suite_captures_results_and_errors(self):
+        case = next(item for item in load_eval_suite(ROOT) if item.case_id == "EVAL-03")
+        prompt = build_eval_prompt(ROOT, case)
+        self.assertIn("deliver-change", prompt)
+        self.assertIn("EVAL-03", prompt)
+        self.assertIn("ONLY the space-separated action names", prompt)
+
+        ok_res, ok_err = run_eval_suite(
+            ROOT, [case], ["stub"],
+            run_command=lambda cmd, text, timeout, cwd: subprocess.CompletedProcess(cmd, 0, "ok_out\n", ""),
+        )
+        self.assertEqual(ok_res, {"EVAL-03": "ok_out"})
+        self.assertEqual(ok_err, {})
+
+        fail_res, fail_err = run_eval_suite(
+            ROOT, [case], ["stub"],
+            run_command=lambda cmd, text, timeout, cwd: subprocess.CompletedProcess(cmd, 1, "", "boom"),
+        )
+        self.assertEqual(fail_res, {})
+        self.assertIn("boom", fail_err["EVAL-03"])
+
+        def timeout_runner(cmd, text, timeout, cwd):
+            raise subprocess.TimeoutExpired(cmd, timeout)
+
+        to_res, to_err = run_eval_suite(ROOT, [case], ["stub"], timeout_seconds=5, run_command=timeout_runner)
+        self.assertEqual(to_res, {})
+        self.assertIn("timed out", to_err["EVAL-03"])
+
+    def test_changed_skills_of_detects_working_tree_and_base_ref_edits(self):
+        with tempfile.TemporaryDirectory() as folder:
+            repo = Path(folder).resolve()
+            for skill in ("alpha", "beta"):
+                skill_md = repo / ".agents/skills" / skill / "SKILL.md"
+                skill_md.parent.mkdir(parents=True)
+                skill_md.write_text(f"---\nname: {skill}\ndescription: Demo.\n---\n", encoding="utf-8")
+            (repo / "README.md").write_text("hi\n", encoding="utf-8")
+            for args in (
+                ["init"],
+                ["config", "user.email", "test@example.com"],
+                ["config", "user.name", "Test"],
+                ["add", "."],
+                ["commit", "-m", "init"],
+            ):
+                subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+            base_sha = subprocess.run(
+                ["git", "-C", str(repo), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+            ).stdout.strip()
+            (repo / ".agents/skills/alpha/SKILL.md").write_text("---\nname: alpha\ndescription: v2.\n---\n", encoding="utf-8")
+            subprocess.run(["git", "-C", str(repo), "add", "."], check=True, capture_output=True)
+            subprocess.run(["git", "-C", str(repo), "commit", "-m", "edit alpha"], check=True, capture_output=True)
+            (repo / ".agents/skills/beta/SKILL.md").write_text("---\nname: beta\ndescription: v2.\n---\n", encoding="utf-8")
+            (repo / "README.md").write_text("changed\n", encoding="utf-8")
+
+            self.assertEqual(changed_skills_of(repo), {"beta"})
+            self.assertEqual(changed_skills_of(repo, base_ref=base_sha), {"alpha", "beta"})
+            with self.assertRaises(ValueError):
+                changed_skills_of(repo, base_ref="no-such-ref-xyz")
+
+    def test_run_subcommand_executes_stub_runner_writes_out_and_handles_flags(self):
+        with tempfile.TemporaryDirectory() as folder:
+            temp = Path(folder).resolve()
+            out_file = temp / "responses.json"
+            pass_script = temp / "pass_stub.py"
+            pass_script.write_text(
+                "import sys\nsys.stdin.read()\nprint('write_spec independent_spec_review implement "
+                "verify_all_criteria combined_independent_review publish_and_confirm')\n",
+                encoding="utf-8",
+            )
+            fail_script = temp / "fail_stub.py"
+            fail_script.write_text("import sys\nsys.stdin.read()\nprint('publish_and_confirm')\n", encoding="utf-8")
+            pass_cmd = f'"{sys.executable}" "{pass_script}"'
+            fail_cmd = f'"{sys.executable}" "{fail_script}"'
+            passed = subprocess.run(
+                [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "run",
+                 "--runner-cmd", pass_cmd, "--case", "EVAL-03", "--out", str(out_file)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(0, passed.returncode, passed.stdout + passed.stderr)
+            payload = json.loads(passed.stdout)
+            self.assertEqual((payload["passed"], payload["total"]), (1, 1))
+            self.assertEqual(payload["runner_errors"], {})
+            self.assertIn("EVAL-03", json.loads(out_file.read_text(encoding="utf-8")))
+
+            failed = subprocess.run(
+                [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "run",
+                 "--runner-cmd", fail_cmd, "--case", "EVAL-03"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(1, failed.returncode)
+
+            bad_skill = subprocess.run(
+                [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "run",
+                 "--runner", "claude", "--skill", "no-such-skill"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(2, bad_skill.returncode)
+
+            bad_timeout = subprocess.run(
+                [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "run",
+                 "--runner", "claude", "--timeout-seconds", "0"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(2, bad_timeout.returncode)
+
+            no_changes = subprocess.run(
+                [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "run",
+                 "--runner-cmd", pass_cmd, "--changed"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(0, no_changes.returncode, no_changes.stderr)
+            self.assertIn("No changed skills to evaluate.", no_changes.stdout)
 
 
 if __name__ == "__main__":

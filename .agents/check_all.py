@@ -8,6 +8,9 @@ import subprocess
 import sys
 
 AGENTS_DIR = Path(__file__).resolve().parent
+sys.path.insert(0, str(AGENTS_DIR / "lib"))
+
+from skill_evals import RUNNER_PRESETS  # noqa: E402
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -15,9 +18,13 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--root", type=Path, default=AGENTS_DIR.parent, help="Builder repository root")
     parser.add_argument("--seed", type=int, help="Optional deterministic seed passed to check_hub.py")
     parser.add_argument("--responses", type=Path, help="Grade an actual case-to-response JSON transcript")
+    parser.add_argument("--run-evals", choices=sorted(RUNNER_PRESETS), help="Run live LLM skill evals via a preset runner")
+    parser.add_argument("--changed-skills-only", action="store_true", help="With --run-evals, run only changed skills")
     parser.add_argument("--skip-tests", action="store_true", help="Run hub and eval validation without unit tests")
     parser.add_argument("test_filters", nargs="*", help="Optional test name filters forwarded to run_tests.py")
     args = parser.parse_args(argv)
+    if args.changed_skills_only and not args.run_evals:
+        parser.error("--changed-skills-only requires --run-evals.")
 
     root = args.root.expanduser().resolve()
     hub_cmd = [
@@ -36,8 +43,13 @@ def main(argv: list[str] | None = None) -> int:
     ]
     if args.responses is not None:
         steps.append(("response grading", [*eval_cmd, "grade", "--responses", str(args.responses.resolve())]))
-    else:
-        print("Response grading not run. Supply --responses to evaluate agent outputs.", flush=True)
+    if args.run_evals is not None:
+        live_cmd = [*eval_cmd, "run", "--runner", args.run_evals]
+        if args.changed_skills_only:
+            live_cmd.append("--changed")
+        steps.append(("live skill evals", live_cmd))
+    if args.responses is None and args.run_evals is None:
+        print("Response grading not run. Supply --responses or --run-evals to evaluate agent outputs.", flush=True)
     if not args.skip_tests:
         steps.append(("unit tests", [sys.executable, "-B", str(AGENTS_DIR / "run_tests.py"), *args.test_filters]))
 

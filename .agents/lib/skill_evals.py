@@ -3,15 +3,26 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+import math
+import os
 from pathlib import Path
 import random
 import re
+import shlex
+import shutil
+import subprocess
+from typing import Callable
 
 from change_spec import validate_spec
 
 EVAL_CASES_RELATIVE = Path(".agents/evals/cases.json")
 SUPPORTED_VALIDATORS = frozenset({"spec_v2", "ordered_actions"})
 CASE_ID_RE = re.compile(r"^EVAL-\d{2,}$")
+RUNNER_PRESETS: dict[str, tuple[str, ...]] = {
+    "claude": ("claude", "-p", "--output-format", "text", "--tools", ""),
+    "codex": ("codex", "exec", "-"),
+    "gemini": ("gemini", "-p"),
+}
 
 
 @dataclass(frozen=True)
@@ -313,3 +324,141 @@ def resolve_blind_ab(bundle: BlindABBundle, winner_label: str) -> str:
     if cleaned not in bundle.key:
         raise ValueError(f"Unknown winner label {winner_label!r}; expected 'Option 1', 'Option 2', or 'Tie'.")
     return bundle.key[cleaned]
+
+
+def build_eval_prompt(root: Path, case: EvalCase) -> str:
+    """Builds a self-contained prompt combining the target skill instructions and eval task."""
+    skill_path = root / ".agents" / "skills" / case.skill / "SKILL.md"
+    skill_text = skill_path.read_text(encoding="utf-8").strip() if skill_path.is_file() else ""
+    parts = [f"You are being evaluated on the Builder skill `{case.skill}`."]
+    if skill_text:
+        parts.append(f"Follow these skill instructions strictly:\n\n{skill_text}")
+    parts.append(f"Task ({case.case_id}: {case.title}):\n{case.prompt}")
+    if case.validator == "ordered_actions":
+        parts.append("Respond with ONLY the space-separated action names on a single line. No markdown or explanation.")
+    else:
+        parts.append("Respond directly with the requested output only. Do not wrap the entire answer in commentary.")
+    return "\n\n".join(parts) + "\n"
+
+
+def split_runner_command(raw_command: str) -> list[str]:
+    """Splits a runner command string into argv without stripping Windows path backslashes."""
+    tokens = shlex.split(raw_command, posix=(os.name != "nt"))
+    if os.name == "nt":
+        return [token[1:-1] if len(token) >= 2 and token[0] == token[-1] and token[0] in {"'", '"'} else token
+                for token in tokens]
+    return tokens
+
+
+def _skill_name_from_path(path_text: str) -> str | None:
+    normalized = path_text.replace("\\", "/")
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    parts = normalized.split("/")
+    if len(parts) >= 3 and parts[0] == ".agents" and parts[1] == "skills":
+        return parts[2]
+    return None
+
+
+def _run_git_bytes(root: Path, arguments: list[str]) -> subprocess.CompletedProcess[bytes]:
+    try:
+        return subprocess.run(
+            ["git", "-C", str(root), *arguments],
+            capture_output=True,
+            timeout=30,
+            check=False,
+        )
+    except (FileNotFoundError, OSError, subprocess.TimeoutExpired) as error:
+        raise ValueError(f"git {' '.join(arguments)} failed: {error}") from error
+
+
+def changed_skills_of(
+    root: Path,
+    base_ref: str | None = None,
+    run_git: Callable[[Path, list[str]], subprocess.CompletedProcess[bytes]] | None = None,
+) -> set[str]:
+    """Returns registered skills modified in the working tree or since base_ref."""
+    git_runner = run_git or _run_git_bytes
+    changed_paths: list[str] = []
+
+    status = git_runner(root, ["status", "--porcelain", "-z"])
+    if status.returncode:
+        detail = status.stderr.decode("utf-8", errors="replace").strip() or f"exit code {status.returncode}"
+        raise ValueError(f"git status failed: {detail}")
+    entries = status.stdout.split(b"\0")
+    index = 0
+    while index < len(entries):
+        entry = entries[index]
+        index += 1
+        if len(entry) < 4:
+            continue
+        code = entry[:2].decode("ascii", errors="replace")
+        changed_paths.append(entry[3:].decode("utf-8", errors="replace"))
+        if ("R" in code or "C" in code) and index < len(entries):
+            changed_paths.append(entries[index].decode("utf-8", errors="replace"))
+            index += 1
+
+    if base_ref is not None:
+        diff = git_runner(root, ["diff", "--name-only", "-z", base_ref])
+        if diff.returncode:
+            detail = diff.stderr.decode("utf-8", errors="replace").strip() or f"exit code {diff.returncode}"
+            raise ValueError(f"git diff {base_ref!r} failed: {detail}")
+        for raw_path in diff.stdout.split(b"\0"):
+            if raw_path:
+                changed_paths.append(raw_path.decode("utf-8", errors="replace"))
+
+    known = registered_skills_of(root)
+    detected = {name for path in changed_paths if (name := _skill_name_from_path(path)) is not None}
+    return detected & known
+
+
+def _default_eval_runner(
+    command: list[str], prompt: str, timeout_seconds: float, cwd: Path
+) -> subprocess.CompletedProcess[str]:
+    resolved = shutil.which(command[0])
+    argv = [resolved or command[0], *command[1:]]
+    return subprocess.run(
+        argv,
+        input=prompt,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout_seconds,
+        cwd=cwd,
+        check=False,
+    )
+
+
+def run_eval_suite(
+    root: Path,
+    cases: list[EvalCase],
+    command: list[str],
+    *,
+    timeout_seconds: float = 120.0,
+    run_command: Callable[[list[str], str, float, Path], subprocess.CompletedProcess[str]] | None = None,
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Executes each eval case through an explicit argv runner and returns (responses, errors)."""
+    if not command or not command[0].strip():
+        raise ValueError("Runner command must be a non-empty argv list.")
+    if not math.isfinite(timeout_seconds) or timeout_seconds <= 0:
+        raise ValueError("timeout_seconds must be a finite positive number.")
+    executor = run_command or _default_eval_runner
+    responses: dict[str, str] = {}
+    errors: dict[str, str] = {}
+    for case in cases:
+        prompt = build_eval_prompt(root, case)
+        try:
+            completed = executor(command, prompt, timeout_seconds, root)
+        except subprocess.TimeoutExpired:
+            errors[case.case_id] = f"runner timed out after {timeout_seconds}s"
+            continue
+        except (FileNotFoundError, OSError) as error:
+            errors[case.case_id] = f"runner execution failed: {error}"
+            continue
+        if completed.returncode:
+            detail = (completed.stderr or completed.stdout or "").strip() or f"exit code {completed.returncode}"
+            errors[case.case_id] = f"runner exited {completed.returncode}: {detail}"
+            continue
+        responses[case.case_id] = (completed.stdout or "").strip()
+    return responses, errors
