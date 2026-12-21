@@ -243,14 +243,25 @@ def info_body(commit):
     return json.dumps({"build": {"version": f"0.0.0-dev.{commit}"}})
 
 
+def workflow_run(run_id, name="CI Build", *, workflow_id=10, status="completed", conclusion="failure",
+                 run_attempt=1):
+    return {"id": run_id, "workflow_id": workflow_id, "name": name, "status": status, "conclusion": conclusion,
+            "run_attempt": run_attempt, "html_url": f"https://github.com/{REPOSITORY}/actions/runs/{run_id}"}
+
+
 class FakeProduction:
     """Serves the live commit and answers the GitHub API calls the deploy-aware modes make."""
 
-    def __init__(self, live_commits, *, heads=(MAIN_HEAD,), compare_status="ahead", pull_requests=None):
+    def __init__(self, live_commits, *, heads=(MAIN_HEAD,), compare_status="ahead", pull_requests=None,
+                 workflow_runs=None, runs_returncode=0, rerun_returncode=0, rerun_stderr="rerun refused"):
         self.live_commits = list(live_commits)
         self.heads = list(heads)
         self.compare_status = compare_status
         self.pull_requests = pull_requests or {}
+        self.workflow_runs = list(workflow_runs) if workflow_runs is not None else []
+        self.runs_returncode = runs_returncode
+        self.rerun_returncode = rerun_returncode
+        self.rerun_stderr = rerun_stderr
         self.calls = []
 
     def fetch(self, url):
@@ -265,6 +276,17 @@ class FakeProduction:
             return subprocess.CompletedProcess(arguments, 0, head + "\n", "")
         if arguments[0] == "api" and "/compare/" in arguments[1]:
             return subprocess.CompletedProcess(arguments, 0, self.compare_status + "\n", "")
+        if arguments[0] == "api" and "/actions/runs" in arguments[1]:
+            if self.runs_returncode:
+                return subprocess.CompletedProcess(arguments, self.runs_returncode, "", "api error")
+            if not self.workflow_runs:
+                return subprocess.CompletedProcess(arguments, 0, "", "")
+            snapshot = self.workflow_runs.pop(0) if len(self.workflow_runs) > 1 else self.workflow_runs[0]
+            stdout = snapshot if isinstance(snapshot, str) else json.dumps({"workflow_runs": snapshot})
+            return subprocess.CompletedProcess(arguments, 0, stdout, "")
+        if arguments[:2] == ["run", "rerun"]:
+            stderr = self.rerun_stderr if self.rerun_returncode else ""
+            return subprocess.CompletedProcess(arguments, self.rerun_returncode, "", stderr)
         if arguments[:2] == ["pr", "view"]:
             views = self.pull_requests[arguments[2]]
             view = views.pop(0) if len(views) > 1 else views[0]
@@ -296,6 +318,7 @@ class DeployedWaitTests(unittest.TestCase):
         self.assertEqual(outcome.exit_code, 0, outcome.message)
         self.assertIn(["api", f"repos/{REPOSITORY}/compare/{MAIN_HEAD}...{NEXT_HEAD}", "--jq", ".status"],
                       production.calls)
+        self.assertFalse([call for call in production.calls if call[0] == "api" and "/actions/runs" in call[1]])
 
     def test_an_older_live_commit_times_out_naming_what_production_serves(self):
         production = FakeProduction([NEXT_HEAD], compare_status="behind")
@@ -304,6 +327,77 @@ class DeployedWaitTests(unittest.TestCase):
 
         self.assertEqual(outcome.exit_code, 2)
         self.assertIn(f"production still serves {NEXT_HEAD[:7]}", outcome.message)
+
+    def test_failed_post_merge_workflow_is_rerun_once_and_recovers(self):
+        production = FakeProduction(
+            [NEXT_HEAD, NEXT_HEAD, MAIN_HEAD],
+            compare_status="behind",
+            workflow_runs=[
+                [workflow_run(507, conclusion="failure")],
+                [workflow_run(507, status="in_progress", conclusion=None, run_attempt=2)],
+            ],
+        )
+
+        outcome = self.deployed(production, MAIN_HEAD)
+
+        self.assertEqual(outcome.exit_code, 0, outcome.message)
+        self.assertEqual(
+            [call for call in production.calls if call[:2] == ["run", "rerun"]],
+            [["run", "rerun", "507", "--failed", "--repo", REPOSITORY]],
+        )
+
+    def test_failed_post_merge_workflow_fails_fast_when_rerun_fails_again(self):
+        failed = [workflow_run(507, conclusion="failure")]
+        production = FakeProduction([NEXT_HEAD], compare_status="behind", workflow_runs=[failed, failed])
+
+        outcome = self.deployed(production, MAIN_HEAD)
+
+        self.assertEqual(outcome.exit_code, 1)
+        self.assertIn("CI Build", outcome.message)
+        self.assertIn("507", outcome.message)
+        self.assertIn("FAILURE", outcome.message)
+        self.assertIn(f"https://github.com/{REPOSITORY}/actions/runs/507", outcome.message)
+        self.assertEqual(len([call for call in production.calls if call[:2] == ["run", "rerun"]]), 1)
+
+    def test_failed_post_merge_workflow_fails_fast_when_rerun_is_refused(self):
+        production = FakeProduction(
+            [NEXT_HEAD],
+            compare_status="behind",
+            workflow_runs=[[workflow_run(507, conclusion="failure")]],
+            rerun_returncode=1,
+            rerun_stderr="HTTP 403 forbidden",
+        )
+
+        outcome = self.deployed(production, MAIN_HEAD)
+
+        self.assertEqual(outcome.exit_code, 1)
+        self.assertIn("CI Build", outcome.message)
+        self.assertIn("507", outcome.message)
+        self.assertIn("HTTP 403 forbidden", outcome.message)
+        self.assertIn(f"https://github.com/{REPOSITORY}/actions/runs/507", outcome.message)
+
+    def test_newer_workflow_run_supersedes_older_retried_failure(self):
+        production = FakeProduction(
+            [NEXT_HEAD, MAIN_HEAD],
+            compare_status="behind",
+            workflow_runs=[[
+                workflow_run(100, conclusion="failure", run_attempt=2),
+                workflow_run(200, status="in_progress", conclusion=None, run_attempt=1),
+            ]],
+        )
+
+        outcome = self.deployed(production, MAIN_HEAD)
+
+        self.assertEqual(outcome.exit_code, 0, outcome.message)
+        self.assertFalse([call for call in production.calls if call[:2] == ["run", "rerun"]])
+
+    def test_runs_api_errors_and_bad_json_fall_back_to_live_timeout(self):
+        for kwargs in ({"runs_returncode": 1}, {"workflow_runs": ["not json"]}):
+            with self.subTest(kwargs=kwargs):
+                production = FakeProduction([NEXT_HEAD], compare_status="behind", **kwargs)
+                outcome = self.deployed(production, MAIN_HEAD, timeout_seconds=60)
+                self.assertEqual(outcome.exit_code, 2)
+                self.assertIn(f"production still serves {NEXT_HEAD[:7]}", outcome.message)
 
 
 class MergeQueueTests(unittest.TestCase):
@@ -367,6 +461,22 @@ class MergeQueueTests(unittest.TestCase):
 
         self.assertEqual(outcome.exit_code, 1)
         self.assertFalse([call for call in production.calls if call[:3] == ["pr", "view", "8"]])
+
+    def test_queue_fails_fast_when_default_branch_workflow_fails_again(self):
+        failed = [workflow_run(909, name="Deploy", conclusion="failure")]
+        production = FakeProduction(["0" * 40], heads=(MAIN_HEAD,), workflow_runs=[failed, failed])
+        clock = FakeClock()
+
+        outcome = wait_for_github.merge_queue(REPOSITORY, "main", AUTO_DEPLOY, [7], merge_method="squash",
+                                              expected_heads=[HEAD_COMMIT], timeout_seconds=900, interval_seconds=60,
+                                              run_command=production, fetch=production.fetch,
+                                              sleep=clock.sleep, clock=clock)
+
+        self.assertEqual(outcome.exit_code, 1)
+        self.assertIn("PR #7 was not released", outcome.message)
+        self.assertIn("Deploy", outcome.message)
+        self.assertIn("909", outcome.message)
+        self.assertFalse([call for call in production.calls if call[:2] == ["pr", "merge"]])
 
 
 class GitHubRepositoryTests(unittest.TestCase):

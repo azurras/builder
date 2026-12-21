@@ -12,9 +12,12 @@ Agents use this to watch their own work instead of handing the wait to the user.
   deployed
         For a spoke that declares autoDeploy in spokes.json, polls until production serves the given
         commit or a later commit that contains it (production may skip commits it was too slow for).
+        Checks post-merge GitHub Actions runs for the commit, rerunning a failed run once and
+        failing fast with exit 1 if a rerun is refused or fails again.
   queue Supply --expect-heads in the same order as --numbers. For an autoDeploy spoke, merges PRs one at a time. Each PR is released only once production
         serves the default branch's head, so back-to-back merges cannot starve the deployment, and
-        the queue ends when production serves the last merge. --timeout-minutes bounds each PR.
+        the queue ends when production serves the last merge. Monitors post-merge workflow runs
+        with the same retry-once and fail-fast behavior. --timeout-minutes bounds each PR.
 
 Exit codes: 0 done (merged, green, or live), 1 failed (check failed, PR closed, merge refused),
 2 timed out or unusable input. Run it in the background for long waits.
@@ -247,11 +250,83 @@ def is_commit_in_live(repository: str, commit: str, live_commit: str, run_comman
     return completed.stdout.strip() in LIVE_COMPARE_STATUSES
 
 
+def read_workflow_runs(repository: str, commit: str, run_command: CommandRunner) -> list[dict]:
+    """Reads GitHub Actions workflow runs for commit, returning an empty list when unavailable."""
+    completed = run_command(["api", f"repos/{repository}/actions/runs?head_sha={commit}&per_page=100"])
+    if completed.returncode or not completed.stdout.strip():
+        return []
+    try:
+        payload = json.loads(completed.stdout)
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(payload, dict):
+        return []
+    runs = payload.get("workflow_runs")
+    return [run for run in runs if isinstance(run, dict)] if isinstance(runs, list) else []
+
+
+def workflow_run_recency(run: dict) -> tuple[int, int]:
+    """Orders runs for the same workflow by monotonically increasing run ID, then attempt."""
+    try:
+        run_id = int(run.get("id") or 0)
+    except (TypeError, ValueError):
+        run_id = 0
+    try:
+        attempt = int(run.get("run_attempt") or 0)
+    except (TypeError, ValueError):
+        attempt = 0
+    return run_id, attempt
+
+
+def latest_workflow_runs(workflow_runs: list[dict]) -> list[dict]:
+    """Returns the newest run for each workflow so a newer run supersedes an older failure."""
+    latest_by_workflow: dict[str, dict] = {}
+    for run in workflow_runs:
+        key = str(run.get("workflow_id") or run.get("name") or run.get("id") or "")
+        if not key:
+            continue
+        previous = latest_by_workflow.get(key)
+        if previous is None or workflow_run_recency(run) > workflow_run_recency(previous):
+            latest_by_workflow[key] = run
+    return list(latest_by_workflow.values())
+
+
+def rerun_or_fail_post_merge_workflows(repository: str, commit: str, rerun_run_ids: set[str],
+                                       run_command: CommandRunner) -> WaitOutcome | None:
+    """Reruns each failed post-merge workflow once; returns a failure outcome on refusal or repeat failure."""
+    for run in latest_workflow_runs(read_workflow_runs(repository, commit, run_command)):
+        if str(run.get("status") or "").upper() != "COMPLETED":
+            continue
+        conclusion = str(run.get("conclusion") or "").upper()
+        if conclusion in PASSING_CONCLUSIONS:
+            continue
+        run_id = str(run.get("id") or "")
+        name = str(run.get("name") or "unnamed workflow")
+        url = str(run.get("html_url") or "")
+        url_suffix = f" {url}" if url else ""
+        if not run_id:
+            return WaitOutcome(1, f"Post-merge workflow {name} failed ({conclusion}) without a rerunable run ID.{url_suffix}")
+        if run_id not in rerun_run_ids:
+            rerun = run_command(["run", "rerun", run_id, "--failed", "--repo", repository])
+            rerun_run_ids.add(run_id)
+            if rerun.returncode:
+                cause = rerun.stderr.strip() or rerun.stdout.strip() or f"exit code {rerun.returncode}"
+                return WaitOutcome(1, f"Post-merge workflow {name} (run {run_id}) failed with {conclusion} "
+                                      f"and re-run was refused: {cause}.{url_suffix}")
+            print(f"Re-ran post-merge workflow {name} (run {run_id}, conclusion {conclusion}): requested.",
+                  flush=True)
+            continue
+        return WaitOutcome(1, f"Post-merge workflow {name} (run {run_id}) failed again after "
+                              f"re-run ({conclusion}).{url_suffix}")
+    return None
+
+
 def wait_for_deployed_commit(repository: str, auto_deploy: AutoDeploy, commit: str, *, timeout_seconds: float,
                              interval_seconds: float, run_command: CommandRunner = run_gh,
                              fetch: Callable[[str], str] = fetch_text, sleep: Callable[[float], None] = time.sleep,
                              clock: Callable[[], float] = time.monotonic) -> WaitOutcome:
     deadline = clock() + timeout_seconds
+    rerun_run_ids: set[str] = set()
     last_problem = "no response yet"
     while True:
         try:
@@ -259,6 +334,9 @@ def wait_for_deployed_commit(repository: str, auto_deploy: AutoDeploy, commit: s
             if is_commit_in_live(repository, commit, live_commit, run_command):
                 return WaitOutcome(0, f"Production serves {live_commit[:7]}, which contains {commit[:7]}.")
             last_problem = f"production still serves {live_commit[:7]}"
+            workflow_failure = rerun_or_fail_post_merge_workflows(repository, commit, rerun_run_ids, run_command)
+            if workflow_failure is not None:
+                return workflow_failure
         except (ValueError, urllib.error.URLError, TimeoutError, OSError) as error:
             last_problem = str(error)
         if clock() >= deadline:
@@ -270,6 +348,7 @@ def wait_for_default_branch_live(repository: str, branch: str, auto_deploy: Auto
                                  interval_seconds: float, run_command: CommandRunner, fetch: Callable[[str], str],
                                  sleep: Callable[[float], None], clock: Callable[[], float]) -> WaitOutcome:
     deadline = clock() + timeout_seconds
+    rerun_run_ids: set[str] = set()
     last_problem = "no response yet"
     while True:
         try:
@@ -278,6 +357,9 @@ def wait_for_default_branch_live(repository: str, branch: str, auto_deploy: Auto
             if live_commit == head:
                 return WaitOutcome(0, f"Production serves {branch} head {head[:7]}.")
             last_problem = f"production serves {live_commit[:7]} but {branch} is at {head[:7]}"
+            workflow_failure = rerun_or_fail_post_merge_workflows(repository, head, rerun_run_ids, run_command)
+            if workflow_failure is not None:
+                return workflow_failure
         except (ValueError, urllib.error.URLError, TimeoutError, OSError) as error:
             last_problem = str(error)
         if clock() >= deadline:
