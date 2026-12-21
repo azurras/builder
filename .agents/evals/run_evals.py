@@ -166,7 +166,7 @@ def main(argv: list[str] | None = None) -> int:
             except ValueError as error:
                 print(f"Invalid --runner-cmd: {error}", file=sys.stderr)
                 return 2
-            if not command:
+            if not command or not command[0].strip():
                 print("--runner-cmd must not be blank.", file=sys.stderr)
                 return 2
         responses, runner_errors = run_eval_suite(root, selected, command, timeout_seconds=args.timeout_seconds)

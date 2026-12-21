@@ -399,7 +399,9 @@ def changed_skills_of(
             index += 1
 
     if base_ref is not None:
-        diff = git_runner(root, ["diff", "--name-only", "-z", base_ref])
+        if not base_ref.strip() or base_ref.startswith("-"):
+            raise ValueError(f"Invalid base_ref {base_ref!r}.")
+        diff = git_runner(root, ["diff", "--name-only", "-z", base_ref, "--"])
         if diff.returncode:
             detail = diff.stderr.decode("utf-8", errors="replace").strip() or f"exit code {diff.returncode}"
             raise ValueError(f"git diff {base_ref!r} failed: {detail}")

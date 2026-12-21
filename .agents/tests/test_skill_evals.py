@@ -371,6 +371,13 @@ class SkillEvalTests(unittest.TestCase):
             )
             self.assertEqual(2, bad_skill.returncode)
 
+            bad_case = subprocess.run(
+                [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "run",
+                 "--runner", "claude", "--case", "EVAL-999"],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(2, bad_case.returncode)
+
             bad_timeout = subprocess.run(
                 [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "run",
                  "--runner", "claude", "--timeout-seconds", "0"],
@@ -378,8 +385,27 @@ class SkillEvalTests(unittest.TestCase):
             )
             self.assertEqual(2, bad_timeout.returncode)
 
+            clean_repo = temp / "clean_repo"
+            (clean_repo / ".agents/skills/demo/SKILL.md").parent.mkdir(parents=True)
+            (clean_repo / ".agents/skills/demo/SKILL.md").write_text("---\nname: demo\ndescription: Demo.\n---\n", encoding="utf-8")
+            (clean_repo / ".agents/evals/cases.json").parent.mkdir(parents=True)
+            (clean_repo / ".agents/evals/cases.json").write_text(
+                json.dumps({"version": 2, "cases": [{
+                    "id": "EVAL-01", "skill": "demo", "title": "Demo", "prompt": "Say ok.",
+                    "must_match": ["ok"], "must_not_match": [], "judge_rubric": ["Contains ok."],
+                }]}),
+                encoding="utf-8",
+            )
+            for args in (
+                ["init"],
+                ["config", "user.email", "test@example.com"],
+                ["config", "user.name", "Test"],
+                ["add", "."],
+                ["commit", "-m", "init"],
+            ):
+                subprocess.run(["git", "-C", str(clean_repo), *args], check=True, capture_output=True)
             no_changes = subprocess.run(
-                [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "run",
+                [sys.executable, "-B", str(RUN_EVALS), "--root", str(clean_repo), "run",
                  "--runner-cmd", pass_cmd, "--changed"],
                 capture_output=True, text=True, check=False,
             )
