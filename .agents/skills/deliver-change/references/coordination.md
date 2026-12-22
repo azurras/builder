@@ -25,6 +25,7 @@ Send the handoff in a message to the recipient. Use these labels.
 
 ```markdown
 - Repository: <Builder or spoke slug>
+- Owner: <agent, role, files and resources assigned exclusively to this agent>
 - Branch policy: <branch or worktree, base commit, who publishes>
 - Objective: <required outcome>
 - Scope: <work to include>
@@ -42,10 +43,11 @@ For a spoke, locate the checkout with `manage_spoke_repositories.py locate`. For
 
 ## Return
 
-1. Verify the returned commits on the remote with `git ls-remote` or `gh pr view`.
-2. Read the verification report. Check that it names the returned candidate.
-3. Rerun the plan's checks when they take little time or effort.
-4. Keep the handoff local. Record material decisions and results in the spec.
+1. Compare the result with the assignment. For an investigation, check the cited sources and reconcile conflicting findings. Stop at the requested boundary.
+2. For implementation, inspect the actual diff from the assigned base. Match the full local commit in the assigned checkout to the return and the verification report. Check the evidence for each criterion. Reject stale evidence and rerun affected checks on the current candidate.
+3. If a Worker fails or stops responding, confirm it has stopped before transferring ownership. Preserve partial work. Inspect the diff, list unfinished checks and reassign only the remaining work. Keep the slot reserved if ownership is uncertain.
+4. Before delivery, obtain [independent review](#independent-review) of the complete diff and evidence for the same revision. After publication, verify remote commits with `git ls-remote` or `gh pr view`.
+5. Keep the handoff local. Record material decisions and results in the spec.
 
 If work is blocked or parked, it remains incomplete. Keep the issue open unless the user requested cancellation.
 

@@ -1,6 +1,6 @@
 ---
 name: chief-of-staff
-description: Read-only macro coordinator for Builder. Triage active specs, spokes, and worktrees, compile daily digests, and dispatch Manager and Worker briefs without editing code.
+description: Coordinate Builder work without editing code. Triage specs, spokes and worktrees, compile daily digests and delegate independent work to subagents.
 ---
 
 # Chief of Staff
@@ -31,7 +31,23 @@ The Chief of Staff **never writes or edits production code, tests, commits, or p
    Pass `--json` to inspect completion rates, proof-mode distribution, eval coverage, and Git revert rates.
 3. **Triage external GitHub discussions (when requested):**
    Run `.agents/skills/deliver-change/scripts/triage_github_comments.py` so only `azurras` directs scope, acceptance, review, or closure.
-4. **Prioritize the queue:**
-   Address specs in order: `blocked` -> `verified` (ready for combined review/publication) -> `reviewed` (ready for implementation) -> `draft` (ready for spec review).
-5. **Dispatch Manager briefs:**
-   Use [checkout ownership](../deliver-change/references/coordination.md#parallel-spoke-worktrees). Send the Manager a brief for each independent task. The Manager alone provisions concurrent spoke slots via `manage_spoke_repositories.py create-worktree --spoke <slug> --worker <worker-slug>` and serializes all Builder `main` publications through one Manager at a time.
+4. **Prioritize the queue.** Check the request and latest decisions first. Skip cancelled work. Inspect `blocked` items for dependencies, then `verified`, `reviewed` and `draft` specs. A status alone never authorizes work.
+5. **Choose assignments.** Stop after the digest for a status request. For delivery, assign one Manager per independent spec. Use available subagents for independent reviews and useful parallel work.
+
+## When to delegate
+
+| Situation | Assignment |
+|---|---|
+| One small change | Keep dependent steps with one Manager. Assign independent reviewers for the spec and for the implementation with its evidence. |
+| Review only | Give separate read-only questions to investigators. They can inspect the same file. Collect both answers, reconcile differences and return findings without edits or publication. |
+| Independent spoke changes | Managers can dispatch bounded Workers in parallel under [checkout ownership](../deliver-change/references/coordination.md#parallel-spoke-worktrees). Only Managers provision and clean up slots. |
+| Shared files or dependencies | Split read-only investigations. Queue writes behind the current owner. Only one Manager at a time can write or publish from the primary Builder checkout. |
+| No available subagent | Queue the assignment or let its authorized owner work sequentially. Report the capacity limit. Leave each required review open until an independent reviewer can perform it. |
+
+## Dispatch and follow up
+
+1. Send a [handoff](../deliver-change/references/coordination.md#handoff) through the host's subagent tool. Start a new agent or assign an available one. A written brief alone is not dispatch.
+2. Track each accepted assignment locally by agent ID, owner, scope, dependencies and expected result. Wait for each return or record the failure. Keep unrelated work moving.
+3. Before implementation or Worker dispatch, the Manager checks authority, scope and independent review of the current spec and checklist. Require a ready verdict with zero blockers.
+4. The Manager [checks each return](../deliver-change/references/coordination.md#return), verifies the integrated candidate and obtains independent combined review before delivery. Only the Manager publishes and confirms remote contents.
+5. Report completed assignments, unresolved checks and the owner of each next action. Escalate decisions outside the request under [Builder instructions](../../../AGENTS.md#scope-and-autonomy).

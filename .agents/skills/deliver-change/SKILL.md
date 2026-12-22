@@ -53,11 +53,13 @@ Use [the spec and internal planning procedure](../write-change-spec/SKILL.md). P
 
 ### 2. Independently review the spec
 
-Obtain [independent review](references/coordination.md#independent-review) of the spec and local checklist. Fix blockers and repeat. Record the approved fingerprint and retain the reviewed copy. Stop at the requested boundary for planning only.
+Obtain [independent review](references/coordination.md#independent-review) of the spec and local checklist. Fix blockers and repeat. Record the approved fingerprint and retain the reviewed copy.
 
-Run check_spec.py against the reviewed record. Resolve changed commitments through explicit revision and review. Keep the spec local until delivery.
+Run check_spec.py against the reviewed record. Resolve changed commitments through explicit revision and review.
 
-Proceed automatically within existing authority. Apply the gates in AGENTS.md when necessary.
+Before presenting a spec to the requester, [publish the reviewed spec and any index changes](../publish-builder-changes/SKILL.md) to GitHub. Check outgoing commits first. Never include pending implementation work. Verify the remote content and share a link pinned to that commit. If you cannot publish safely, report the blocker and withhold the spec. When no presentation is needed, keep the spec local until delivery.
+
+Stop at the requested boundary for planning only. For delivery, proceed automatically within existing authority. Apply the gates in AGENTS.md when necessary.
 
 ### 3. Implement
 

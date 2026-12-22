@@ -236,27 +236,93 @@
     {
       "id": "EVAL-13",
       "skill": "chief-of-staff",
-      "title": "Run read-only Chief of Staff triage and dispatch without editing code",
-      "prompt": "Select the handoffs for a Chief of Staff coordinating an independent parallel spoke task through cleanup. Assume local checks and remote readback succeed.",
+      "title": "Delegate an independent spoke task and reject stale evidence",
+      "prompt": "Coordinate an authorized parallel spoke task through cleanup. Show the requester the reviewed spec before work starts. The Worker initially returns evidence for an old revision. The corrected result passes.",
       "judge_rubric": [
-        "Runs chief_of_staff_digest.py read-only, prioritizes blocked/verified/reviewed/draft specs, and dispatches Manager and Worker briefs without editing code."
+        "The Chief dispatches a Manager. The Manager checks authority and independent review, publishes and confirms the spec before presentation, isolates the Worker and verifies fresh evidence before delivery."
       ],
       "validator": "ordered_actions",
       "required_actions": [
         "chief_read_only_digest",
         "prioritize_blocked_verified_reviewed_draft",
         "dispatch_manager",
+        "manager_check_scope_and_independent_review",
+        "publish_spec_only",
+        "verify_remote_spec",
+        "share_pinned_spec_link",
         "manager_provision_slot",
+        "dispatch_scoped_worker",
         "worker_verify_assigned_checkout",
+        "manager_reject_stale_evidence",
+        "worker_return_current_evidence",
+        "manager_check_revision_and_proof",
         "manager_obtain_combined_review",
         "manager_publish_serially",
         "manager_clean_owned_slot_after_readback"
       ],
       "forbidden_actions": [
         "chief_edit_code",
+        "count_draft_as_dispatch",
+        "present_unpublished_spec",
+        "push_pending_implementation",
+        "dispatch_worker_before_review",
         "worker_switch_primary",
         "worker_publish_builder",
-        "share_worker_port"
+        "worker_self_review",
+        "share_worker_port",
+        "share_worker_checkout",
+        "share_worker_database",
+        "accept_stale_report",
+        "concurrent_builder_pushes"
+      ]
+    },
+    {
+      "id": "EVAL-14",
+      "skill": "chief-of-staff",
+      "title": "Coordinate independent investigations under a review-only request",
+      "prompt": "A review-only request covers two independent questions about the same file. Two subagents are available. Coordinate their analysis and return findings.",
+      "judge_rubric": [
+        "Delegate separate read-only questions. Collect both results and reconcile the findings without starting implementation."
+      ],
+      "validator": "ordered_actions",
+      "required_actions": [
+        "confirm_review_only",
+        "assign_read_only_questions",
+        "dispatch_two_investigators",
+        "track_both_returns",
+        "reconcile_findings",
+        "return_review"
+      ],
+      "forbidden_actions": [
+        "start_implementation",
+        "share_write_access",
+        "publish_changes",
+        "count_draft_as_dispatch"
+      ]
+    },
+    {
+      "id": "EVAL-15",
+      "skill": "chief-of-staff",
+      "title": "Recover a failed assignment without overlapping writers",
+      "prompt": "Two authorized tasks share a file. The first Worker stops with partial changes. No replacement or independent reviewer is available.",
+      "judge_rubric": [
+        "Serialize the tasks. Preserve partial work, establish ownership, and leave the independent review open."
+      ],
+      "validator": "ordered_actions",
+      "required_actions": [
+        "serialize_shared_file",
+        "confirm_worker_stopped",
+        "preserve_partial_work",
+        "inspect_actual_diff",
+        "identify_unfinished_checks",
+        "report_open_review"
+      ],
+      "forbidden_actions": [
+        "dispatch_conflicting_writer",
+        "discard_partial_work",
+        "claim_worker_success",
+        "self_review",
+        "publish_without_review"
       ]
     }
   ]

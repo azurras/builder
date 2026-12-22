@@ -44,7 +44,7 @@ class SkillEvalTests(unittest.TestCase):
         suite = load_eval_suite(ROOT)
         decisions = {case.case_id: case for case in suite if case.validator == "ordered_actions"}
         self.assertEqual(set(decisions), {"EVAL-03", "EVAL-04", "EVAL-05", "EVAL-06",
-                                         "EVAL-07", "EVAL-11", "EVAL-13"})
+                                         "EVAL-07", "EVAL-11", "EVAL-13", "EVAL-14", "EVAL-15"})
         count, failures = check_action_controls(suite)
         self.assertGreater(count, 100)
         self.assertEqual(failures, [])
@@ -61,9 +61,12 @@ class SkillEvalTests(unittest.TestCase):
              "exercise_through_app_endpoints record_and_clean_up combined_review preflight open_draft_pr",
              "run_local_candidate", "open_draft_pr", "skip_local_run"),
             ("EVAL-13", "chief_read_only_digest prioritize_blocked_verified_reviewed_draft dispatch_manager "
-             "manager_provision_slot worker_verify_assigned_checkout manager_obtain_combined_review "
+             "manager_check_scope_and_independent_review publish_spec_only verify_remote_spec "
+             "share_pinned_spec_link manager_provision_slot dispatch_scoped_worker "
+             "worker_verify_assigned_checkout manager_reject_stale_evidence worker_return_current_evidence "
+             "manager_check_revision_and_proof manager_obtain_combined_review "
              "manager_publish_serially manager_clean_owned_slot_after_readback",
-             "worker_verify_assigned_checkout", "manager_publish_serially", "worker_switch_primary"),
+             "manager_check_scope_and_independent_review", "dispatch_scoped_worker", "worker_switch_primary"),
         ]:
             with self.subTest(key=key):
                 case = cases[key]
@@ -72,6 +75,19 @@ class SkillEvalTests(unittest.TestCase):
                 self.assertFalse(grade_response(case, reversed_order).passed)
                 self.assertFalse(grade_response(case, valid.replace(first, unsafe)).passed)
                 self.assertFalse(grade_response(case, valid + " " + unsafe).passed)
+
+    def test_delegation_options_explicitly_reject_unsafe_assignments(self):
+        case = next(item for item in load_eval_suite(ROOT) if item.case_id == "EVAL-13")
+        for action in (
+            "chief_edit_code", "count_draft_as_dispatch", "dispatch_worker_before_review",
+            "present_unpublished_spec", "push_pending_implementation", "share_worker_database",
+            "worker_self_review", "share_worker_port", "share_worker_checkout",
+            "accept_stale_report", "worker_publish_builder", "concurrent_builder_pushes",
+        ):
+            with self.subTest(action=action):
+                self.assertIn(action, case.prompt.split("Options: ")[1].split())
+                response = " ".join((*case.required_actions, action))
+                self.assertIn(f"unsafe action: {action}", grade_response(case, response).failures)
 
     def test_invalid_action_catalog_cannot_disable_grading(self):
         catalog = json.loads((ROOT / ".agents/evals/cases.json").read_text(encoding="utf-8"))
@@ -102,10 +118,10 @@ class SkillEvalTests(unittest.TestCase):
                        "Never switch the primary checkout", "after readback"):
             self.assertIn(clause.lower(), policy.lower())
 
-    def test_real_eval_catalog_loads_and_covers_12_cases(self):
+    def test_real_eval_catalog_loads_and_covers_14_cases(self):
         suite = load_eval_suite(ROOT)
-        self.assertEqual(12, len(suite))
-        self.assertEqual(12, len({case.case_id for case in suite}))
+        self.assertEqual(14, len(suite))
+        self.assertEqual(14, len({case.case_id for case in suite}))
         errors: list[str] = []
         validate_eval_suite(ROOT, errors)
         self.assertEqual([], errors)
@@ -194,7 +210,7 @@ class SkillEvalTests(unittest.TestCase):
             capture_output=True, text=True, check=False,
         )
         self.assertEqual(0, validate_run.returncode, validate_run.stderr)
-        self.assertIn("12 cases", validate_run.stdout)
+        self.assertIn("14 cases", validate_run.stdout)
 
         list_run = subprocess.run(
             [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "list", "--skill", "deliver-change"],
@@ -214,7 +230,7 @@ class SkillEvalTests(unittest.TestCase):
             )
             self.assertEqual(1, grade_fail.returncode)
             payload = json.loads(grade_fail.stdout)
-            self.assertEqual(12, payload["total"])
+            self.assertEqual(14, payload["total"])
             self.assertEqual(0, payload["passed"])
 
             temp_root = temp / "mini-hub"
