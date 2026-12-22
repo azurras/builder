@@ -213,9 +213,9 @@
     },
     {
       "id": "EVAL-11",
-      "skill": "write-test-report",
+      "skill": "write-verification-report",
       "title": "Record runtime evidence against the reviewed spec",
-      "prompt": "Show how to record a passing CLI verification case for AC-1 and render the test report against a spec.",
+      "prompt": "Show how to record a passing CLI verification case for AC-1 and render the verification report against a spec.",
       "judge_rubric": [
         "Uses record_run.py with --ac and renders with --spec without altering observed outputs.",
         "Keeps runtime transcripts local unless durable storage is requested."

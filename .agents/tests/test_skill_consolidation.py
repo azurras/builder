@@ -78,9 +78,9 @@ class MaintenanceModeTests(unittest.TestCase):
             root = Path(folder)
             write_project_registry(root, active=("example-app",))
             (root / ".git").mkdir()
-            path = root / "docs/test-reports/2026-12-20-10-01-example-app-check.md"
+            path = root / "docs/verification-reports/2026-12-20-10-01-example-app-check.md"
             path.parent.mkdir(parents=True)
-            example = (SKILLS / "write-test-report/references/example.md").read_text(encoding="utf-8")
+            example = (SKILLS / "write-verification-report/references/example.md").read_text(encoding="utf-8")
             path.write_text(example, encoding="utf-8")
 
             def refresh(*options):
@@ -124,7 +124,7 @@ class MaintenanceModeTests(unittest.TestCase):
             result = run(script, "refresh", "--root", temp)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual({p.name for p in (root / "docs").iterdir()},
-                             {"specs", "test-reports"})
+                             {"specs", "verification-reports"})
             (root / "docs/specs/index.md").unlink()
             before = snapshot()
             self.assertNotEqual(run(script, "check", "--root", temp).returncode, 0)
@@ -133,7 +133,7 @@ class MaintenanceModeTests(unittest.TestCase):
             before = snapshot()
             self.assertEqual(run(script, "check", "--root", temp).returncode, 0)
             self.assertEqual(snapshot(), before)
-            for retired in ("implementation-plans", "session-memory"):
+            for retired in ("implementation-plans", "session-memory", "test-reports"):
                 with self.subTest(folder=retired):
                     extra_folder = root / "docs" / retired
                     extra_folder.mkdir()
@@ -173,7 +173,7 @@ class SkillDiscoveryTests(unittest.TestCase):
 
     def test_discovery_is_exact_and_active_links_resolve(self):
         expected = {"chief-of-staff", "deliver-change", "write-change-spec",
-                    "write-test-report", "write-simplified-technical-english",
+                    "write-verification-report", "write-simplified-technical-english",
                     "publish-builder-changes", "publish-spoke-changes", "verify-local-app", "write-chris-street-style-code",
                     "review-code-quality", "review-pull-request"}
         self.assertEqual({p.name for p in SKILLS.iterdir() if p.is_dir()}, expected)
@@ -194,7 +194,7 @@ class SkillDiscoveryTests(unittest.TestCase):
         document_writers = (
             "deliver-change", "publish-spoke-changes", "review-code-quality", "review-pull-request",
             "verify-local-app",
-            "write-chris-street-style-code", "write-change-spec", "write-test-report",
+            "write-chris-street-style-code", "write-change-spec", "write-verification-report",
         )
         for writer in document_writers:
             with self.subTest(writer=writer):

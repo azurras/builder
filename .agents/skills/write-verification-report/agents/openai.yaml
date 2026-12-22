@@ -1,0 +1,6 @@
+interface:
+  display_name: "Write Verification Report"
+  short_description: "Save or validate local application evidence"
+  default_prompt: "Use $write-verification-report to record local evidence and validate numbered passing cases against the reviewed spec and exact candidate without repeating completed work."
+policy:
+  allow_implicit_invocation: true

@@ -7,7 +7,7 @@ import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / ".agents/skills/write-test-report/scripts"))
+sys.path.insert(0, str(ROOT / ".agents/skills/write-verification-report/scripts"))
 import record_run
 
 RUNNER = ROOT / ".agents/skills/verify-local-app/scripts/verify_features.py"

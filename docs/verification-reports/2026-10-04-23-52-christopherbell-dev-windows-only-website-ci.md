@@ -85,7 +85,7 @@ HTTP readiness/homepage requests: not sent; the application did not finish start
 - Candidate app and MongoDB processes stopped. The production MongoDB listener remained untouched.
 
 ## Bugs / Follow-ups
-This blocked report is superseded by the [completed 2026-10-05 report](../test-reports/2026-10-05-06-49-christopherbell-dev-windows-only-website-ci.md).
+This blocked report is superseded by the [completed 2026-10-05 report](2026-10-05-06-49-christopherbell-dev-windows-only-website-ci.md).
 
 ## Document Status
 superseded

@@ -248,7 +248,7 @@ def _is_test_command(command: str) -> bool:
     return False
 
 
-def validate_test_report_text(markdown: str, path: Path | None = None) -> list[str]:
+def validate_verification_report_text(markdown: str, path: Path | None = None) -> list[str]:
     errors: list[str] = []
     sections = markdown_sections(markdown)
     _require_sections(sections, REPORT_REQUIRED_SECTIONS, errors, path)
@@ -256,7 +256,7 @@ def validate_test_report_text(markdown: str, path: Path | None = None) -> list[s
 
     status = _plain_status(sections.get("Document Status", ""))
     if status and status not in REPORT_STATUSES:
-        errors.append(f"{_label(path)}invalid test report status {status!r}")
+        errors.append(f"{_label(path)}invalid verification report status {status!r}")
 
     for section in ("Data Sent", "Response Received", "Pass / Fail", "Evidence"):
         if section in sections and not sections[section].strip():
@@ -287,21 +287,21 @@ def validate_test_report_text(markdown: str, path: Path | None = None) -> list[s
     if status == "complete":
         if not has_local_app_run:
             errors.append(
-                f"{_label(path)}complete test report must identify the local application command, runtime, port, or base URL under test"
+                f"{_label(path)}complete verification report must identify the local application command, runtime, port, or base URL under test"
             )
         if not has_runtime_data:
             errors.append(
-                f"{_label(path)}complete test report Data Sent must contain a fenced block of the actual input (request, command arguments, fixture or message)"
+                f"{_label(path)}complete verification report Data Sent must contain a fenced block of the actual input (request, command arguments, fixture or message)"
             )
         if not has_runtime_response:
             errors.append(
-                f"{_label(path)}complete test report Response Received must contain a fenced block of the actual output (response, exit status, artifact or log excerpt)"
+                f"{_label(path)}complete verification report Response Received must contain a fenced block of the actual output (response, exit status, artifact or log excerpt)"
             )
     if status == "complete" and mentions_unit_tests and not (
         has_local_app_run and has_runtime_data and has_runtime_response
     ):
         errors.append(
-            f"{_label(path)}test reports are for local app verification; unit test output alone is not sufficient evidence"
+            f"{_label(path)}verification reports are for local app verification; unit test output alone is not sufficient evidence"
         )
 
     return errors

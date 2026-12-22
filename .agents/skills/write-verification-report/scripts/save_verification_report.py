@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Save a Markdown test report with a dated slug filename."""
+"""Save a Markdown verification report with a dated slug filename."""
 
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ sys.path.insert(0, str(LIB))
 
 from artifact_io import (dated_markdown_file, parse_optional_date, parse_optional_time, project_prefixed_title,
                          save_dated_markdown)
-from artifact_quality import project_of, validate_test_report_text
+from artifact_quality import project_of, validate_verification_report_text
 from builder_hub import BODY_FILE_HELP, read_body_text
 from spoke_registry import require_active_project
 
@@ -20,18 +20,18 @@ from spoke_registry import require_active_project
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description=(
-            "Save a Markdown test report to docs/test-reports/YYYY-MM-DD-HH-MM-project-title.md. "
+            "Save a Markdown verification report to docs/verification-reports/YYYY-MM-DD-HH-MM-project-title.md. "
             "The project comes from the report's Project section."
         )
     )
     parser.add_argument(
         "--root",
         default=".",
-        help="Builder repository root where docs/test-reports should live.",
+        help="Builder repository root where docs/verification-reports should live.",
     )
     parser.add_argument(
         "--report-dir",
-        default="docs/test-reports",
+        default="docs/verification-reports",
         help="Report directory, relative to --root unless absolute.",
     )
     parser.add_argument(
@@ -80,9 +80,9 @@ def main() -> int:
         print("Report body is required on stdin or in --body-file", file=sys.stderr)
         return 2
 
-    errors = validate_test_report_text(body)
+    errors = validate_verification_report_text(body)
     if errors:
-        print("Test report quality checks failed:", file=sys.stderr)
+        print("Verification report quality checks failed:", file=sys.stderr)
         for error in errors:
             print(f"- {error}", file=sys.stderr)
         return 1
@@ -96,7 +96,7 @@ def main() -> int:
             root=builder_root,
             directory=args.report_dir,
             title=filename_title,
-            fallback_slug="test-report",
+            fallback_slug="verification-report",
             artifact_date=report_date,
             artifact_time=report_time,
         )
@@ -105,7 +105,7 @@ def main() -> int:
         return 2
     is_replacing_existing_report = args.overwrite and report_file.exists()
     if project is None and not is_replacing_existing_report:
-        print("New test reports need a Project section naming builder, a registered spoke "
+        print("New verification reports need a Project section naming builder, a registered spoke "
               "or an active project from spokes.json", file=sys.stderr)
         return 1
     if project is not None:
@@ -121,7 +121,7 @@ def main() -> int:
             directory=args.report_dir,
             title=filename_title,
             body=body,
-            fallback_slug="test-report",
+            fallback_slug="verification-report",
             artifact_date=report_date,
             artifact_time=report_time,
             overwrite=args.overwrite,

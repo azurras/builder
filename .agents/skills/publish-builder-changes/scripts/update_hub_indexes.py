@@ -16,7 +16,7 @@ from builder_hub import extract_status, first_heading, list_markdown, parse_date
 
 INDEX_TARGETS = {
     "docs/specs": "Change Specifications",
-    "docs/test-reports": "Test Reports",
+    "docs/verification-reports": "Verification Reports",
 }
 
 # Specs and reports written before the Project section existed are listed under this heading, last.

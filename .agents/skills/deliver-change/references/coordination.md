@@ -43,7 +43,7 @@ For a spoke, locate the checkout with `manage_spoke_repositories.py locate`. For
 ## Return
 
 1. Verify the returned commits on the remote with `git ls-remote` or `gh pr view`.
-2. Read the test report. Check that it names the returned candidate.
+2. Read the verification report. Check that it names the returned candidate.
 3. Rerun the plan's checks when they take little time or effort.
 4. Keep the handoff local. Record material decisions and results in the spec.
 

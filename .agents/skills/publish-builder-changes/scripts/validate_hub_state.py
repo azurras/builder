@@ -17,12 +17,12 @@ sys.path.insert(0, str(LIB))
 
 from change_spec import validate_spec
 from skill_evals import EVAL_CASES_RELATIVE, validate_eval_catalog
-from artifact_quality import mask_fenced_code, project_of, validate_test_report_text
+from artifact_quality import mask_fenced_code, project_of, validate_verification_report_text
 from builder_hub import list_markdown, markdown_links, parse_dated_file, read_text
 from spoke_registry import REGISTRY_FILE, ProjectStatus, project_statuses_of
 
 
-ARTIFACT_DIRS = ("docs/specs", "docs/test-reports")
+ARTIFACT_DIRS = ("docs/specs", "docs/verification-reports")
 INDEX_FILES = tuple(f"{directory}/index.md" for directory in ARTIFACT_DIRS)
 SPECIAL_DOC_NAMES = {"index.md"}
 
@@ -355,7 +355,7 @@ def validate_schemas(root: Path, previous: dict[str, str], projects: dict[str, P
     current = {}
     reused = 0
     for directory, validate in (("docs/specs", validate_spec),
-                                ("docs/test-reports", validate_test_report_text)):
+                                ("docs/verification-reports", validate_verification_report_text)):
         for path in list_markdown(root, directory):
             if path.name == "index.md":
                 continue

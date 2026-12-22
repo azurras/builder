@@ -4,7 +4,7 @@ Builder is the AI workflow hub. All work starts here; the repositories it coordi
 
 ## The Model
 
-Builder stores project specs, test reports, shared skills, evals and helpers. Each spoke owns its code and its build, run and deployment instructions. Builder code goes straight to `main`; spoke code goes through a pull request, required CI, and a pinned merge.
+Builder stores project specs, verification reports, shared skills, evals and helpers. Each spoke owns its code and its build, run and deployment instructions. Builder code goes straight to `main`; spoke code goes through a pull request, required CI, and a pinned merge.
 
 Every record belongs to one project. Valid project slugs are `builder`, each spoke, and each entry under `projects` in [spokes.json](spokes.json). The save helpers and hub validation refuse any other slug.
 
@@ -51,7 +51,7 @@ The grader checks selected actions, omissions and order. It never executes submi
 | Documents | Contents |
 |---|---|
 | [Change specs](docs/specs/index.md) | Authoritative Spec v2 contracts and verification evidence, in `YYYY-MM-DD-HH-MM-project-title.md` files |
-| [Test reports](docs/test-reports/index.md) | Requested durable runtime test reports |
+| [Verification reports](docs/verification-reports/index.md) | Requested durable runtime verification reports |
 
 ## Shared Skills
 
@@ -61,7 +61,7 @@ The grader checks selected actions, omissions and order. It never executes submi
 | [deliver-change (dev loop)](.agents/skills/deliver-change/SKILL.md) | Six-step delivery from spec through verification, combined independent review, and publication |
 | [write-change-spec](.agents/skills/write-change-spec/SKILL.md) | Author and review Spec v2 contracts (`new_spec.py`) and local working plans |
 | [write-simplified-technical-english](.agents/skills/write-simplified-technical-english/SKILL.md) | Write clear technical prose with checked-in offline STE rules |
-| [write-test-report](.agents/skills/write-test-report/SKILL.md) | Save or validate runtime evidence |
+| [write-verification-report](.agents/skills/write-verification-report/SKILL.md) | Save or validate runtime evidence |
 | [verify-local-app](.agents/skills/verify-local-app/SKILL.md) | Local candidate execution, feature maps, and authorized deployment |
 | [write-chris-street-style-code](.agents/skills/write-chris-street-style-code/SKILL.md) | Implementation standards and read-only code review |
 | [review-code-quality](.agents/skills/review-code-quality/SKILL.md) | Maintainability and simplicity review |

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Record runtime evidence as it happens, then render it as a test report.
+"""Record runtime evidence as it happens, then render it as a verification report.
 
   run    Runs a local command and records its arguments, exit code, stdout and stderr.
   http   Sends one HTTP request and records the request, status, headers and body.
-  render Turns the recorded cases into a complete report body for save_test_report.py.
+  render Turns the recorded cases into a complete report body for save_verification_report.py.
 
 Each recorded case is appended as one JSON line to --evidence, a scratch file outside the
 repositories. Secrets in headers and common token shapes are masked before anything is written.
@@ -66,7 +66,7 @@ def render_report(cases: list[RecordedCase], *, title: str, story: str, branch: 
                 for number, recorded_case in enumerate(cases, 1) if recorded_case.passed is not True]
     if not state.single_candidate:
         failures.append("Candidate identity is missing, invalid or mixed. Rerun each case on one committed checkout.")
-    return f"""# {title}: Test Report
+    return f"""# {title}: Verification Report
 
 ## Story/Issue
 {story}

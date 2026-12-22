@@ -21,10 +21,10 @@ class ArtifactIoTests(unittest.TestCase):
 
             path = save_dated_markdown(
                 root=root,
-                directory="docs/test-reports",
+                directory="docs/verification-reports",
                 title="Issue 42: Local App Test!",
                 body="# Report\n",
-                fallback_slug="test-report",
+                fallback_slug="verification-report",
                 artifact_date=dt.date(2099, 4, 5),
                 artifact_time=dt.time(9, 5),
             )
@@ -38,10 +38,10 @@ class ArtifactIoTests(unittest.TestCase):
 
             path = save_dated_markdown(
                 root=root,
-                directory="docs/test-reports",
+                directory="docs/verification-reports",
                 title="Line endings",
                 body="# Report\r\n\r\nWindows line.\r\nOld Mac line.\rUnix line.\n",
-                fallback_slug="test-report",
+                fallback_slug="verification-report",
                 artifact_date=dt.date(2099, 4, 5),
                 artifact_time=dt.time(9, 5),
             )
@@ -69,12 +69,12 @@ class ArtifactIoTests(unittest.TestCase):
     def test_overwrite_replaces_an_older_record_named_without_a_time(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
-            older_record = root / "docs/test-reports/2099-04-05-same.md"
+            older_record = root / "docs/verification-reports/2099-04-05-same.md"
             older_record.parent.mkdir(parents=True)
             older_record.write_text("# First\n", encoding="utf-8")
 
-            path = save_dated_markdown(root=root, directory="docs/test-reports", title="Same", body="# Second\n",
-                                       fallback_slug="test-report", artifact_date=dt.date(2099, 4, 5),
+            path = save_dated_markdown(root=root, directory="docs/verification-reports", title="Same", body="# Second\n",
+                                       fallback_slug="verification-report", artifact_date=dt.date(2099, 4, 5),
                                        artifact_time=dt.time(18, 0), overwrite=True)
 
             self.assertEqual(path.name, older_record.name)

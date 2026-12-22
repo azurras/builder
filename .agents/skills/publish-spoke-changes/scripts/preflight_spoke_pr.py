@@ -12,7 +12,7 @@ from change_spec import branch_revision, contract_id, report_errors, spec_metada
 from spoke_registry import Spoke, find_spoke, resolve_spoke_location
 from spoke_state import git, origin_mismatch
 
-REPORT_FOLDER = PurePosixPath("docs/test-reports")
+REPORT_FOLDER = PurePosixPath("docs/verification-reports")
 GIT_FAILURES = (ValueError, OSError, subprocess.TimeoutExpired)
 FETCH_TIMEOUT_SECONDS = 300
 

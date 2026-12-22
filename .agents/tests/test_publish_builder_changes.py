@@ -179,6 +179,14 @@ class CommitPushBehaviorTests(unittest.TestCase):
         path.write_text(reviewed_spec(self.git("rev-parse", "HEAD"), project="builder", mode="native | Text only."), encoding="utf-8")
         return spec
 
+    def test_verification_report_is_a_delivery_record(self):
+        report_path = "docs/verification-reports/2026-12-20-09-00-builder-footer.md"
+        target = self.root / report_path
+        target.parent.mkdir(parents=True)
+        target.write_text("# Footer: Verification Report\n", encoding="utf-8")
+        self.assertEqual(self.invoke("--message", "Report", "--path", report_path), 0, self.output)
+        self.assertEqual(self.git("rev-parse", "origin/main"), self.git("rev-parse", "HEAD"))
+
     def test_missing_spec_blocks_both_publication_routes(self):
         (self.root / "chosen.md").write_text("selected", encoding="utf-8")
         self.assertNotEqual(self.invoke("--message", "Missing", "--path", "chosen.md"), 0)

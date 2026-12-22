@@ -3,7 +3,7 @@
 spokes.json at the Builder root is the only registry. It declares spokes (the
 repositories Builder coordinates) and, under "projects", work that has no
 repository. Together with the hub itself ("builder") these are the only project
-slugs a spec or test report may name. A spoke's local checkout
+slugs a spec or verification report may name. A spoke's local checkout
 resolves in this order:
 1. spokes.local.json at the Builder root (ignored by Git): {"<slug>": "<path>"}
 2. BUILDER_SPOKES_ROOT environment variable: <root>/<directory>

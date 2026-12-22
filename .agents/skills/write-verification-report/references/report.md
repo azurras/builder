@@ -2,7 +2,7 @@
 
 ## Report Content
 
-Write test reports as evidence artifacts, not chat transcripts. Start with a `# <Change>: Test Report` title, then use these sections, in this order, with the exact headings from [the template](template.md):
+Write verification reports as evidence artifacts, not chat transcripts. Start with a `# <Change>: Verification Report` title, then use these sections, in this order, with the exact headings from [the template](template.md):
 
 - Story/Issue: the story, issue, ticket, or work item being verified.
 - Branch: the branch and the candidate commit's full SHA, as the skill's Candidate Identity section requires.

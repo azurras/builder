@@ -12,8 +12,8 @@ SPEC_PATH = "docs/specs/2026-12-20-09-00-site-dev-footer.md"
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / ".agents/skills/publish-spoke-changes/scripts/preflight_spoke_pr.py"
-SAMPLE_REPORT = ROOT / "docs/test-reports/2026-10-04-software-handoff-removal-runtime-verification.md"
-REPORT_PATH = "docs/test-reports/2026-10-04-sample-runtime-verification.md"
+SAMPLE_REPORT = ROOT / "docs/verification-reports/2026-10-04-software-handoff-removal-runtime-verification.md"
+REPORT_PATH = "docs/verification-reports/2026-10-04-sample-runtime-verification.md"
 SPOKE_REPOSITORY = "https://github.com/example/site.dev.git"
 
 
@@ -231,7 +231,12 @@ class PreflightTests(unittest.TestCase):
         self.assertIn("git fetch origin failed", result.stderr)
         self.assertNotIn("[pass]", result.stdout)
 
-    def test_report_path_outside_test_reports_is_rejected(self):
+    def test_retired_report_path_is_rejected(self):
+        result = self.preflight(report="docs/test-reports/2026-10-04-sample-runtime-verification.md")
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("docs/verification-reports", result.stderr)
+
+    def test_report_path_outside_verification_reports_is_rejected(self):
         result = self.preflight(report="docs/specs/2026-10-04-builder.md")
         self.assertEqual(result.returncode, 2)
-        self.assertIn("docs/test-reports", result.stderr)
+        self.assertIn("docs/verification-reports", result.stderr)

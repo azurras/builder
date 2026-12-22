@@ -10,7 +10,7 @@ Use this local checklist when the upstream ASD-STE100 skill cannot be fetched.
 4. **Use one term per concept.** Do not alternate synonyms for the same component, status, or artifact.
 5. **State requirements directly.** Use present tense or `must`. Avoid vague hedge words: `should`, `might`, `could`, `etc.`, `utilize`, `leverage`, `simply`, `just`, `obviously`, `basically`, `various`, `several`.
 6. **Keep technical tokens intact.** Wrap file paths, commands, flags, and identifiers in inline code spans so readers and linters distinguish prose from code.
-7. **Separate facts from expectations.** In test reports and evidence, state observed outputs separately from expected results.
+7. **Separate facts from expectations.** In verification reports and evidence, state observed outputs separately from expected results.
 
 ## Pre-Submission Checklist
 

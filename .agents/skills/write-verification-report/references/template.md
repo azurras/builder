@@ -1,9 +1,9 @@
-# Test Report Template
+# Verification Report Template
 
 Copy this skeleton and fill each section as [report content](report.md) describes. Do not leave placeholders; write `None` or the explicit gap instead. See the [complete example](example.md).
 
 ````markdown
-# <Change>: Test Report
+# <Change>: Verification Report
 
 ## Story/Issue
 <Issue or request, with a link>

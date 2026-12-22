@@ -38,7 +38,7 @@ class GitOutputEncodingTest(unittest.TestCase):
             report_path.write_text(report_text, encoding="utf-8")
 
             git(repository_path, "add", "report.md")
-            git(repository_path, "commit", "--quiet", "-m", "Add test report")
+            git(repository_path, "commit", "--quiet", "-m", "Add verification report")
 
             self.assertEqual(git(repository_path, "show", "HEAD:report.md"), "✅ PASS")
 

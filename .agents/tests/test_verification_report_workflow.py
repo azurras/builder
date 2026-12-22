@@ -10,7 +10,7 @@ from project_registry_fixture import write_project_registry
 
 
 ROOT = Path(__file__).resolve().parents[2]
-SAVE_SCRIPT = ROOT / ".agents" / "skills" / "write-test-report" / "scripts" / "save_test_report.py"
+SAVE_SCRIPT = ROOT / ".agents" / "skills" / "write-verification-report" / "scripts" / "save_verification_report.py"
 INDEX_SCRIPT = ROOT / ".agents" / "skills" / "publish-builder-changes" / "scripts" / "update_hub_indexes.py"
 VALIDATE_SCRIPT = ROOT / ".agents" / "skills" / "publish-builder-changes" / "scripts" / "validate_hub_state.py"
 
@@ -39,8 +39,8 @@ def run(script: Path, *arguments: str, stdin: str = "") -> subprocess.CompletedP
                           capture_output=True, check=False)
 
 
-class TestReportWorkflowTests(unittest.TestCase):
-    def test_saves_test_report_with_project_prefixed_dated_slug(self) -> None:
+class VerificationReportWorkflowTests(unittest.TestCase):
+    def test_saves_verification_report_with_project_prefixed_dated_slug(self) -> None:
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             write_project_registry(root)
@@ -48,7 +48,7 @@ class TestReportWorkflowTests(unittest.TestCase):
                          "--title", "Issue 42 Local App Test", stdin=report_text("Issue 42 Local App Test"))
 
             self.assertEqual(result.returncode, 0, result.stderr)
-            report = root / "docs" / "test-reports" / "2099-04-05-14-07-builder-issue-42-local-app-test.md"
+            report = root / "docs" / "verification-reports" / "2099-04-05-14-07-builder-issue-42-local-app-test.md"
             self.assertEqual(Path(result.stdout.strip()).name, report.name)
             self.assertIn("## Test Cases", report.read_text(encoding="utf-8"))
 
@@ -78,7 +78,7 @@ class TestReportWorkflowTests(unittest.TestCase):
             self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
             self.assertIn("already exists", refused.stderr)
             self.assertEqual(replaced.returncode, 0, replaced.stdout + replaced.stderr)
-            report_dir = root / "docs" / "test-reports"
+            report_dir = root / "docs" / "verification-reports"
             self.assertEqual([path.name for path in report_dir.glob("*.md")], ["2099-04-05-09-30-builder-rerun.md"])
             self.assertIn("PASS again", (report_dir / "2099-04-05-09-30-builder-rerun.md").read_text(encoding="utf-8"))
 
@@ -86,7 +86,7 @@ class TestReportWorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             write_project_registry(root)
-            report_dir = root / "docs" / "test-reports"
+            report_dir = root / "docs" / "verification-reports"
             report_dir.mkdir(parents=True)
             for name in ("2099-04-05-builder-twin.md", "2099-04-05-10-00-builder-twin.md"):
                 (report_dir / name).write_text(report_text("Twin"), encoding="utf-8")
@@ -119,7 +119,7 @@ class TestReportWorkflowTests(unittest.TestCase):
                     self.assertIn(expected_message, result.stderr)
             self.assertFalse((root / "docs").exists())
 
-            historical_report = root / "docs" / "test-reports" / "2099-04-05-health-check.md"
+            historical_report = root / "docs" / "verification-reports" / "2099-04-05-health-check.md"
             historical_report.parent.mkdir(parents=True)
             historical_report.write_text(report_text("Health check", None), encoding="utf-8")
             replaced = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05", "--title", "Health check",
@@ -131,7 +131,7 @@ class TestReportWorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             write_project_registry(root, active=("home-lab",))
-            report_dir = root / "docs" / "test-reports"
+            report_dir = root / "docs" / "verification-reports"
             report_dir.mkdir(parents=True)
             (report_dir / "2099-04-05-sample-report.md").write_text(report_text("Sample Report", None), encoding="utf-8")
             (report_dir / "2099-04-06-home-lab-router-report.md").write_text(
@@ -156,7 +156,7 @@ class TestReportWorkflowTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp_dir:
             root = Path(temp_dir)
             write_project_registry(root)
-            report_dir = root / "docs" / "test-reports"
+            report_dir = root / "docs" / "verification-reports"
             report_dir.mkdir(parents=True)
             cases = {
                 "2099-04-05-stranger-report.md": ("stranger", "is not builder, a registered spoke"),

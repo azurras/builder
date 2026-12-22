@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Builder test report quality."""
+"""Validate Builder verification report quality."""
 
 from __future__ import annotations
 
@@ -10,13 +10,13 @@ import sys
 LIB = Path(__file__).resolve().parents[3] / "lib"
 sys.path.insert(0, str(LIB))
 
-from artifact_quality import validate_test_report_text
+from artifact_quality import validate_verification_report_text
 from change_spec import report_errors, validate_spec
 from builder_hub import read_stdin_text
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Validate test report Markdown.")
+    parser = argparse.ArgumentParser(description="Validate verification report Markdown.")
     parser.add_argument("--spec", type=Path, help="Verified spec with candidate and results")
     parser.add_argument("files", nargs="*", help="Report files. Reads stdin when omitted.")
     args = parser.parse_args()
@@ -34,13 +34,13 @@ def main() -> int:
         if spec is not None:
             errors.extend(report_errors(spec, report_text))
         else:
-            errors.extend(validate_test_report_text(report_text, path))
+            errors.extend(validate_verification_report_text(report_text, path))
     if errors:
-        print("Test report quality checks failed:")
+        print("Verification report quality checks failed:")
         for error in errors:
             print(f"- {error}")
         return 1
-    print("Test report quality checks passed.")
+    print("Verification report quality checks passed.")
     return 0
 
 

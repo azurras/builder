@@ -1,6 +1,0 @@
-interface:
-  display_name: "Write Test Report"
-  short_description: "Save or validate local application evidence"
-  default_prompt: "Use $write-test-report to record local evidence and validate numbered passing cases against the reviewed spec and exact candidate without repeating completed work."
-policy:
-  allow_implicit_invocation: true

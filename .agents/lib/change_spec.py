@@ -11,7 +11,7 @@ from artifact_quality import (
     mask_fenced_code,
     project_of,
     validate_case_coverage,
-    validate_test_report_text,
+    validate_verification_report_text,
 )
 
 # Closed allowlists for completed pre-v2 specs already published in docs/specs/.
@@ -613,7 +613,7 @@ def branch_revision(report: str) -> str | None:
 
 
 def report_errors(spec: str, report: str, path: Path | None = None) -> list[str]:
-    errors = validate_test_report_text(report)
+    errors = validate_verification_report_text(report)
     meta = spec_metadata(spec, path)
     sections = markdown_sections(report)
     status = sections.get("Document Status", "")

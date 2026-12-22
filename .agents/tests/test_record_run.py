@@ -10,9 +10,9 @@ from spec_fixture import reviewed_spec
 from change_spec import report_errors
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = ROOT / ".agents/skills/write-test-report/scripts/record_run.py"
+SCRIPT = ROOT / ".agents/skills/write-verification-report/scripts/record_run.py"
 sys.path.insert(0, str(ROOT / ".agents/lib"))
-from artifact_quality import validate_case_coverage, validate_test_report_text  # noqa: E402
+from artifact_quality import validate_case_coverage, validate_verification_report_text  # noqa: E402
 
 
 class HealthHandler(BaseHTTPRequestHandler):
@@ -59,6 +59,7 @@ class RecordRunTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         rendered = self.render("--spec", str(path))
         self.assertEqual(rendered.returncode, 0, rendered.stderr)
+        self.assertEqual(rendered.stdout.splitlines()[0], "# Health endpoint: Verification Report")
         self.assertIn("before\n## Evidence\nafter", rendered.stdout)
         self.assertEqual(report_errors(spec, rendered.stdout), [])
         self.assertTrue(report_errors(spec.replace(candidate, "b"*40), rendered.stdout))
@@ -77,7 +78,7 @@ class RecordRunTests(unittest.TestCase):
         self.assertEqual((http_result.returncode, command_result.returncode), (0, 0),
                          http_result.stdout + http_result.stderr + command_result.stderr)
         self.assertEqual(report.returncode, 0, report.stderr)
-        self.assertEqual(validate_test_report_text(report.stdout), [])
+        self.assertEqual(validate_verification_report_text(report.stdout), [])
         self.assertIn("2 of 2 cases passed", report.stdout)
         self.assertIn("## Document Status\ncomplete", report.stdout)
         self.assertIn("app 1.2.3", report.stdout)
@@ -130,13 +131,13 @@ class RecordRunTests(unittest.TestCase):
         self.assertEqual(report.returncode, 0, report.stderr)
         self.assertIn("Health is UP [AC-1]", report.stdout)
         self.assertIn("**CLI prints version** [AC-2]", report.stdout)
-        self.assertEqual(validate_test_report_text(report.stdout), [])
+        self.assertEqual(validate_verification_report_text(report.stdout), [])
         self.assertEqual(validate_case_coverage(report.stdout, ["AC-1", "AC-2"]), [])
 
     def test_report_commands_reject_retired_plan_option(self):
         invalid = self.render("--plan", "old.md")
         validator = subprocess.run(
-            [sys.executable, "-B", str(SCRIPT.with_name("validate_test_report.py")), "--plan", "old.md"],
+            [sys.executable, "-B", str(SCRIPT.with_name("validate_verification_report.py")), "--plan", "old.md"],
             input="", capture_output=True, text=True, timeout=60,
         )
         for command in (invalid, validator):
@@ -176,8 +177,9 @@ class RecordRunTests(unittest.TestCase):
         report = self.render()
 
         self.assertEqual(report.returncode, 0, report.stderr)
+        self.assertEqual(report.stdout.splitlines()[0], "# Health endpoint: Verification Report")
         self.assertIn("Legacy check", report.stdout)
-        self.assertEqual(validate_test_report_text(report.stdout), [])
+        self.assertEqual(validate_verification_report_text(report.stdout), [])
 
 
 if __name__ == "__main__":

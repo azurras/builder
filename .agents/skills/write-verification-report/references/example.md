@@ -1,4 +1,4 @@
-# Require the JWT Signing Secret: Test Report
+# Require the JWT Signing Secret: Verification Report
 
 ## Story/Issue
 Example issue 42: require an explicit JWT secret.

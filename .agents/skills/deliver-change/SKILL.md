@@ -65,7 +65,7 @@ Apply write-chris-street-style-code. Reuse the Before-Edit Brief. Use the primar
 
 ### 4. Verify every acceptance criterion
 
-Run the native checks on the committed candidate. For any application repository use [verify-local-app](../verify-local-app/SKILL.md) before any PR, including drafts. Record local runtime cases with [write-test-report](../write-test-report/SKILL.md) and render with --spec. When nothing runs, give the reviewed reason in Proof Mode and record actual native results for each criterion.
+Run the native checks on the committed candidate. For any application repository use [verify-local-app](../verify-local-app/SKILL.md) before any PR, including drafts. Record local runtime cases with [write-verification-report](../write-verification-report/SKILL.md) and render with --spec. When nothing runs, give the reviewed reason in Proof Mode and record actual native results for each criterion.
 
 Scale the checks to the failure risk. For a standalone text correction inspect the changed wording in context and check affected links. For an application change exercise the user flow, negative paths, edge cases, logs, side effects and cleanup. Include browser checks where applicable. For changes to persistent data, permissions or deployment, also test relevant failure and recovery scenarios in isolation.
 

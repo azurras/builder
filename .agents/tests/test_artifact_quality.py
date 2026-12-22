@@ -11,7 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / ".agents" / "lib"))
 
-from artifact_quality import project_of, validate_case_coverage, validate_test_report_text
+from artifact_quality import project_of, validate_case_coverage, validate_verification_report_text
 from builder_hub import markdown_links
 from project_registry_fixture import write_project_registry
 
@@ -79,7 +79,7 @@ None.
         )
         for run_details, inputs, results in scenarios:
             with self.subTest(run=run_details):
-                self.assertEqual(validate_test_report_text(
+                self.assertEqual(validate_verification_report_text(
                     self.local_execution_report(run_details, inputs, results)), [])
 
     def test_non_http_report_still_requires_execution_input_and_result(self) -> None:
@@ -92,7 +92,7 @@ None.
             with self.subTest(missing=index):
                 incomplete_fields = list(complete_fields)
                 incomplete_fields[index] = replacement
-                self.assertTrue(validate_test_report_text(self.local_execution_report(*incomplete_fields)))
+                self.assertTrue(validate_verification_report_text(self.local_execution_report(*incomplete_fields)))
 
     def test_local_command_labels_do_not_turn_unit_tests_into_application_execution(self) -> None:
         for command in ("pytest -q", "python -m unittest discover", "python -B -m unittest discover",
@@ -103,7 +103,7 @@ None.
                     "Command arguments: native test options; ran unit tests only.",
                     "Exit code: 0; stdout: all unit tests passed.",
                 )
-                self.assertTrue(validate_test_report_text(report))
+                self.assertTrue(validate_verification_report_text(report))
 
     def test_report_accepts_application_execution_alongside_unit_tests(self) -> None:
         report = self.local_execution_report(
@@ -111,7 +111,7 @@ None.
             "Command arguments: source.csv and result.json.",
             "Exit code: 0; output file result.json contains expected records.",
         )
-        self.assertEqual(validate_test_report_text(report), [])
+        self.assertEqual(validate_verification_report_text(report), [])
 
     def test_fenced_input_and_output_blocks_prove_runtime_data_without_keywords(self) -> None:
         report = self.local_execution_report(
@@ -120,7 +120,7 @@ None.
             "### 1. Export\n\n```json\n{\"exported\": 3}\n```",
         )
 
-        self.assertEqual(validate_test_report_text(report), [])
+        self.assertEqual(validate_verification_report_text(report), [])
 
     def test_markdown_input_headings_remain_part_of_report_evidence(self) -> None:
         report = self.local_execution_report(
@@ -128,7 +128,7 @@ None.
             "```markdown\n## Example heading\nThe source text.\n```",
             "```html\n<h2>Example heading</h2>\n```",
         )
-        self.assertEqual(validate_test_report_text(report), [])
+        self.assertEqual(validate_verification_report_text(report), [])
 
     def test_empty_fenced_blocks_do_not_prove_runtime_data(self) -> None:
         report = self.local_execution_report(
@@ -137,7 +137,7 @@ None.
             "### 1. Export\n\n```\n   \n```",
         )
 
-        errors = validate_test_report_text(report)
+        errors = validate_verification_report_text(report)
 
         self.assertTrue(any("Data Sent" in error for error in errors), errors)
         self.assertTrue(any("Response Received" in error for error in errors), errors)
@@ -148,9 +148,9 @@ None.
             "Command arguments: pytest-results.csv and result.json.",
             "Exit code: 0; output file result.json contains expected records.",
         )
-        self.assertEqual(validate_test_report_text(report), [])
+        self.assertEqual(validate_verification_report_text(report), [])
 
-    def test_test_report_requires_request_response_evidence(self) -> None:
+    def test_verification_report_requires_request_response_evidence(self) -> None:
         report = """# Report
 
 ## Document Status
@@ -184,13 +184,13 @@ localhost:8080
 None.
 """
 
-        errors = validate_test_report_text(report)
+        errors = validate_verification_report_text(report)
 
         self.assertTrue(any("Data Sent" in error for error in errors), errors)
         self.assertTrue(any("Response Received" in error for error in errors), errors)
         self.assertTrue(any("Evidence" in error for error in errors), errors)
 
-    def test_test_report_rejects_unit_test_only_evidence(self) -> None:
+    def test_verification_report_rejects_unit_test_only_evidence(self) -> None:
         report = """# Report
 
 ## Document Status
@@ -231,11 +231,11 @@ BUILD SUCCESSFUL
 None.
 """
 
-        errors = validate_test_report_text(report)
+        errors = validate_verification_report_text(report)
 
         self.assertTrue(any("local app" in error.lower() for error in errors), errors)
 
-    def test_blocked_test_report_can_record_missing_local_app_testing(self) -> None:
+    def test_blocked_verification_report_can_record_missing_local_app_testing(self) -> None:
         report = """# Report
 
 ## Document Status
@@ -272,7 +272,7 @@ No runtime response was received.
 Start the app locally and hit an endpoint before closure.
 """
 
-        self.assertEqual(validate_test_report_text(report), [])
+        self.assertEqual(validate_verification_report_text(report), [])
 
 
 def markdown_tables(markdown: str) -> list[list[str]]:
@@ -296,8 +296,8 @@ def table_cell_count(row: str) -> int:
 class PresentationFormTests(unittest.TestCase):
     """Readable Markdown forms validate exactly as their plain equivalents do."""
 
-    report_example = ROOT / ".agents/skills/write-test-report/references/example.md"
-    report_template = ROOT / ".agents/skills/write-test-report/references/template.md"
+    report_example = ROOT / ".agents/skills/write-verification-report/references/example.md"
+    report_template = ROOT / ".agents/skills/write-verification-report/references/template.md"
 
     def report_run_by(self, run_details: str) -> str:
         return ArtifactQualityTests().local_execution_report(
@@ -311,13 +311,13 @@ class PresentationFormTests(unittest.TestCase):
                             "- **Local command**: `python -m export_tool source.csv result.json`",
                             "| Setting | Value |\n|---|---|\n| **Local command** | `./queue-worker --once` |"):
             with self.subTest(run_details=run_details):
-                self.assertEqual(validate_test_report_text(self.report_run_by(run_details)), [])
+                self.assertEqual(validate_verification_report_text(self.report_run_by(run_details)), [])
 
     def test_bold_and_table_test_runner_labels_do_not_prove_a_run(self) -> None:
         for run_details in ("- **Local command:** `pytest tests`",
                             "| **Local command** | `./gradlew test` |"):
             with self.subTest(run_details=run_details):
-                errors = validate_test_report_text(self.report_run_by(run_details))
+                errors = validate_verification_report_text(self.report_run_by(run_details))
                 self.assertTrue(any("local application command" in error for error in errors), errors)
 
     def test_environment_table_port_identifies_a_local_run(self) -> None:
@@ -325,17 +325,17 @@ class PresentationFormTests(unittest.TestCase):
             "Candidate checkout with isolated fixture directory.",
             "| Setting | Value |\n|---|---|\n| Port | 8081 |")
 
-        self.assertEqual(validate_test_report_text(report), [])
+        self.assertEqual(validate_verification_report_text(report), [])
 
     def test_report_example_validates(self) -> None:
-        self.assertEqual(validate_test_report_text(self.report_example.read_text(encoding="utf-8")), [])
+        self.assertEqual(validate_verification_report_text(self.report_example.read_text(encoding="utf-8")), [])
 
     def test_report_project_section_holds_one_slug(self):
         report = self.report_example.read_text(encoding="utf-8")
         self.assertEqual(project_of(report), "example-app")
         self.assertIsNone(project_of(report.split("## Project")[0]))
         invalid = report.replace("## Project\nexample-app", "## Project\nBuilder hub")
-        self.assertEqual(validate_test_report_text(invalid),
+        self.assertEqual(validate_verification_report_text(invalid),
                          ["Project must be one lowercase hyphenated project slug, not 'Builder hub'"])
 
     def test_report_helper_stores_utf8_stdin_unchanged(self) -> None:
@@ -346,9 +346,9 @@ class PresentationFormTests(unittest.TestCase):
             root = Path(directory)
             write_project_registry(root)
             report_with_project = report.replace("## Story/Issue", "## Project\nbuilder\n\n## Story/Issue")
-            saved_report = root / "docs/test-reports/2099-04-05-09-30-builder-encoding.md"
+            saved_report = root / "docs/verification-reports/2099-04-05-09-30-builder-encoding.md"
             result = subprocess.run(
-                [sys.executable, str(scripts / "write-test-report/scripts/save_test_report.py"),
+                [sys.executable, str(scripts / "write-verification-report/scripts/save_verification_report.py"),
                  "--root", directory, "--date", "2099-04-05", "--time", "09:30", "--title", "Encoding"],
                 input=report_with_project.encode("utf-8"), capture_output=True,
             )
@@ -367,7 +367,7 @@ class PresentationFormTests(unittest.TestCase):
 class ReportCoverageTests(unittest.TestCase):
     def sample_report(self, *, test_cases: str, pass_fail: str = "| 1 | Health [AC-2] | ✅ PASS | OK |",
                       follow_ups: str = "None.") -> str:
-        return f"""# Sample: Test Report
+        return f"""# Sample: Verification Report
 
 ## Story/Issue
 Example change.
