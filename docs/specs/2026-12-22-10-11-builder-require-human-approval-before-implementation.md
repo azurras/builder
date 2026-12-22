@@ -1,6 +1,6 @@
 # Spec: Require human approval before implementation
 
-- **Status:** `reviewed`
+- **Status:** `blocked`
 - **Project:** `builder`
 - **Approval:** `approval_review` (`0b98eed10d238ac370da593624ed44feb8fd5fe4e534b398b80c64d4134522d4`)
 - **Revision:** Pending.
@@ -93,5 +93,5 @@ flowchart TD
 ## Implementation Notes
 - The requester proposed this change to Builder. No source issue applies.
 - The requester requires GitHub publication before presentation. This adds a publication step to the prior contract `af0bb498b4afd7a7301d2edf98e2141595ff514a05d0cc8487b2231d1fcc431c`.
-- Human approval is pending. Independent review does not grant it.
+- Cancelled by the requester on 2026-12-22. Do not implement or resume this gate. The requester withdrew authorization.
 - Independent review found zero blockers. Test that publishing an amended spec cannot release local implementation commits.

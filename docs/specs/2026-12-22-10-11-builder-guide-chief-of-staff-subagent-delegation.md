@@ -2,7 +2,7 @@
 
 - **Status:** `reviewed`
 - **Project:** `builder`
-- **Approval:** `delegation_review` (`1f9aca1b1c13c3176098da16873c003af7ede6a9cb3c744d250f12086bc55d9e`)
+- **Approval:** `revised_delegation_review` (`49dd12bdf37e98b55c5d48f5332818618661ff2423fa8ba450f1fa442fa74870`)
 - **Revision:** Pending.
 - **Last Updated:** `2026-12-22`
 - **Source Repo:** `https://github.com/azurras/builder.git`
@@ -27,14 +27,14 @@ Chief of Staff describes roles but gives little direction on when to use subagen
 | ID | Requirement |
 |---|---|
 | R-1 | Use available subagents for independent reviews and useful parallel investigations. Assign a Manager per independent spec and bounded Workers when tasks can run safely. |
-| R-2 | Require explicit ownership, scope, approval state, dependencies, acceptance checks and expected returns. Track delegation through results and escalation. |
+| R-2 | Require explicit ownership, scope, authorization limits, dependencies, acceptance checks and expected returns. Track delegation through results and escalation. |
 | R-3 | Keep read-only coordination, isolated spoke workers and one Builder publisher. Add regression coverage to the Chief of Staff evals. |
 
 ## Acceptance Criteria
 | ID | Requirement | Acceptance Criterion |
 |---|---|---|
 | AC-1 | R-1 | Guidance shows when to delegate, when to work sequentially and how to handle unavailable agents. A written brief alone does not count as delegation. |
-| AC-2 | R-2 | Managers wait for human approval before implementation. They verify returned revisions and evidence and obtain independent review before publication. |
+| AC-2 | R-2 | Managers check scope and independent spec review before implementation. They verify returned revisions and evidence and obtain independent review before publication. |
 | AC-3 | R-3 | Controls reject unauthorized edits, premature dispatch, self-review, shared mutable resources and conflicting publication. Valid assignments pass. |
 
 ## Verification
@@ -43,7 +43,7 @@ Run local checks on one committed candidate and inspect the actual outputs.
 | Criterion | Strategy | Status | Observed Evidence |
 |---|---|---|---|
 | AC-1 | Review examples for a single task, concurrent work, shared files and unavailable capacity. Exercise the decision rubric. | Pending | Pending. |
-| AC-2 | Walk through pending approval, stale evidence, a failed worker and successful delivery. Check handoff and return instructions. | Pending | Pending. |
+| AC-2 | Walk through a limited request, stale evidence, a failed worker and successful delivery. Check handoff and return instructions. | Pending | Pending. |
 | AC-3 | Run the read-only digest, positive and negative eval controls, and check_all.py. Inspect the resulting queue and evaluation rubric. | Pending | Pending. |
 
 ## Architecture
@@ -76,7 +76,7 @@ flowchart TD
 - Overlapping assignments can conflict. Check ownership before dispatch and verify returned evidence.
 
 ## Definition of Done
-- [ ] The requester explicitly approves this reviewed contract before implementation.
+- [ ] Managers respect existing authority and all required independent reviews.
 - [ ] Every criterion passes verification on the committed candidate.
 - [ ] Independent combined review returns ready with zero blockers.
 
@@ -85,5 +85,5 @@ flowchart TD
 
 ## Implementation Notes
 - The requester proposed this change to Builder. No source issue applies.
-- The Approval header records independent review only. The reviewer found zero blockers. Human approval is pending.
-- Deliver the approval rule first when the requester approves both specs. Allow read-only investigation and review while implementation waits.
+- The requester withdrew mandatory human approval on 2026-12-22. This supersedes that requirement in `1f9aca1b1c13c3176098da16873c003af7ede6a9cb3c744d250f12086bc55d9e`.
+- Keep independent review and the scope limits in AGENTS.md. No new human approval step applies.
