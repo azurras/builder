@@ -13,7 +13,7 @@ Implement the five approved skill corrections and their dependent contracts.
 Prevent unrelated commits, make delivery gates consistent, permit maintainable plans, and preserve production during local verification.
 
 ## Inputs
-- [Approved scope](../session-memory/2026-09-05.md#source-docs-specs-2026-09-05-builder-skill-workflow-corrections-md).
+- [Approved scope](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-09-05.md#source-docs-specs-2026-09-05-builder-skill-workflow-corrections-md).
 - User selected the five fixes from the preceding audit; no additional design approval is needed.
 
 ## Branch

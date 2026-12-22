@@ -6,7 +6,7 @@ complete
 
 ## Story/Issue
 
-Builder work item: [WFL archived session recovery](../session-memory/2026-08-03.md#source-docs-work-2026-08-03-wfl-archived-session-recovery-md).
+Builder work item: [WFL archived session recovery](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-08-03.md#source-docs-work-2026-08-03-wfl-archived-session-recovery-md).
 
 ## Branch
 

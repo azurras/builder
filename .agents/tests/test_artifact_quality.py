@@ -989,10 +989,6 @@ class PresentationFormTests(unittest.TestCase):
                 ("save report", [scripts / "write-test-report/scripts/save_test_report.py",
                                  "--root", directory, "--date", "2099-04-05", "--time", "09:30", "--title", "Encoding"],
                  report_with_project, root / "docs/test-reports/2099-04-05-09-30-builder-encoding.md"),
-                ("save memory", [scripts / "save-session-memory/scripts/save_session_memory.py",
-                                 "--root", directory, "--project", "builder", "--title", "Probe",
-                                 "--date", "2099-04-05", "--time", "09:00"],
-                 f"- {marked_text}", root / "docs/session-memory/2099-04-05.md"),
             )
             for name, arguments, stdin_text, stored_file in runs:
                 with self.subTest(helper=name):

@@ -10,7 +10,7 @@ Read the latest saved plan before changing it. Use its existing status, task and
 - When work stops at a gate or a failed recovery, set `blocked`. Record the attempt, the remaining obstacle and what will let work continue.
 - At closure, replace `Pending.` in Outcome. Report the actual result and evidence for every `AC-N`. Include the delivery readback, deviations and remaining work. Set `complete` when the authorized completion conditions hold.
 
-Routine progress belongs in dated session memory. Link to the plan for change-specific decisions.
+Keep routine progress local. Record change-specific decisions in the spec.
 
 ## Log Entries
 
@@ -46,4 +46,4 @@ The helper preserves the rest of the plan and rejects an invalid result.
 
 ## Publication
 
-Publish updates at the next [phase checkpoint](../../publish-builder-changes/references/phase-finalization.md). Publish the completed plan with the verified delivery memory before external closure. Record the actual closure readback on its work date.
+Publish updates at the next [phase checkpoint](../../publish-builder-changes/references/phase-finalization.md). Publish the completed plan with verified evidence before external closure. Record the actual closure readback on its work date.

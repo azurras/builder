@@ -6,7 +6,7 @@ complete
 
 ## Story/Issue
 
-[christopherbell.dev PostgreSQL Migration](../session-memory/2026-08-13.md#source-docs-work-2026-08-13-christopherbell-dev-postgresql-migration-md), Task 8 shadow rehearsal and PostgreSQL-only candidate acceptance.
+[christopherbell.dev PostgreSQL Migration](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-08-13.md#source-docs-work-2026-08-13-christopherbell-dev-postgresql-migration-md), Task 8 shadow rehearsal and PostgreSQL-only candidate acceptance.
 
 ## Branch
 

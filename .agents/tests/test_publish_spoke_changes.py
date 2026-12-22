@@ -232,6 +232,6 @@ class PreflightTests(unittest.TestCase):
         self.assertNotIn("[pass]", result.stdout)
 
     def test_report_path_outside_test_reports_is_rejected(self):
-        result = self.preflight(report="docs/session-memory/2026-10-04-builder.md")
+        result = self.preflight(report="docs/specs/2026-10-04-builder.md")
         self.assertEqual(result.returncode, 2)
         self.assertIn("docs/test-reports", result.stderr)

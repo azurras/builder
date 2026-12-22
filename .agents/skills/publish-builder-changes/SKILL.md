@@ -17,7 +17,7 @@ Use only in the primary Builder checkout on `main`, never in a spoke or linked w
 
 The helper validates paths, refuses to commit when files outside the selection are staged, and makes no changes in `--dry-run`. These decisions are yours:
 
-1. **Selection.** Name exactly the task's files, plus the index of each document folder where you added, renamed or removed a document: `docs/specs/index.md`, `docs/implementation-plans/index.md`, `docs/test-reports/index.md` or `docs/session-memory/index.md`. `check_hub.py refresh` regenerates them; select only those it changed for your documents. Other people's staged or working changes stay as they are; resolve who owns them before touching the index.
+1. **Selection.** Name exactly the task's files, plus the index of each document folder where you added, renamed or removed a document: `docs/specs/index.md`, `docs/implementation-plans/index.md` or `docs/test-reports/index.md`. `check_hub.py refresh` regenerates them; select only those it changed for your documents. Other people's staged or working changes stay as they are; resolve who owns them before touching the index.
 2. **Message.** Give the local candidate and final spec commits descriptive imperative subjects. Use --report <local-file> for runtime specs on publication and retry. A dry run checks selection only. The actual push checks the committed spec and candidate. A failed guard may leave a local commit. Correct it without discarding work.
 3. **Outgoing commits.** A push publishes every commit in `git log --oneline origin/main..HEAD`. Fetch and inspect them first; every one must be yours or explicitly approved. When `origin/main` has commits you lack, run `git pull --rebase origin main`, resolve conflicts by keeping both sides' intent, rerun `check_hub.py check`, then refresh the candidate, evidence and reviews after any revision change before retrying. If Git refuses because of uncommitted changes, commit your own task files first; never stash, reset or discard files you do not own. Never force push.
 4. **Dry run first.** Review the dry-run output, then run the same command without `--dry-run`.
@@ -29,7 +29,7 @@ Use one --path per selected file. For delivery select the completed spec, change
 
 ## Hub Check
 
-`python .agents/skills/publish-builder-changes/scripts/check_hub.py check --root .` runs a read-only check of the indexes, document conventions, local links (in `docs/`, root docs and skill docs), portable paths (no hard-coded user home paths), skill frontmatter and `agents/openai.yaml` alignment, and the `.claude/skills` symlink. `refresh` also regenerates the four indexes. Eight historical pre-schema plans remain warnings; add no new exemptions.
+`python .agents/skills/publish-builder-changes/scripts/check_hub.py check --root .` runs a read-only check of the indexes, document conventions, local links (in `docs/`, root docs and skill docs), portable paths (no hard-coded user home paths), skill frontmatter and `agents/openai.yaml` alignment, and the `.claude/skills` symlink. `refresh` also regenerates the three indexes. Eight historical pre-schema plans remain warnings; add no new exemptions.
 
 The hub parses imports in Python skill scripts and shared modules. Keep shared code in `.agents/lib`. A skill can import its own helpers. If another skill or the library imports a script by its module name, move the shared function into the library. Rename scripts that conflict with package names. This check covers direct absolute imports.
 

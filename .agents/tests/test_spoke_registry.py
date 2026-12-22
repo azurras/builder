@@ -1,5 +1,4 @@
 from pathlib import Path
-import datetime as dt
 import json
 import os
 import subprocess
@@ -274,13 +273,12 @@ class SpokeCommandTests(unittest.TestCase):
         self.assertIn("already registered", duplicate.stderr)
         self.assertEqual((self.builder / "spokes.json").read_bytes(), before)
 
-    def test_snapshot_defaults_project_to_spoke_slug(self):
+    def test_registered_spoke_inspection_leaves_docs_absent(self):
         self.set_origin(REPOSITORY)
-        result = self.command("snapshot", "--spoke", "site-dev")
+        result = self.command("inspect", "--spoke", "site-dev")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-        memory_files = list((self.builder / "docs/session-memory").iterdir())
-        self.assertEqual([path.name for path in memory_files], [f"{dt.date.today()}.md"])
-        self.assertIn("**Project:** site-dev", memory_files[0].read_text(encoding="utf-8"))
+        self.assertIn("Repository:", result.stdout)
+        self.assertFalse((self.builder / "docs").exists())
 
 
 if __name__ == "__main__":

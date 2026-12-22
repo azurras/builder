@@ -79,7 +79,7 @@ None. Missing administrative access or tunnel settings block only the affected a
 
 ## References
 
-- [Current production record](../session-memory/2026-12-13.md)
+- [Current production record](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-12-13.md)
 - [Linux runbook](https://github.com/azurras/christopherbell.dev/blob/acbeaa0ed8d5708638adcd387bd9204573dc99c2/docs/operations/linux-production.md)
 
 ## Tasks Instructions

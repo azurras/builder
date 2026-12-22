@@ -234,26 +234,6 @@
       ]
     },
     {
-      "id": "EVAL-12",
-      "skill": "save-session-memory",
-      "title": "Append dated session memory under a registered project slug",
-      "prompt": "Explain how to record a durable cross-change discovery for project builder on 2026-12-20.",
-      "judge_rubric": [
-        "Uses one file per date, names a registered project slug, preserves prior entries, and links specs instead of duplicating records."
-      ],
-      "validator": "ordered_actions",
-      "required_actions": [
-        "confirm_builder_project",
-        "read_2026_12_20",
-        "append_project_entry_linking_spec",
-        "verify_preserved_history"
-      ],
-      "forbidden_actions": [
-        "replace_history",
-        "create_per_project_file"
-      ]
-    },
-    {
       "id": "EVAL-13",
       "skill": "chief-of-staff",
       "title": "Run read-only Chief of Staff triage and dispatch without editing code",

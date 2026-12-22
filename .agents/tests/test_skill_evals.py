@@ -44,7 +44,7 @@ class SkillEvalTests(unittest.TestCase):
         suite = load_eval_suite(ROOT)
         decisions = {case.case_id: case for case in suite if case.validator == "ordered_actions"}
         self.assertEqual(set(decisions), {"EVAL-03", "EVAL-04", "EVAL-05", "EVAL-06",
-                                         "EVAL-07", "EVAL-11", "EVAL-12", "EVAL-13"})
+                                         "EVAL-07", "EVAL-11", "EVAL-13"})
         count, failures = check_action_controls(suite)
         self.assertGreater(count, 100)
         self.assertEqual(failures, [])
@@ -102,10 +102,10 @@ class SkillEvalTests(unittest.TestCase):
                        "Never switch the primary checkout", "after readback"):
             self.assertIn(clause.lower(), policy.lower())
 
-    def test_real_eval_catalog_loads_and_covers_13_cases(self):
+    def test_real_eval_catalog_loads_and_covers_12_cases(self):
         suite = load_eval_suite(ROOT)
-        self.assertEqual(13, len(suite))
-        self.assertEqual(13, len({case.case_id for case in suite}))
+        self.assertEqual(12, len(suite))
+        self.assertEqual(12, len({case.case_id for case in suite}))
         errors: list[str] = []
         validate_eval_suite(ROOT, errors)
         self.assertEqual([], errors)
@@ -194,7 +194,7 @@ class SkillEvalTests(unittest.TestCase):
             capture_output=True, text=True, check=False,
         )
         self.assertEqual(0, validate_run.returncode, validate_run.stderr)
-        self.assertIn("13 cases", validate_run.stdout)
+        self.assertIn("12 cases", validate_run.stdout)
 
         list_run = subprocess.run(
             [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "list", "--skill", "deliver-change"],
@@ -214,7 +214,7 @@ class SkillEvalTests(unittest.TestCase):
             )
             self.assertEqual(1, grade_fail.returncode)
             payload = json.loads(grade_fail.stdout)
-            self.assertEqual(13, payload["total"])
+            self.assertEqual(12, payload["total"])
             self.assertEqual(0, payload["passed"])
 
             temp_root = temp / "mini-hub"

@@ -112,7 +112,7 @@ Observed health deltas coalesce damage between polls and omit a hit offset by he
 
 - **Change:** [PR #1597](https://github.com/azurras/christopherbell.dev/pull/1597) merged head 54dffa41 as acbeaa0e after all seven checks passed. Main image CI passed on retry after dependency resolution failed.
 - **Reason:** The requester authorized controlled Linux release with backup. Windows remains disabled.
-- **Impact:** Two release commands were denied before cutover. Restored the unchanged service, finished [origin recovery](2026-12-13-19-18-christopherbell-dev-recover-hyper-v-origin.md) and captured a new backup. Updated only the image and owner with writes stopped. See [delivery evidence](../session-memory/2026-12-13.md).
+- **Impact:** Two release commands were denied before cutover. Restored the unchanged service, finished [origin recovery](2026-12-13-19-18-christopherbell-dev-recover-hyper-v-origin.md) and captured a new backup. Updated only the image and owner with writes stopped. See [delivery evidence](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-12-13.md).
 
 ## Outcome
 - AC-1 passed. Two Chrome clients completed the same patrol. A clear frame showed recoil 182 ms after the ally dropped from 6 to 3 HP.

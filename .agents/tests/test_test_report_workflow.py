@@ -139,9 +139,6 @@ class TestReportWorkflowTests(unittest.TestCase):
             (report_dir / "2099-04-07-builder-hub-report.md").write_text(report_text("Hub Report"), encoding="utf-8")
             (report_dir / "2099-04-08-09-30-builder-timed-report.md").write_text(
                 report_text("Timed Report"), encoding="utf-8")
-            for directory in ("docs/session-memory", "docs/implementation-plans"):
-                (root / directory).mkdir(parents=True, exist_ok=True)
-
             index_result = run(INDEX_SCRIPT, "--root", str(root))
             self.assertEqual(index_result.returncode, 0, index_result.stderr)
             index_text = (report_dir / "index.md").read_text(encoding="utf-8")

@@ -28,20 +28,7 @@ To add a spoke, use `register --spoke <slug> --name <name> --repository <remote>
 
 ## Inspect a repository
 
-The helper uses `inspect` by default. This operation reads local state. It does not fetch, change source files, write session memory or authorize deployment. Git failures and registry mismatches produce an error message and a nonzero exit status.
-
-## Save a snapshot
-
-Save a snapshot only when the request authorizes a record. Choose the form that identifies the repository.
-
-| Repository | Arguments | Memory project |
-|---|---|---|
-| Registered spoke | `snapshot --spoke <slug> --root .` | The project defaults to the spoke slug. |
-| Verified checkout path | `snapshot --path <verified-repository> --root . --project <project>` | Supply an active project from `spokes.json`. |
-
-The helper rejects an invalid project before inspection. It appends the snapshot to the session memory for that date. It skips a snapshot if the latest one for that repository on that date is identical. A new date gets its own record. Each spoke uses the shared daily file.
-
-If inspection fails, the helper records the error and returns a failure status.
+The helper uses `inspect` by default. This operation reads local state. It does not fetch, change source files or authorize deployment. Git failures and registry mismatches produce an error message and a nonzero exit status.
 
 ## Remove stale worktrees
 

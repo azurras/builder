@@ -1,6 +1,0 @@
-interface:
-  display_name: "Save Session Memory"
-  short_description: "Record work in the one session file for each date"
-  default_prompt: "Use $save-session-memory for requested memory or durable cross-change discoveries. Preserve history. Keep change evidence in the spec."
-policy:
-  allow_implicit_invocation: true

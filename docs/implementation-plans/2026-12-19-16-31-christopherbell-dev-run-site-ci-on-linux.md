@@ -76,7 +76,7 @@ None.
 
 ## References
 
-- [Current deployment](../session-memory/2026-12-19.md)
+- [Current deployment](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-12-19.md)
 - [Workflow](https://github.com/azurras/christopherbell.dev/blob/82d9f7f/.github/workflows/ci.yml)
 
 ## Tasks Instructions

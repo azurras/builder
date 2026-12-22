@@ -115,7 +115,7 @@ Revert the scoped commit through a verified PR if necessary. No production data 
 | AC | Result | Evidence |
 |---|---|---|
 | AC-1 | ✅ Met: selected invariants and negative cases pass native regression checks and actual local execution | [Runtime report](../test-reports/2026-11-03-16-13-christopherbell-dev-preserve-music-preferences-during-catalog-refresh.md) |
-| AC-2 | ✅ Met: [PR #1557](https://github.com/azurras/christopherbell.dev/pull/1557) is MERGED as `908a51597d30f58b823cbf5c006529f5769cc2af`; required CI passed; automatic deployment readback passed; dated delivery memory published with this completed plan | [PR](https://github.com/azurras/christopherbell.dev/pull/1557), [production identity](https://www.christopherbell.dev/actuator/info), [dated memory](../session-memory/2026-11-03.md) |
+| AC-2 | ✅ Met: [PR #1557](https://github.com/azurras/christopherbell.dev/pull/1557) is MERGED as `908a51597d30f58b823cbf5c006529f5769cc2af`; required CI passed; automatic deployment readback passed; dated delivery memory published with this completed plan | [PR](https://github.com/azurras/christopherbell.dev/pull/1557), [production identity](https://www.christopherbell.dev/actuator/info), [dated memory](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-11-03.md) |
 
 No source issue; external closure does not apply. Details of independent review findings, corrections, failed attempts and reruns are preserved in Implementation Log and the runtime report. No further defect from this selected group is left pending.
 

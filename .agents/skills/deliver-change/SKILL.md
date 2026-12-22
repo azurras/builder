@@ -22,14 +22,14 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 | Review a PR | Use [Review Pull Request](../review-pull-request/SKILL.md). | You return the review comments. Post them only when authorized. |
 | Review code quality | Use [Review Code Quality](../review-code-quality/SKILL.md). | You report findings for the requested code. |
 | Review other code or a plan | Use the review mode of `write-chris-street-style-code` for code or `write-implementation-plan` for plans. | You report the findings. Leave the files and publication state unchanged. |
-| Locate, clone, register, inspect or snapshot a spoke | Follow [Repository Inspection](references/repository-inspection.md) for the requested operation. | You have the command result. Inspection is read-only. |
+| Locate, clone, register or inspect a spoke | Follow [Repository Inspection](references/repository-inspection.md) for the requested operation. | You have the command result. Inspection is read-only. |
 | Close only | Follow [Closure](references/closure.md) with the existing delivery evidence. | You report the closure result. Do not repeat development. |
 
 For any other limited request, use the specialist skill that owns the operation or answer directly. If the requested outcome needs implementation, use the applicable delivery route. A request to publish existing work authorizes that publication within its scope. Implementation and unrelated publication require their own applicable authority and gates.
 
 ## Resume
 
-Inspect the request, spec, relevant dated discoveries, working tree, current trusted base and candidate. Preserve unrelated changes. Continue the first unfinished authorized step. Recheck evidence invalidated by changes. A spec cannot expand the request.
+Inspect the request, spec, working tree, current trusted base and candidate. Preserve unrelated changes. Continue the first unfinished authorized step. Recheck evidence invalidated by changes. A spec cannot expand the request.
 
 ## Prevent recurrence
 
@@ -79,7 +79,7 @@ Assign one [combined review](references/coordination.md#independent-review) to s
 
 For spokes follow [spoke publication](../publish-spoke-changes/SKILL.md) through the PR, required CI, pinned merge and applicable deployment readback. Repeat review and verification on every changed candidate. For Builder keep the candidate local until the completed spec is ready.
 
-Record actual spoke delivery in Outcome. Compare the spec with the reviewed baseline. Set complete and publish the spec and any Builder implementation together through the [phase finalizer](../publish-builder-changes/references/phase-finalization.md). One push includes all local commits. Verify remote contents. Keep transcripts local unless requested. Use save-session-memory only for durable cross-change discoveries or explicit requests.
+Record actual spoke delivery in Outcome. Compare the spec with the reviewed baseline. Set complete and publish the spec and any Builder implementation together through the [phase finalizer](../publish-builder-changes/references/phase-finalization.md). One push includes all local commits. Verify remote contents. Keep transcripts local unless requested.
 
 If a source issue exists and you have authority to update it, follow [Closure](references/closure.md). If there is no source issue, external closure does not apply.
 

@@ -10,7 +10,7 @@ was removed under explicit authority, with exact zero-match verification afterwa
 
 ## Story/Issue
 
-[christopherbell.dev Performance, Scalability, and Library Optimization](../session-memory/2026-07-29.md#source-docs-work-2026-07-29-christopherbell-dev-performance-scalability-library-optimization-md),
+[christopherbell.dev Performance, Scalability, and Library Optimization](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-07-29.md#source-docs-work-2026-07-29-christopherbell-dev-performance-scalability-library-optimization-md),
 authentication request-efficiency plan.
 
 ## Branch

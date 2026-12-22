@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
-"""List, register, locate, clone or inspect spoke repositories, prune their stale worktrees, or snapshot to memory."""
+"""List, register, locate, clone or inspect spoke repositories and manage their worktrees."""
 import argparse
-import datetime as dt
-import hashlib
 import json
 from pathlib import Path
-import re
 import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
-from project_memory import append_entry, memory_day_path, project_entries
-from spoke_registry import (Spoke, find_spoke, load_spokes, register_spoke, require_active_project,
-                            resolve_spoke_location)
+from spoke_registry import Spoke, find_spoke, load_spokes, register_spoke, resolve_spoke_location
 from spoke_state import inspect_repository, origin_mismatch
 from spoke_worktrees import (create_worker_worktree, github_repository_of, list_worker_worktrees,
                              merged_heads_of, pull_request_summary, pull_requests_by_branch,
@@ -131,7 +126,7 @@ def main() -> int:
         "mode",
         nargs="?",
         choices=(
-            "inspect", "snapshot", "list", "register", "locate", "clone",
+            "inspect", "list", "register", "locate", "clone",
             "create-worktree", "list-worktrees", "prune-worktrees",
         ),
         default="inspect",
@@ -140,7 +135,6 @@ def main() -> int:
     target.add_argument("--spoke", help="Registered spoke slug from spokes.json; for register, the new slug")
     target.add_argument("--path", help="Verified repository path when the repository is not a registered spoke")
     parser.add_argument("--root", default=".", help="Builder root containing spokes.json")
-    parser.add_argument("--project", help="Memory project slug for snapshot; defaults to the spoke slug")
     parser.add_argument("--name", help="register: display name, usually the repository name")
     parser.add_argument("--repository", help="register: https, ssh or user@host:path remote")
     parser.add_argument("--description", help="register: one sentence; say which instructions own build and run")
@@ -183,12 +177,6 @@ def main() -> int:
         if spoke is None and not args.path:
             parser.error(f"{args.mode} requires --spoke or --path")
         checkout = resolve_spoke_location(builder_root, spoke).path if spoke else Path(args.path)
-        project = args.project or (spoke.slug if spoke else "")
-        day = dt.date.today().isoformat()
-        memory_path = None
-        if args.mode == "snapshot":
-            memory_path = memory_day_path(builder_root, day)
-            require_active_project(builder_root, project)
         content, failed = inspect_repository(checkout)
         if spoke and not failed:
             mismatch = origin_mismatch(spoke, checkout)
@@ -196,15 +184,6 @@ def main() -> int:
                 content += f"- Registry mismatch: {mismatch}\n"
                 failed = True
         print(content, end="")
-        if memory_path:
-            digest = hashlib.sha256(content.encode()).hexdigest()
-            day_text = memory_path.read_text(encoding="utf-8") if memory_path.exists() else ""
-            project_text = "".join(project_entries(day_text, project))
-            snapshots = re.findall(r"<!-- git-snapshot: ([a-f0-9]+) -->", project_text)
-            if not snapshots or snapshots[-1] != digest:
-                append_entry(builder_root, project, "Repository inspection",
-                             f"<!-- git-snapshot: {digest} -->\n" + content, date=day)
-            print(memory_path)
         return 1 if failed else 0
     except (ValueError, OSError) as error:
         print(str(error), file=sys.stderr)

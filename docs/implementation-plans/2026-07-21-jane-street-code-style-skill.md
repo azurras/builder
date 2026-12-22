@@ -26,7 +26,7 @@
 
 ## Objective
 
-Implement the approved [Jane Street Code Style Skill specification](../session-memory/2026-07-21.md#source-docs-specs-2026-07-21-jane-street-code-style-skill-md) with a valid skill package, layered workflow enforcement, aligned UI metadata, and regression coverage.
+Implement the approved [Jane Street Code Style Skill specification](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-07-21.md#source-docs-specs-2026-07-21-jane-street-code-style-skill-md) with a valid skill package, layered workflow enforcement, aligned UI metadata, and regression coverage.
 
 ## Goals
 

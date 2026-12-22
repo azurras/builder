@@ -18,7 +18,7 @@ Make Tools the single alphabetized navigation location for Music, Command Center
 
 ## Inputs
 
-The approved [Tools Menu Access Navigation spec](../session-memory/2026-07-29.md#source-docs-specs-2026-07-29-christopherbell-dev-tools-menu-access-navigation-md), refreshed spoke `origin/main` at `e393687d10c40b856f35d669c25bf3ea65c5c083`, and the user's standing authorization to continue without routine approvals.
+The approved [Tools Menu Access Navigation spec](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-07-29.md#source-docs-specs-2026-07-29-christopherbell-dev-tools-menu-access-navigation-md), refreshed spoke `origin/main` at `e393687d10c40b856f35d669c25bf3ea65c5c083`, and the user's standing authorization to continue without routine approvals.
 
 ## Branch
 

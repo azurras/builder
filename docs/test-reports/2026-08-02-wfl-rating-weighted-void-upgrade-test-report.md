@@ -6,7 +6,7 @@ complete
 
 ## Story/Issue
 
-[WFL rating-weighted Void upgrade work record](../session-memory/2026-08-02.md#source-docs-work-2026-08-02-christopherbell-dev-wfl-rating-weighted-void-upgrade-md)
+[WFL rating-weighted Void upgrade work record](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-08-02.md#source-docs-work-2026-08-02-christopherbell-dev-wfl-rating-weighted-void-upgrade-md)
 
 ## Branch
 

@@ -1,5 +1,4 @@
 from pathlib import Path
-import datetime as dt
 import re
 import subprocess
 import sys
@@ -50,35 +49,26 @@ class RepositoryInspectionTests(unittest.TestCase):
         self.assertEqual(before, {p.relative_to(self.repo): (p.read_bytes(), p.stat().st_mtime_ns)
                                 for p in self.repo.rglob("*") if p.is_file()})
 
-    def test_snapshot_appends_to_project_and_unchanged_state_does_not_rewrite(self):
-        self.assertEqual(self.command("snapshot", "--project", "sample").returncode, 0)
-        memory = self.root / f"docs/session-memory/{dt.date.today()}.md"
-        before = memory.read_bytes(), memory.stat().st_mtime_ns
-        self.assertEqual(self.command("snapshot", "--project", "sample").returncode, 0)
-        self.assertEqual((memory.read_bytes(), memory.stat().st_mtime_ns), before)
-        (self.repo / "file.md").write_text("changed", encoding="utf-8")
-        self.assertEqual(self.command("snapshot", "--project", "sample").returncode, 0)
-        self.assertTrue(memory.read_bytes().startswith(before[0]))
-        self.assertEqual(memory.read_text(encoding="utf-8").count("<!-- git-snapshot:"), 2)
-        self.assertEqual({p.name for p in (self.root / "docs").iterdir()}, {"session-memory"})
+    def test_inspection_rejects_retired_arguments_before_writing(self):
+        retired_inputs = (
+            (("snapshot",), "invalid choice"),
+            (("inspect", "--project", "sample"), "unrecognized arguments"),
+        )
+        for arguments, diagnostic in retired_inputs:
+            with self.subTest(arguments=arguments):
+                result = self.command(*arguments)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(diagnostic, result.stderr)
+                self.assertEqual(result.stdout, "")
+                self.assertFalse((self.root / "docs").exists())
 
-    def test_git_failure_is_explicit_and_persisted_honestly(self):
+    def test_git_failure_is_explicit_and_read_only(self):
         self.git("config", "core.bare", "true")
-        result = self.command("snapshot", "--project", "sample")
-        self.assertNotEqual(result.returncode, 0)
-        text = (self.root / f"docs/session-memory/{dt.date.today()}.md").read_text(encoding="utf-8")
-        self.assertIn("Inspection error", text)
-        self.assertNotIn("\nclean\n", text)
-
-    def test_snapshot_requires_project_before_any_write(self):
-        self.assertNotEqual(self.command("snapshot").returncode, 0)
+        result = self.command("inspect")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Inspection error", result.stdout)
+        self.assertNotIn("\nclean\n", result.stdout)
         self.assertFalse((self.root / "docs").exists())
-        unregistered = self.command("snapshot", "--project", "stranger")
-        self.assertEqual(unregistered.returncode, 2)
-        self.assertIn("Unknown project 'stranger'", unregistered.stderr)
-        self.assertNotIn("Repository:", unregistered.stdout)
-        self.assertFalse((self.root / "docs").exists())
-        self.assertNotEqual(self.command("register").returncode, 0)
 
 
 class MaintenanceModeTests(unittest.TestCase):
@@ -134,10 +124,8 @@ class MaintenanceModeTests(unittest.TestCase):
             result = run(script, "refresh", "--root", temp)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual({p.name for p in (root / "docs").iterdir()},
-                             {"specs", "implementation-plans", "test-reports", "session-memory"})
-            memory = root / "docs/session-memory/2099-01-01.md"
-            memory.write_text("# 2099-01-01 Session Memory\n\n## 2099-01-01 09:00 - Progress\n\n**Project:** sample\n\nEvidence.\n",
-                              encoding="utf-8")
+                             {"specs", "implementation-plans", "test-reports"})
+            (root / "docs/specs/index.md").unlink()
             before = snapshot()
             self.assertNotEqual(run(script, "check", "--root", temp).returncode, 0)
             self.assertEqual(snapshot(), before)
@@ -145,25 +133,12 @@ class MaintenanceModeTests(unittest.TestCase):
             before = snapshot()
             self.assertEqual(run(script, "check", "--root", temp).returncode, 0)
             self.assertEqual(snapshot(), before)
-            self.assertIn("- [2099-01-01](2099-01-01.md) - sample",
-                          (memory.parent / "index.md").read_text(encoding="utf-8"))
-            unregistered = memory.parent / "2099-01-02.md"
-            unregistered.write_text("# 2099-01-02 Session Memory\n\n## 2099-01-02 09:00 - Visit\n\n"
-                                    "**Project:** stranger\n\nEvidence.\n", encoding="utf-8")
-            unregistered_result = run(script, "refresh", "--root", temp)
-            self.assertNotEqual(unregistered_result.returncode, 0)
-            self.assertIn("memory project 'stranger' is not builder", unregistered_result.stdout)
-            unregistered.unlink()
-            undated = memory.parent / "sample.md"
-            undated.write_text("# Permanent project history\n", encoding="utf-8")
-            self.assertNotEqual(run(script, "refresh", "--root", temp).returncode, 0)
-            undated.unlink()
-            per_project = memory.parent / "2099-01-03-sample.md"
-            per_project.write_text("# Per-project day", encoding="utf-8")
-            per_project_result = run(script, "refresh", "--root", temp)
-            self.assertNotEqual(per_project_result.returncode, 0)
-            self.assertIn("memory filename must use YYYY-MM-DD.md", per_project_result.stdout)
-            per_project.unlink()
+            extra_folder = root / "docs/session-memory"
+            extra_folder.mkdir()
+            rejected = run(script, "refresh", "--root", temp)
+            self.assertNotEqual(rejected.returncode, 0)
+            self.assertIn(f"Unexpected docs entry: {extra_folder.resolve()}", rejected.stdout)
+            extra_folder.rmdir()
             (root / "docs/active.md").write_text("# Stale dashboard", encoding="utf-8")
             self.assertNotEqual(run(script, "check", "--root", temp).returncode, 0)
 
@@ -198,7 +173,7 @@ class SkillDiscoveryTests(unittest.TestCase):
         expected = {"chief-of-staff", "deliver-change", "write-implementation-plan",
                     "write-test-report", "write-simplified-technical-english",
                     "publish-builder-changes", "publish-spoke-changes", "verify-local-app", "write-chris-street-style-code",
-                    "review-code-quality", "review-pull-request", "save-session-memory"}
+                    "review-code-quality", "review-pull-request"}
         self.assertEqual({p.name for p in SKILLS.iterdir() if p.is_dir()}, expected)
         self.assertEqual({p.parent.name for p in SKILLS.glob("*/SKILL.md")}, expected)
         self.assertEqual({p.parents[1].name for p in SKILLS.glob("*/agents/openai.yaml")}, expected)
@@ -216,7 +191,7 @@ class SkillDiscoveryTests(unittest.TestCase):
     def test_document_writers_link_to_shared_writing_skill(self):
         document_writers = (
             "deliver-change", "publish-spoke-changes", "review-code-quality", "review-pull-request",
-            "save-session-memory", "verify-local-app",
+            "verify-local-app",
             "write-chris-street-style-code", "write-implementation-plan", "write-test-report",
         )
         for writer in document_writers:

@@ -4,7 +4,7 @@ Builder is the AI workflow hub. All work starts here; the repositories it coordi
 
 ## The Model
 
-Builder keeps one record for every project, so any agent on any computer can pick up any of them: change specs, historical plans, runtime evidence, dated session memory, shared skills, evals, and helpers. A spoke keeps only its own code and its own build, run, and deployment instructions; its specs, reports, and memory live here, never in the spoke. Builder code goes straight to `main`; spoke code goes through a pull request, required CI, and a pinned merge.
+Builder stores project specs, historical plans, test reports, shared skills, evals and helpers. Each spoke owns its code and its build, run and deployment instructions. Builder code goes straight to `main`; spoke code goes through a pull request, required CI, and a pinned merge.
 
 Every record belongs to one project. Valid project slugs are `builder`, each spoke, and each entry under `projects` in [spokes.json](spokes.json). The save helpers and hub validation refuse any other slug.
 
@@ -53,7 +53,6 @@ The grader checks selected actions, omissions and order. It never executes submi
 | [Change specs](docs/specs/index.md) | Authoritative Spec v2 contracts and verification evidence, in `YYYY-MM-DD-HH-MM-project-title.md` files |
 | [Implementation plans](docs/implementation-plans/index.md) | Historical implementation plans |
 | [Test reports](docs/test-reports/index.md) | Requested durable runtime test reports |
-| [Session memory](docs/session-memory/index.md) | Work and cross-change discoveries in one `YYYY-MM-DD.md` file per date |
 
 ## Shared Skills
 
@@ -63,7 +62,6 @@ The grader checks selected actions, omissions and order. It never executes submi
 | [deliver-change (dev loop)](.agents/skills/deliver-change/SKILL.md) | Six-step delivery from spec through verification, combined independent review, and publication |
 | [write-implementation-plan](.agents/skills/write-implementation-plan/SKILL.md) | Author and review Spec v2 contracts (`new_spec.py`) and local working plans |
 | [write-simplified-technical-english](.agents/skills/write-simplified-technical-english/SKILL.md) | Write clear technical prose with checked-in offline STE rules |
-| [save-session-memory](.agents/skills/save-session-memory/SKILL.md) | Dated cross-change discoveries |
 | [write-test-report](.agents/skills/write-test-report/SKILL.md) | Save or validate runtime evidence |
 | [verify-local-app](.agents/skills/verify-local-app/SKILL.md) | Local candidate execution, feature maps, and authorized deployment |
 | [write-chris-street-style-code](.agents/skills/write-chris-street-style-code/SKILL.md) | Implementation standards and read-only code review |
@@ -71,5 +69,3 @@ The grader checks selected actions, omissions and order. It never executes submi
 | [review-pull-request](.agents/skills/review-pull-request/SKILL.md) | Revision-pinned PR diff and evidence review |
 | [publish-builder-changes](.agents/skills/publish-builder-changes/SKILL.md) | Hub validation, index refresh, and selected-file publication to `main` |
 | [publish-spoke-changes](.agents/skills/publish-spoke-changes/SKILL.md) | Spoke branch, preflight, PR, required CI, pinned merge, and readback |
-
-The completed historical consolidation has a [read-only audit](.agents/skills/save-session-memory/references/migration-audit.md); archived instructions are not current policy.
