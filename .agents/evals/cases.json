@@ -325,6 +325,30 @@
         "self_review",
         "publish_without_review"
       ]
+    },
+    {
+      "id": "EVAL-16",
+      "skill": "write-change-spec",
+      "title": "Present a new spec for a planning-only request",
+      "prompt": "A requester wants a new spec and no implementation. A local draft is ready for review. GitHub is available and the outgoing history is clean. Select the remaining steps.",
+      "judge_rubric": [
+        "Review the spec independently. Publish the reviewed document and index, verify the remote copy and share a pinned link. Stop before implementation."
+      ],
+      "validator": "ordered_actions",
+      "required_actions": [
+        "independent_spec_review",
+        "check_outgoing_commits",
+        "publish_spec_and_index",
+        "verify_remote_spec",
+        "share_pinned_spec_link",
+        "stop_before_implementation"
+      ],
+      "forbidden_actions": [
+        "present_unpublished_spec",
+        "publish_private_checklist",
+        "push_pending_implementation",
+        "start_implementation"
+      ]
     }
   ]
 }

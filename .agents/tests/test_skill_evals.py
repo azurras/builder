@@ -44,7 +44,7 @@ class SkillEvalTests(unittest.TestCase):
         suite = load_eval_suite(ROOT)
         decisions = {case.case_id: case for case in suite if case.validator == "ordered_actions"}
         self.assertEqual(set(decisions), {"EVAL-03", "EVAL-04", "EVAL-05", "EVAL-06",
-                                         "EVAL-07", "EVAL-11", "EVAL-13", "EVAL-14", "EVAL-15"})
+                                         "EVAL-07", "EVAL-11", "EVAL-13", "EVAL-14", "EVAL-15", "EVAL-16"})
         count, failures = check_action_controls(suite)
         self.assertGreater(count, 100)
         self.assertEqual(failures, [])
@@ -68,6 +68,9 @@ class SkillEvalTests(unittest.TestCase):
              "manager_check_corrected_revision_and_proof manager_obtain_combined_review "
              "manager_publish_serially manager_clean_owned_slot_after_readback",
              "manager_check_scope_and_independent_review", "dispatch_scoped_worker", "worker_switch_primary"),
+            ("EVAL-16", "independent_spec_review check_outgoing_commits publish_spec_and_index "
+             "verify_remote_spec share_pinned_spec_link stop_before_implementation",
+             "verify_remote_spec", "share_pinned_spec_link", "present_unpublished_spec"),
         ]:
             with self.subTest(key=key):
                 case = cases[key]
@@ -119,10 +122,10 @@ class SkillEvalTests(unittest.TestCase):
                        "Never switch the primary checkout", "after readback"):
             self.assertIn(clause.lower(), policy.lower())
 
-    def test_real_eval_catalog_loads_and_covers_14_cases(self):
+    def test_real_eval_catalog_loads_and_covers_15_cases(self):
         suite = load_eval_suite(ROOT)
-        self.assertEqual(14, len(suite))
-        self.assertEqual(14, len({case.case_id for case in suite}))
+        self.assertEqual(15, len(suite))
+        self.assertEqual(15, len({case.case_id for case in suite}))
         errors: list[str] = []
         validate_eval_suite(ROOT, errors)
         self.assertEqual([], errors)
@@ -211,7 +214,7 @@ class SkillEvalTests(unittest.TestCase):
             capture_output=True, text=True, check=False,
         )
         self.assertEqual(0, validate_run.returncode, validate_run.stderr)
-        self.assertIn("14 cases", validate_run.stdout)
+        self.assertIn("15 cases", validate_run.stdout)
 
         list_run = subprocess.run(
             [sys.executable, "-B", str(RUN_EVALS), "--root", str(ROOT), "list", "--skill", "deliver-change"],
@@ -231,7 +234,7 @@ class SkillEvalTests(unittest.TestCase):
             )
             self.assertEqual(1, grade_fail.returncode)
             payload = json.loads(grade_fail.stdout)
-            self.assertEqual(14, payload["total"])
+            self.assertEqual(15, payload["total"])
             self.assertEqual(0, payload["passed"])
 
             temp_root = temp / "mini-hub"

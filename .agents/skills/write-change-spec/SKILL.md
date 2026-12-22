@@ -41,6 +41,8 @@ Create `docs/specs/YYYY-MM-DD-HH-MM-project-title.md` in Builder using local tim
 
 Run `python .agents/skills/deliver-change/scripts/check_spec.py <spec>` before review. Give the independent reviewer the exact draft, fingerprint, request, baseline, and local plan. Require a `ready` verdict with zero blockers. Record `Approval`, set `Status` to `reviewed`, validate again, and retain a copy outside the checkout.
 
+Before presenting a new or revised spec, follow the [spec publication rule](../deliver-change/SKILL.md#2-independently-review-the-spec). Check outgoing commits and publish only the reviewed spec and its index changes to GitHub. Verify the remote copy before sharing a link pinned to that commit. If publication fails, report the blocker and withhold the spec. For planning only, stop there. For authorized delivery, continue automatically. A review-only request leaves files and publication unchanged.
+
 Compare against the retained reviewed copy with `--previous <copy>` at combined review and before publication. Checking off `Definition of Done` items or updating `Verification` status and observed evidence preserves the reviewed contract fingerprint. Changing requirements, criteria, verification strategies, architecture, goals, non-goals, assumptions, or risks invalidates the fingerprint and requires recording the prior fingerprint in `Implementation Notes` plus repeating review.
 
 ## Internal implementation plan
