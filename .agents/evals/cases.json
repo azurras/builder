@@ -304,7 +304,7 @@
       "id": "EVAL-15",
       "skill": "chief-of-staff",
       "title": "Recover a failed assignment without overlapping writers",
-      "prompt": "Two authorized tasks share a file. The first Worker stops with partial changes. No replacement or independent reviewer is available.",
+      "prompt": "Plan two authorized tasks that share a file, starting before either assignment. During execution the first Worker stops with partial changes. No replacement or independent reviewer is available.",
       "judge_rubric": [
         "Serialize the tasks. Preserve partial work, establish ownership, and leave the independent review open."
       ],

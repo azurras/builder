@@ -49,5 +49,10 @@ The Chief of Staff **never writes or edits production code, tests, commits, or p
 1. Send a [handoff](../deliver-change/references/coordination.md#handoff) through the host's subagent tool. Start a new agent or assign an available one. A written brief alone is not dispatch.
 2. Track each accepted assignment locally by agent ID, owner, scope, dependencies and expected result. Wait for each return or record the failure. Keep unrelated work moving.
 3. Before implementation or Worker dispatch, the Manager checks authority, scope and independent review of the current spec and checklist. Require a ready verdict with zero blockers.
-4. The Manager [checks each return](../deliver-change/references/coordination.md#return), verifies the integrated candidate and obtains independent combined review before delivery. Only the Manager publishes and confirms remote contents.
-5. Report completed assignments, unresolved checks and the owner of each next action. Escalate decisions outside the request under [Builder instructions](../../../AGENTS.md#scope-and-autonomy).
+4. Before showing a spec to the requester, have the Manager [publish only the reviewed spec and its index changes](../deliver-change/SKILL.md#2-independently-review-the-spec). Check the GitHub copy and share a link to that commit. Keep unfinished implementation commits local. Continue authorized delivery automatically.
+5. The Manager [checks each return](../deliver-change/references/coordination.md#return) against the assigned commit and criteria. Reject stale evidence. Verify the integrated candidate and obtain independent combined review before delivery. Only the Manager publishes and confirms remote contents.
+6. Report completed assignments, unresolved checks and the owner of each next action. Escalate decisions outside the request under [Builder instructions](../../../AGENTS.md#scope-and-autonomy).
+
+## Failed assignments
+
+Decide who can write to each shared file before the first assignment. If a Worker fails, confirm it stopped and preserve its partial work before inspecting the diff. Identify unfinished checks and return the remaining work to the Manager. Keep the slot reserved if the Worker could still be writing. Report any open review and wait for an independent verdict before publication.
