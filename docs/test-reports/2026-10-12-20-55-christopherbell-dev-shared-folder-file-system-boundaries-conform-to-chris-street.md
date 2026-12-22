@@ -1,7 +1,7 @@
 # Shared folder file system boundaries conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-12-19-17-christopherbell-dev-shared-folder-file-system-boundaries-conform-to-chris-street.md): mutations, search, download, chunked upload through private staging, and recycle, restore and purge exercise every file system boundary.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-12-19-17-christopherbell-dev-shared-folder-file-system-boundaries-conform-to-chris-street.md): mutations, search, download, chunked upload through private staging, and recycle, restore and purge exercise every file system boundary.
 
 ## Branch
 `claude/style-shared-fs-20261012` at candidate `218f0e1`

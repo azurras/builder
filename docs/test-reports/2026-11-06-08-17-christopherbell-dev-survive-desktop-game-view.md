@@ -1,7 +1,7 @@
 # Survive desktop game view: Test Report
 
 ## Story/Issue
-Remove the site framing from active desktop play as part of the [desktop art and animation review](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
+Remove the site framing from active desktop play as part of the [desktop art and animation review](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
 
 ## Branch
 `codex/survive-desktop-game-view` at `db8c996964deb1bd5c44f584942d552d7d605500`.

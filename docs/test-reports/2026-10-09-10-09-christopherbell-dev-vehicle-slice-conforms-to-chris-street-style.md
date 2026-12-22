@@ -1,7 +1,7 @@
 # Vehicle slice conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 12 of the style migration ([plan](../implementation-plans/2026-10-09-10-04-christopherbell-dev-vehicle-slice-conforms-to-chris-street-style.md)): admin protection, single VIN decode and batch VIN decode behave as before, with the same published batch codes and messages
+Slice 12 of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-10-04-christopherbell-dev-vehicle-slice-conforms-to-chris-street-style.md)): admin protection, single VIN decode and batch VIN decode behave as before, with the same published batch codes and messages
 
 ## Branch
 `claude/style-vehicle-20261009` at candidate `aba533f`

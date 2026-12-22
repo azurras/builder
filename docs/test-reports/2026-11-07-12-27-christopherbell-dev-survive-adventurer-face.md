@@ -1,7 +1,7 @@
 # Survive adventurer face verification
 
 ## Story/Issue
-Improve facial readability for ART-01 in the [living parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md). [Child plan](../implementation-plans/2026-11-07-12-23-christopherbell-dev-survive-adventurer-face.md).
+Improve facial readability for ART-01 in the [living parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md). [Child plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-07-12-23-christopherbell-dev-survive-adventurer-face.md).
 
 ## Branch
 `codex/survive-adventurer-face` at `4ef4f6e50e1d1e75de7db7845cf39835c20960ba`, including main `bf51abaf`.

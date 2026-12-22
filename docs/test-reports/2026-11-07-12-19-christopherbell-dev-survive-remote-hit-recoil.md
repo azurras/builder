@@ -1,7 +1,7 @@
 # Survive remote hit recoil: Test Report
 
 ## Story/Issue
-Show nearby adventurers reacting to confirmed combat damage under ART-03 in the [parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md). [Implementation plan](../implementation-plans/2026-11-06-22-27-christopherbell-dev-survive-remote-hit-recoil.md).
+Show nearby adventurers reacting to confirmed combat damage under ART-03 in the [parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md). [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-06-22-27-christopherbell-dev-survive-remote-hit-recoil.md).
 
 ## Branch
 Current candidate on codex/survive-recoil-finish for PR #1597: 54dffa414da4da6aa137cf0a6d1673b3e29ce539.

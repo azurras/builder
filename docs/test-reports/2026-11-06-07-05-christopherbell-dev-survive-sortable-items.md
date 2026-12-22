@@ -1,7 +1,7 @@
 # Survive sortable Items: Test Report
 
 ## Story/Issue
-Verify the item selection and use flow in the [inventory and equipment plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#inventory-and-equipment-parity).
+Verify the item selection and use flow in the [inventory and equipment plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#inventory-and-equipment-parity).
 
 ## Branch
 `codex/survive-sortable-items` at `578ed55ae3e736ff7f7ebd996677a38431157856`.

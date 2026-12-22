@@ -1,7 +1,7 @@
 # Narrow Restaurant Import Month Parsing Failure: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit. [Implementation plan](../implementation-plans/2026-10-05-01-09-christopherbell-dev-narrow-restaurant-import-month-parsing-failure.md).
+User-requested Chris Street Style codebase audit. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-01-09-christopherbell-dev-narrow-restaurant-import-month-parsing-failure.md).
 
 ## Branch
 `codex/restaurant-import-month-parse-20261005` at `137bcec`

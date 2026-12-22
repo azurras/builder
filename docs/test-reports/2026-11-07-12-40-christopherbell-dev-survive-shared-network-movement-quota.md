@@ -1,7 +1,7 @@
 # Survive shared-network movement quota verification
 
 ## Story/Issue
-Measure PERF-01 at the browser's two-pulse-per-second cadence and isolate movement from the command quota. [Living plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md) · [Child plan](../implementation-plans/2026-11-07-12-34-christopherbell-dev-survive-movement-rate-limit.md)
+Measure PERF-01 at the browser's two-pulse-per-second cadence and isolate movement from the command quota. [Living plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md) · [Child plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-07-12-34-christopherbell-dev-survive-movement-rate-limit.md)
 
 ## Branch
 Local experiment `codex/survive-movement-rate-limit` at `e0dbaed5db9a5f1382c4cb3daf8b8237723ed20a` from `bf51abafd2514a099ce35ebfebd7f24dac378c62`.

@@ -1,7 +1,7 @@
 # Survive remote combat stance: Test Report
 
 ## Story/Issue
-Show another survivor's combat state on their model in the [desktop parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
+Show another survivor's combat state on their model in the [desktop parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
 
 ## Branch
 `codex/survive-remote-combat-stance` at `b3362b392869749f3d24eee975cc6a1a552fcf2b`.

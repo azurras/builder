@@ -6,7 +6,7 @@ complete
 
 ## Story/Issue
 
-First website path toward eventual income: planned Software Project Handoff Kit and useful free delivery-inventory sample. Payment processing explicitly deferred. [Implementation plan](../implementation-plans/2026-10-03-christopherbell-dev-handoff-kit-income-funnel.md).
+First website path toward eventual income: planned Software Project Handoff Kit and useful free delivery-inventory sample. Payment processing explicitly deferred. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-03-christopherbell-dev-handoff-kit-income-funnel.md).
 
 ## Branch
 

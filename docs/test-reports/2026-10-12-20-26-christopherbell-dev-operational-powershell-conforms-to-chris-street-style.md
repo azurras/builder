@@ -1,7 +1,7 @@
 # Operational PowerShell conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-12-20-13-christopherbell-dev-operational-powershell-conforms-to-chris-street-style.md): the strict-mode production command entry point passes its Pester suite and answers read-only commands exactly as main.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-12-20-13-christopherbell-dev-operational-powershell-conforms-to-chris-street-style.md): the strict-mode production command entry point passes its Pester suite and answers read-only commands exactly as main.
 
 ## Branch
 `claude/style-ops-20261012` at candidate `73d0fbb`

@@ -1,7 +1,7 @@
 # Shared folder upload conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-12-19-17-christopherbell-dev-shared-folder-upload-conforms-to-chris-street-style.md): chunked uploads append, retry idempotently, verify digests, finalize, conflict, cancel and refuse readers.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-12-19-17-christopherbell-dev-shared-folder-upload-conforms-to-chris-street-style.md): chunked uploads append, retry idempotently, verify digests, finalize, conflict, cancel and refuse readers.
 
 ## Branch
 `claude/style-shared-upload-20261012` at candidate `5f1d1c8`

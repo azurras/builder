@@ -1,7 +1,7 @@
 # Survive Main weapon slot: Test Report
 
 ## Story/Issue
-Verify the first [inventory and equipment parity slice](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#inventory-and-equipment-parity).
+Verify the first [inventory and equipment parity slice](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#inventory-and-equipment-parity).
 
 ## Branch
 `codex/survive-main-equipment` at `616b11b76d02b60d90f01fb4604a3d20b0f54466`.

@@ -1,7 +1,7 @@
 # Whats for Lunch importing and configuration conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 17b of the style migration ([plan](../implementation-plans/2026-10-09-11-38-christopherbell-dev-whats-for-lunch-importing-and-configuration-conform-to-chris.md)): import endpoints, public freshness and startup scheduling behave as before
+Slice 17b of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-11-38-christopherbell-dev-whats-for-lunch-importing-and-configuration-conform-to-chris.md)): import endpoints, public freshness and startup scheduling behave as before
 
 ## Branch
 ``claude/style-lunch-import-20261009` at candidate `530ec574`` at candidate `530ec57`

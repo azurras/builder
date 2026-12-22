@@ -1,7 +1,7 @@
 # Back Office JavaScript slice conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 15b of the style migration ([plan](../implementation-plans/2026-10-09-11-10-christopherbell-dev-back-office-javascript-slice-conforms-to-chris-street-style.md)): the Back Office page and its modules are served and the page script loads and gates as before
+Slice 15b of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-11-10-christopherbell-dev-back-office-javascript-slice-conforms-to-chris-street-style.md)): the Back Office page and its modules are served and the page script loads and gates as before
 
 ## Branch
 `claude/style-back-office-20261009` at candidate `0332f5c`

@@ -7,7 +7,7 @@
 ## Story/Issue
 
 
-User request: update the christopherbell.dev CI workflow so it runs only on Windows. [Implementation plan](../implementation-plans/2026-10-04-23-31-christopherbell-dev-windows-only-ci.md).
+User request: update the christopherbell.dev CI workflow so it runs only on Windows. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-04-23-31-christopherbell-dev-windows-only-ci.md).
 
 
 

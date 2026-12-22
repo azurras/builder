@@ -1,7 +1,7 @@
 # Preserve Mongo Probe Failure Causes: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit. [Implementation plan](../implementation-plans/2026-10-05-00-34-christopherbell-dev-preserve-mongo-probe-failure-causes.md).
+User-requested Chris Street Style codebase audit. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-00-34-christopherbell-dev-preserve-mongo-probe-failure-causes.md).
 
 ## Branch
 `codex/precise-mongo-probe-failures-20261005` at `0fb75ef`

@@ -1,7 +1,7 @@
 # Shared folder access models maintenance and radio conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 19a of the style migration ([plan](../implementation-plans/2026-10-09-16-36-christopherbell-dev-shared-folder-access-models-maintenance-and-radio-conform-to.md)): access checks, maintenance passes and the radio station behave as before
+Slice 19a of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-16-36-christopherbell-dev-shared-folder-access-models-maintenance-and-radio-conform-to.md)): access checks, maintenance passes and the radio station behave as before
 
 ## Branch
 ``claude/style-shared-small-20261009` at candidate `fad01421`` at candidate `fad0142`

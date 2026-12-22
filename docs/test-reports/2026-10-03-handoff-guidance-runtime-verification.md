@@ -6,7 +6,7 @@ complete
 
 ## Story/Issue
 
-Original public software-handoff guidance for the planned digital kit, toward eventual website income with payment processing deferred. No source issue. [Plan](../implementation-plans/2026-10-03-christopherbell-dev-handoff-guidance.md).
+Original public software-handoff guidance for the planned digital kit, toward eventual website income with payment processing deferred. No source issue. [Plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-03-christopherbell-dev-handoff-guidance.md).
 
 ## Branch
 

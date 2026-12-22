@@ -1,7 +1,8 @@
 # Register the Production Watch Workflow: Test Report
 
 ## Story/Issue
-GitHub never registered `production-watch.yml`: `gh workflow run production-watch.yml` returned HTTP 404 and `/actions/workflows` omitted it, because the push event for `06c3718`, which added it, was dropped. Logged in the [follow-up plan](../implementation-plans/2026-10-05-10-11-christopherbell-dev-recover-missed-ci-runs-and-clarify-token-install-failures.md).
+GitHub never registered `production-watch.yml`: `gh workflow run production-watch.yml` returned HTTP 404 and `/actions/workflows` omitted it, because the push event for `06c3718`, which added it, was dropped. Logged in the [follow-up plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-10-11-christopherbell-dev-recover-missed-ci-runs-and-clarify-token-install-failures.md).
+
 
 ## Branch
 `claude/register-production-watch-20261005` at `e0728a8`

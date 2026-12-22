@@ -2,7 +2,7 @@
 
 ## Story/Issue
 
-Verify the party-formation step in the [FFXI starting-zone plan](../implementation-plans/2026-11-05-13-15-christopherbell-dev-build-an-ffxi-inspired-starting-zone-in-survive.md).
+Verify the party-formation step in the [FFXI starting-zone plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-13-15-christopherbell-dev-build-an-ffxi-inspired-starting-zone-in-survive.md).
 
 ## Branch
 

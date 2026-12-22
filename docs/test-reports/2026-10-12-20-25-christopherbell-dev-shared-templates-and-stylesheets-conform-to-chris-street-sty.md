@@ -1,7 +1,7 @@
 # Shared templates and stylesheets conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-12-20-06-christopherbell-dev-shared-templates-and-stylesheets-conform-to-chris-street-sty.md): The Bell pages match production apart from the moved heading style, and the stylesheet is served as committed.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-12-20-06-christopherbell-dev-shared-templates-and-stylesheets-conform-to-chris-street-sty.md): The Bell pages match production apart from the moved heading style, and the stylesheet is served as committed.
 
 ## Branch
 `claude/style-templates-20261012` at candidate `09ed774`

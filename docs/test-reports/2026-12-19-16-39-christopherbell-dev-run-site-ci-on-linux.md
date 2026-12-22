@@ -1,7 +1,7 @@
 # Run site CI on Linux: Test Report
 
 ## Story/Issue
-Verify the [Linux CI migration](../implementation-plans/2026-12-19-16-31-christopherbell-dev-run-site-ci-on-linux.md).
+Verify the [Linux CI migration](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-19-16-31-christopherbell-dev-run-site-ci-on-linux.md).
 
 ## Branch
 `codex/linux-site-ci-20261219` at candidate `ac80dfd`

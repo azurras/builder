@@ -1,7 +1,7 @@
 # Bound Shared Folder Media Process Cleanup: Test Report
 
 ## Story/Issue
-Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is excluded. See [the dedicated implementation plan](../implementation-plans/2026-10-05-02-28-christopherbell-dev-bound-shared-folder-media-process-cleanup.md).
+Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is excluded. See [the dedicated implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-02-28-christopherbell-dev-bound-shared-folder-media-process-cleanup.md).
 
 ## Branch
 `codex/bound-shared-folder-process-cleanup-20261005` at `e840c6dd`

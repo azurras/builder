@@ -1,7 +1,7 @@
 # Harden CI/CD Robustness and Observability: Test Report
 
 ## Story/Issue
-User request on 2026-10-05 to fix all ten CI/CD robustness and observability findings for christopherbell.dev. [Implementation plan](../implementation-plans/2026-10-05-08-52-christopherbell-dev-harden-ci-cd-robustness-and-observability.md).
+User request on 2026-10-05 to fix all ten CI/CD robustness and observability findings for christopherbell.dev. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-08-52-christopherbell-dev-harden-ci-cd-robustness-and-observability.md).
 
 ## Branch
 `claude/cicd-hardening-20261005` at `b5f7f5c`

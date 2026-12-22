@@ -8,7 +8,7 @@ Assign the review to a separate agent or an authorized person who did not write,
 
 | Review | What to send |
 |---|---|
-| Spec | Request, baseline, local spec path and fingerprint, working checklist and [review criteria](../../write-implementation-plan/SKILL.md#change-spec). |
+| Spec | Request, baseline, local spec path and fingerprint, working checklist and [review criteria](../../write-change-spec/SKILL.md#change-spec-spec-v2). |
 | Implementation and evidence | Original reviewed spec, base and candidate commits, complete diff including any pending files, native results and local report when applicable. Include the proof for every AC and the reason for any runtime exclusion. |
 
 The combined reviewer must be independent of implementation and verification. Compare the code and actual evidence with the same spec and revision. Check negative paths, logs, side effects, browser behavior when applicable and the depth of the Break It pass. For native-only changes inspect the actual checks and results.
@@ -34,7 +34,7 @@ Send the handoff in a message to the recipient. Use these labels.
 - Dependencies: <work that must finish first>
 - Acceptance checks: <spec criterion IDs and the evidence each requires>
 - Spec: <link to the reviewed spec>
-- Before-Edit Brief: <plan task numbers to reuse>
+- Before-Edit Brief: <local checklist items to reuse>
 - Return: <commits or PR, verification results, report link, blockers and actionable warnings>
 ```
 

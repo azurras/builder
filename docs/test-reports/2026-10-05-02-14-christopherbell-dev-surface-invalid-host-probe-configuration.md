@@ -1,7 +1,7 @@
 # Surface Invalid Host Probe Configuration: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit with separate evidence for each correction; draft PR #1477 is excluded. [Implementation plan](../implementation-plans/2026-10-05-02-01-christopherbell-dev-surface-invalid-host-probe-configuration.md).
+User-requested Chris Street Style codebase audit with separate evidence for each correction; draft PR #1477 is excluded. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-02-01-christopherbell-dev-surface-invalid-host-probe-configuration.md).
 
 ## Branch
 `codex/narrow-host-probe-failures-20261005` at `f3854fbd`

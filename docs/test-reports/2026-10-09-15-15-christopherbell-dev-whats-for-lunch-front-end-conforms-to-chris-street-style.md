@@ -1,7 +1,7 @@
 # Whats for Lunch front end conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 17g of the style migration ([plan](../implementation-plans/2026-10-09-15-07-christopherbell-dev-whats-for-lunch-front-end-conforms-to-chris-street-style.md)): the picks, list and restaurant pages render and respond to clicks as before
+Slice 17g of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-15-07-christopherbell-dev-whats-for-lunch-front-end-conforms-to-chris-street-style.md)): the picks, list and restaurant pages render and respond to clicks as before
 
 ## Branch
 ``claude/style-lunch-js-20261009` at candidate `89bed8e2`` at candidate `89bed8e`

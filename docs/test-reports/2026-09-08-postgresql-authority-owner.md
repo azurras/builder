@@ -4,7 +4,7 @@
 complete
 
 ## Story/Issue
-Approved PostgreSQL cutover recovery; [targeted plan](../implementation-plans/2026-09-08-postgresql-authority-owner.md). This report verifies the ownership fix, not completed cutover.
+Approved PostgreSQL cutover recovery; [targeted plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-09-08-postgresql-authority-owner.md). This report verifies the ownership fix, not completed cutover.
 
 ## Branch
 `codex/fix-postgresql-authority-owner`, main baseline `39867e9e1f1da44373fda19f82cfb41da08d5129` plus one-line owner-policy correction and runbook clarification.

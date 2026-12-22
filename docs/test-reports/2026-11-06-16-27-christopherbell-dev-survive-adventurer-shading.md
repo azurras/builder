@@ -1,7 +1,7 @@
 # Survive adventurer shading: Test Report
 
 ## Story/Issue
-Reduce flat triangle shading on the adventurer as part of the [desktop parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
+Reduce flat triangle shading on the adventurer as part of the [desktop parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
 
 ## Branch
 `codex/survive-adventurer-shading` at `c7721fbc26276798d5eaaf70111390aca5feaeda`.

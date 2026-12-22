@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / ".agents/lib"))
 
 from change_spec import spec_metadata, validate_spec
 
-NEW_SPEC = ROOT / ".agents/skills/write-implementation-plan/scripts/new_spec.py"
+NEW_SPEC = ROOT / ".agents/skills/write-change-spec/scripts/new_spec.py"
 CHECK_ALL = ROOT / ".agents/check_all.py"
 
 

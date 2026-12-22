@@ -8,7 +8,7 @@ Candidate, reviewed PR/full platform CI, merge, supported deployment and public 
 
 ## Story/Issue
 
-User2026-10-04 request: remove software handoff material from the site. [Plan](../implementation-plans/2026-10-04-remove-software-handoff-offer-from-site.md). Separate local product archive/historical records outside removal scope.
+User2026-10-04 request: remove software handoff material from the site. [Plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-04-remove-software-handoff-offer-from-site.md). Separate local product archive/historical records outside removal scope.
 
 ## Branch
 

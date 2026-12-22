@@ -1,6 +1,0 @@
-interface:
-  display_name: "Write Implementation Plan"
-  short_description: "Write a durable spec and a local working plan"
-  default_prompt: "Use $write-implementation-plan to draft or review the authoritative change spec and maintain an adaptive local implementation plan."
-policy:
-  allow_implicit_invocation: true

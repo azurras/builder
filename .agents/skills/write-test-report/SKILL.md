@@ -50,4 +50,4 @@ python .agents/skills/write-test-report/scripts/record_run.py render --evidence 
 
 Render to .git/builder-evidence/<report>.md. Use --spec for every delivery report to bind the reviewed fingerprint and all AC IDs. Inspect and sanitize the report. Preserve its Spec line in Evidence. Add actual observations to the spec `Verification` table and set `Revision` in the spec header. Validate with `python .agents/skills/write-test-report/scripts/validate_test_report.py --spec <spec> <report>`. A matching numbered PASS row and case must prove each AC. Cover native checks alongside runtime cases. Check actual behavior independently.
 
-For explicitly requested permanent reports use save_test_report.py with --body-file, the active project and a descriptive --title. Include the report in the final publication. Older --plan and --criteria-count checks remain for historical and standalone use only.
+For explicitly requested permanent reports use save_test_report.py with --body-file, the active project and a descriptive --title. Include the report in the final publication. Use --criteria-count only for standalone reports.

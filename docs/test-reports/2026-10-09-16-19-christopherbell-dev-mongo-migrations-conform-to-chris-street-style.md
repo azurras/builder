@@ -1,7 +1,7 @@
 # Mongo migrations conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 18f of the style migration ([plan](../implementation-plans/2026-10-09-16-11-christopherbell-dev-mongo-migrations-conform-to-chris-street-style.md)): the migration runner, durable records, cutover ledger and every migration's effect are unchanged
+Slice 18f of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-16-11-christopherbell-dev-mongo-migrations-conform-to-chris-street-style.md)): the migration runner, durable records, cutover ledger and every migration's effect are unchanged
 
 ## Branch
 ``claude/style-mongo-migration-20261009` at candidate `6b0da31a`` at candidate `6b0da31`

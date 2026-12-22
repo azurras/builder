@@ -1,7 +1,7 @@
 # Shared folder service conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-12-19-17-christopherbell-dev-shared-folder-service-conforms-to-chris-street-style.md): folder mutations, catalog search cursors and downloads through the API.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-12-19-17-christopherbell-dev-shared-folder-service-conforms-to-chris-street-style.md): folder mutations, catalog search cursors and downloads through the API.
 
 ## Branch
 `claude/style-shared-service-20261012` at candidate `52c7473`

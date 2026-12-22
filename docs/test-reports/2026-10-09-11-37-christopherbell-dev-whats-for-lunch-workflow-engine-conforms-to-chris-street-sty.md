@@ -1,7 +1,7 @@
 # Whats for Lunch workflow engine conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 17a of the style migration ([plan](../implementation-plans/2026-10-09-11-31-christopherbell-dev-whats-for-lunch-workflow-engine-conforms-to-chris-street-sty.md)): the workflow beans start with the application Clock and What's for Lunch serves as before
+Slice 17a of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-11-31-christopherbell-dev-whats-for-lunch-workflow-engine-conforms-to-chris-street-sty.md)): the workflow beans start with the application Clock and What's for Lunch serves as before
 
 ## Branch
 ``claude/style-lunch-workflow-20261009` at candidate `26f4e20d`` at candidate `26f4e20`

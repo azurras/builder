@@ -1,7 +1,7 @@
 # Preserve Downstream Security Filter Failures: Test Report
 
 ## Story/Issue
-Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is explicitly excluded. See [the focused implementation plan](../implementation-plans/2026-10-05-03-12-christopherbell-dev-preserve-downstream-security-filter-failures.md).
+Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is explicitly excluded. See [the focused implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-03-12-christopherbell-dev-preserve-downstream-security-filter-failures.md).
 
 ## Branch
 `codex/preserve-downstream-filter-failures-20261005` at `9820b394`

@@ -12,7 +12,7 @@ from change_spec import report_errors
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / ".agents/skills/write-test-report/scripts/record_run.py"
 sys.path.insert(0, str(ROOT / ".agents/lib"))
-from artifact_quality import validate_report_covers_plan, validate_test_report_text  # noqa: E402
+from artifact_quality import validate_case_coverage, validate_test_report_text  # noqa: E402
 
 
 class HealthHandler(BaseHTTPRequestHandler):
@@ -116,7 +116,7 @@ class RecordRunTests(unittest.TestCase):
         self.evidence.write_text("", encoding="utf-8")
         self.assertEqual(self.render().returncode, 2)
 
-    def test_ac_tags_render_into_report_and_satisfy_plan_coverage(self):
+    def test_ac_tags_render_into_report_and_satisfy_case_coverage(self):
         http_result = self.record("http", "--evidence", str(self.evidence), "--case", "Health is UP",
                                   "--ac", "ac-1", "--ac", "AC-1", "--url", f"{self.base_url}/health",
                                   "--expect-text", '"UP"')
@@ -130,12 +130,19 @@ class RecordRunTests(unittest.TestCase):
         self.assertEqual(report.returncode, 0, report.stderr)
         self.assertIn("Health is UP [AC-1]", report.stdout)
         self.assertIn("**CLI prints version** [AC-2]", report.stdout)
-        plan = (
-            "# Sample\n\n## Requirements\n- AC-1: Health is UP.\n- AC-2: CLI prints version.\n\n"
-            "## Plan Format\ntask-contract-v3\n"
-        )
         self.assertEqual(validate_test_report_text(report.stdout), [])
-        self.assertEqual(validate_report_covers_plan(report.stdout, plan), [])
+        self.assertEqual(validate_case_coverage(report.stdout, ["AC-1", "AC-2"]), [])
+
+    def test_report_commands_reject_retired_plan_option(self):
+        invalid = self.render("--plan", "old.md")
+        validator = subprocess.run(
+            [sys.executable, "-B", str(SCRIPT.with_name("validate_test_report.py")), "--plan", "old.md"],
+            input="", capture_output=True, text=True, timeout=60,
+        )
+        for command in (invalid, validator):
+            self.assertEqual(command.returncode, 2)
+            self.assertIn("unrecognized arguments: --plan", command.stderr)
+            self.assertEqual(command.stdout, "")
 
     def test_scoped_render_requires_recorded_coverage(self):
         self.record("http", "--evidence", str(self.evidence), "--case", "Readiness", "--ac", "AC-1",

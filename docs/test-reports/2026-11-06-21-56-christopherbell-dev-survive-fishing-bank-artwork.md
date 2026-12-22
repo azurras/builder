@@ -1,7 +1,7 @@
 # Survive fishing bank artwork: Test Report
 
 ## Story/Issue
-Add shoreline structure around the fishing approach under ART-02 in the [living parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
+Add shoreline structure around the fishing approach under ART-02 in the [living parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
 
 ## Branch
 `codex/survive-fishing-bank-art` at `aa38c563cd39133cdf6ada799adcc08d24b49f5d`.

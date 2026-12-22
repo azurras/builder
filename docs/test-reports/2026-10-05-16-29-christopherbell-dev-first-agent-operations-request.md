@@ -1,7 +1,7 @@
 # First Agent Operations Request: Test Report
 
 ## Story/Issue
-End-to-end check (AC-9) of the [agent operations plan](../implementation-plans/2026-10-05-12-55-christopherbell-dev-let-agents-operate-production-without-administrator-rights.md): a `verify-startup` request merged to `main` should run once in production without a deploy.
+End-to-end check (AC-9) of the [agent operations plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-12-55-christopherbell-dev-let-agents-operate-production-without-administrator-rights.md): a `verify-startup` request merged to `main` should run once in production without a deploy.
 
 ## Branch
 `claude/first-ops-request-20261005` at `5b6aed1`

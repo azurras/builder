@@ -11,7 +11,7 @@ import sys
 from typing import NamedTuple
 
 
-# Plans and reports are named YYYY-MM-DD-HH-MM-slug.md; older records omit the HH-MM time.
+# Specs and reports are named YYYY-MM-DD-HH-MM-slug.md; older records omit the HH-MM time.
 DATED_FILE_RE = re.compile(
     r"^(?P<date>\d{4}-\d{2}-\d{2})(?:-(?P<time>(?:[01]\d|2[0-3])-[0-5]\d))?-(?P<slug>.+)\.md$")
 
@@ -101,7 +101,7 @@ def list_markdown(root: Path, directory: str) -> list[Path]:
 
 
 class DatedFile(NamedTuple):
-    """A plan or report filename; time is `HH:MM`, or None for an older name without one."""
+    """A spec or report filename; time is `HH:MM`, or None for an older name without one."""
 
     date: str
     time: str | None

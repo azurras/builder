@@ -1,7 +1,7 @@
 # Verified Linux releases: Test Report
 
 ## Story/Issue
-Verify [one-click Linux deployment](../implementation-plans/2026-12-18-13-20-christopherbell-dev-deploy-the-linux-website-from-a-verified-image.md).
+Verify [one-click Linux deployment](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-18-13-20-christopherbell-dev-deploy-the-linux-website-from-a-verified-image.md).
 
 ## Branch
 `codex/linux-release-20261218` at candidate `b484407`

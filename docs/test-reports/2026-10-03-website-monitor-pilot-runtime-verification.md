@@ -8,7 +8,7 @@ Candidate, healthy public demo, full CI, supported deployment and cleanup verifi
 
 ## Story/Issue
 
-User-approved recurring website monitoring/client-reporting free pilot. [Plan](../implementation-plans/2026-10-03-christopherbell-dev-site-monitor-pilot.md). Billing/email deferred; $29/month demand unvalidated.
+User-approved recurring website monitoring/client-reporting free pilot. [Plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-03-christopherbell-dev-site-monitor-pilot.md). Billing/email deferred; $29/month demand unvalidated.
 
 ## Branch
 

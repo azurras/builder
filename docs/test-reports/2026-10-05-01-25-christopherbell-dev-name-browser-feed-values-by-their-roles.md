@@ -1,7 +1,7 @@
 # Name Browser Feed Values by Their Roles: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit. [Implementation plan](../implementation-plans/2026-10-05-01-20-christopherbell-dev-name-browser-feed-values-by-their-roles.md).
+User-requested Chris Street Style codebase audit. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-01-20-christopherbell-dev-name-browser-feed-values-by-their-roles.md).
 
 ## Branch
 `codex/browser-feed-role-names-20261005` at `b25cf6c8`

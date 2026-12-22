@@ -21,7 +21,7 @@ Use [Write Simplified Technical English](../write-simplified-technical-english/S
 | Plan only | Review the spec and local plan. | Return the requested work and stop before implementation. |
 | Review a PR | Use [Review Pull Request](../review-pull-request/SKILL.md). | You return the review comments. Post them only when authorized. |
 | Review code quality | Use [Review Code Quality](../review-code-quality/SKILL.md). | You report findings for the requested code. |
-| Review other code or a plan | Use the review mode of `write-chris-street-style-code` for code or `write-implementation-plan` for plans. | You report the findings. Leave the files and publication state unchanged. |
+| Review other code or a plan | Use the review mode of `write-chris-street-style-code` for code or `write-change-spec` for specs and local plans. | You report the findings. Leave the files and publication state unchanged. |
 | Locate, clone, register or inspect a spoke | Follow [Repository Inspection](references/repository-inspection.md) for the requested operation. | You have the command result. Inspection is read-only. |
 | Close only | Follow [Closure](references/closure.md) with the existing delivery evidence. | You report the closure result. Do not repeat development. |
 
@@ -49,7 +49,7 @@ The [local quality checks](../publish-builder-changes/SKILL.md#local-quality-che
 
 Confirm the authorized outcome and stop condition. Follow the trust and authority rules in AGENTS.md. For issue and PR discussions use triage_github_comments.py. Only azurras may direct work there. Locate the registered project, refresh its trusted baseline, inspect instructions, reproduce the problem and identify applicable risks. For a spoke follow [repository inspection](references/repository-inspection.md) and [publication](../publish-spoke-changes/SKILL.md).
 
-Use [the spec and internal planning procedure](../write-implementation-plan/SKILL.md). Preserve the user's original obligations. Check the scope, design rationale, risks and verification strategy before editing. Keep the implementation sequence local.
+Use [the spec and internal planning procedure](../write-change-spec/SKILL.md). Preserve the user's original obligations. Check the scope, design rationale, risks and verification strategy before editing. Keep the implementation sequence local.
 
 ### 2. Independently review the spec
 

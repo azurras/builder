@@ -297,7 +297,7 @@ builder
 
 ## Evidence
 
-- [Plan](../implementation-plans/2026-12-19-21-43-builder-automate-local-quality-checks.md). The scratch hub had an empty registry and one source file. The original function had a list default, an assert and a pass under except Exception. The corrected control used a None default and returned a fresh list.
+- [Plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-19-21-43-builder-automate-local-quality-checks.md). The scratch hub had an empty registry and one source file. The original function had a list default, an assert and a pass under except Exception. The corrected control used a None default and returned a fresh list.
 - Seeds 42 and 17 exercised generated fragments. The native replay test compared inputs directly. Each traversal checked 63 reachable implementation and reference state pairs with 630 transitions. The alphabet combines two verdicts with five revision examples. These results cover this model only.
 - For cases 5 and 6 the fixture used local Git refs and no fetch. The good report named the candidate prefix in Branch. The stale report used 0000000 in Branch and the correct full ID inside fenced output. Only the good report passed.
 - Case 8 used a local probe that reset the prior pass flag and another that selected only three or four backticks. I checked the reported two-step failure and reduced delimiter. Case 9 printed nine backticks followed by a fake Branch heading and foreign. The renderer kept the text within a longer fence and preserved the real full revision.

@@ -1,7 +1,7 @@
 # Preserve Command Center Launch Failure Causes: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit. [Implementation plan](../implementation-plans/2026-10-05-01-00-christopherbell-dev-preserve-command-center-launch-failure-causes.md).
+User-requested Chris Street Style codebase audit. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-01-00-christopherbell-dev-preserve-command-center-launch-failure-causes.md).
 
 ## Branch
 `codex/command-center-launch-causes-20261005` at `ad758de`

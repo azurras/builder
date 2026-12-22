@@ -1,7 +1,7 @@
 # Discard Stale Conversation Responses: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit; see the [implementation plan](../implementation-plans/2026-10-05-03-47-christopherbell-dev-discard-stale-conversation-responses.md).
+User-requested Chris Street Style codebase audit; see the [implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-03-47-christopherbell-dev-discard-stale-conversation-responses.md).
 
 ## Branch
 `codex/discard-stale-conversation-responses-20261005` at `f5d1e60`

@@ -1,7 +1,7 @@
 # Chris Street Style Audit Aggregate: Test Report
 
 ## Story/Issue
-Final combined verification for the repository-wide Chris Street Style audit and the isolated test database bootstrap that removed the local runtime blocker. See the [living implementation plan](../implementation-plans/2026-10-04-christopherbell-dev-chris-street-style-audit.md), [bootstrap plan](../implementation-plans/2026-10-05-07-17-christopherbell-dev-bootstrap-isolated-empty-test-database.md), and [PR #1480](https://github.com/azurras/christopherbell.dev/pull/1480). PR #1477 was not used.
+Final combined verification for the repository-wide Chris Street Style audit and the isolated test database bootstrap that removed the local runtime blocker. See the [living implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-04-christopherbell-dev-chris-street-style-audit.md), [bootstrap plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-07-17-christopherbell-dev-bootstrap-isolated-empty-test-database.md), and [PR #1480](https://github.com/azurras/christopherbell.dev/pull/1480). PR #1477 was not used.
 
 ## Branch
 `codex/chris-street-style-audit-20261005` at `dd206c0ef2498e0d400eccce519990e8050bd021`

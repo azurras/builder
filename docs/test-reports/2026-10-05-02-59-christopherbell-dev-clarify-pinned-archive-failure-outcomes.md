@@ -1,7 +1,7 @@
 # Clarify Pinned Archive Failure Outcomes: Test Report
 
 ## Story/Issue
-Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is excluded. See [the dedicated implementation plan](../implementation-plans/2026-10-05-02-51-christopherbell-dev-clarify-pinned-archive-failure-outcomes.md).
+Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is excluded. See [the dedicated implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-02-51-christopherbell-dev-clarify-pinned-archive-failure-outcomes.md).
 
 ## Branch
 `codex/clarify-pinned-archive-failures-20261005` at `a880cfd1`

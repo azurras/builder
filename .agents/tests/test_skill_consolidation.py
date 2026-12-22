@@ -108,7 +108,7 @@ class MaintenanceModeTests(unittest.TestCase):
             self.assertNotEqual(0, refresh().returncode)
 
 
-    def test_check_read_only_and_refresh_only_three_folders(self):
+    def test_check_read_only_and_refresh_only_two_folders(self):
         script = SKILLS / "publish-builder-changes/scripts/check_hub.py"
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
@@ -124,7 +124,7 @@ class MaintenanceModeTests(unittest.TestCase):
             result = run(script, "refresh", "--root", temp)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             self.assertEqual({p.name for p in (root / "docs").iterdir()},
-                             {"specs", "implementation-plans", "test-reports"})
+                             {"specs", "test-reports"})
             (root / "docs/specs/index.md").unlink()
             before = snapshot()
             self.assertNotEqual(run(script, "check", "--root", temp).returncode, 0)
@@ -133,12 +133,14 @@ class MaintenanceModeTests(unittest.TestCase):
             before = snapshot()
             self.assertEqual(run(script, "check", "--root", temp).returncode, 0)
             self.assertEqual(snapshot(), before)
-            extra_folder = root / "docs/session-memory"
-            extra_folder.mkdir()
-            rejected = run(script, "refresh", "--root", temp)
-            self.assertNotEqual(rejected.returncode, 0)
-            self.assertIn(f"Unexpected docs entry: {extra_folder.resolve()}", rejected.stdout)
-            extra_folder.rmdir()
+            for retired in ("implementation-plans", "session-memory"):
+                with self.subTest(folder=retired):
+                    extra_folder = root / "docs" / retired
+                    extra_folder.mkdir()
+                    rejected = run(script, "refresh", "--root", temp)
+                    self.assertNotEqual(rejected.returncode, 0)
+                    self.assertIn(f"Unexpected docs entry: {extra_folder.resolve()}", rejected.stdout)
+                    extra_folder.rmdir()
             (root / "docs/active.md").write_text("# Stale dashboard", encoding="utf-8")
             self.assertNotEqual(run(script, "check", "--root", temp).returncode, 0)
 
@@ -170,7 +172,7 @@ class SkillDiscoveryTests(unittest.TestCase):
         self.assertIn("did not implement or verify", review.split("### 6. ", 1)[0])
 
     def test_discovery_is_exact_and_active_links_resolve(self):
-        expected = {"chief-of-staff", "deliver-change", "write-implementation-plan",
+        expected = {"chief-of-staff", "deliver-change", "write-change-spec",
                     "write-test-report", "write-simplified-technical-english",
                     "publish-builder-changes", "publish-spoke-changes", "verify-local-app", "write-chris-street-style-code",
                     "review-code-quality", "review-pull-request"}
@@ -192,7 +194,7 @@ class SkillDiscoveryTests(unittest.TestCase):
         document_writers = (
             "deliver-change", "publish-spoke-changes", "review-code-quality", "review-pull-request",
             "verify-local-app",
-            "write-chris-street-style-code", "write-implementation-plan", "write-test-report",
+            "write-chris-street-style-code", "write-change-spec", "write-test-report",
         )
         for writer in document_writers:
             with self.subTest(writer=writer):

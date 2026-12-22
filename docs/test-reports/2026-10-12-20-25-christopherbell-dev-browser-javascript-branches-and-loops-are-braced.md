@@ -1,7 +1,7 @@
 # Browser JavaScript branches and loops are braced: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-12-20-06-christopherbell-dev-browser-javascript-branches-and-loops-are-braced.md): every changed browser file is served as committed, the main pages render anonymously and for the administrator, and all JavaScript tests pass.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-12-20-06-christopherbell-dev-browser-javascript-branches-and-loops-are-braced.md): every changed browser file is served as committed, the main pages render anonymously and for the administrator, and all JavaScript tests pass.
 
 ## Branch
 `claude/style-browser-js-20261012` at candidate `738e55c`

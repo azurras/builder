@@ -1,7 +1,7 @@
 # Survive North Gate two-browser playthrough: Test Report
 
 ## Story/Issue
-Exercise the complete desktop outing in the [starting-zone plan](../implementation-plans/2026-11-05-13-15-christopherbell-dev-build-an-ffxi-inspired-starting-zone-in-survive.md).
+Exercise the complete desktop outing in the [starting-zone plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-13-15-christopherbell-dev-build-an-ffxi-inspired-starting-zone-in-survive.md).
 
 ## Branch
 `codex/survive-two-browser-playtest` at `1b5de80cafad03cb1ec33de06af1ac9e766d1608`.

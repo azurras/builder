@@ -17,25 +17,12 @@ sys.path.insert(0, str(LIB))
 
 from change_spec import validate_spec
 from skill_evals import EVAL_CASES_RELATIVE, validate_eval_catalog
-from artifact_quality import mask_fenced_code, project_of, validate_implementation_plan_text, validate_test_report_text
+from artifact_quality import mask_fenced_code, project_of, validate_test_report_text
 from builder_hub import list_markdown, markdown_links, parse_dated_file, read_text
 from spoke_registry import REGISTRY_FILE, ProjectStatus, project_statuses_of
 
 
-# Historical pre-schema plans remain warnings; all other plans must validate.
-LEGACY_PLAN_NAMES = frozenset({
-    '2026-07-08-complete-christopherbell-dev-issues-1105-1109.md',
-    '2026-07-09-issue-1090-production-jwt-secret-fallback.md',
-    '2026-07-09-issue-1091-trusted-client-ip-resolution.md',
-    '2026-07-09-issue-1092-request-body-size-enforcement.md',
-    '2026-07-09-issue-1093-password-reset-token-logging.md',
-    '2026-07-09-issue-1094-generic-controller-exception-fallback.md',
-    '2026-07-09-issue-1095-endpoint-aware-rate-limits.md',
-    '2026-07-09-issue-1096-bean-validation-request-dto.md',
-})
-
-
-ARTIFACT_DIRS = ("docs/specs", "docs/implementation-plans", "docs/test-reports")
+ARTIFACT_DIRS = ("docs/specs", "docs/test-reports")
 INDEX_FILES = tuple(f"{directory}/index.md" for directory in ARTIFACT_DIRS)
 SPECIAL_DOC_NAMES = {"index.md"}
 
@@ -331,7 +318,7 @@ def validate_portable_paths(root: Path, errors: list[str]) -> None:
 
 def validate_record_project(path: Path, project: str | None, project_statuses: dict[str, ProjectStatus],
                             errors: list[str]) -> None:
-    """A labeled plan or report names a registered project, and its filename carries that project."""
+    """A labeled spec or report names a registered project, and its filename carries that project."""
     if project is None:
         return
     if project not in project_statuses:
@@ -361,14 +348,13 @@ def save_checks(cache: Path, checks: dict[str, str]) -> None:
 
 
 def validate_schemas(root: Path, previous: dict[str, str], projects: dict[str, ProjectStatus] | None,
-                     errors: list[str], warnings: list[str]) -> dict[str, str]:
+                     errors: list[str]) -> dict[str, str]:
     rules = hashlib.sha256(sys.version.encode())
     for source in [Path(__file__), *sorted(LIB.glob("*.py"))]:
         rules.update(source.read_bytes())
     current = {}
     reused = 0
     for directory, validate in (("docs/specs", validate_spec),
-                                ("docs/implementation-plans", validate_implementation_plan_text),
                                 ("docs/test-reports", validate_test_report_text)):
         for path in list_markdown(root, directory):
             if path.name == "index.md":
@@ -376,10 +362,6 @@ def validate_schemas(root: Path, previous: dict[str, str], projects: dict[str, P
             content = read_text(path)
             if projects is not None:
                 validate_record_project(path, project_of(content), projects, errors)
-            if (directory == "docs/implementation-plans" and path.name in LEGACY_PLAN_NAMES
-                    and "#### Code Edit" not in content and "## Plan Format" not in content):
-                warnings.append(f"{path}: historical implementation plan predates the quality schema")
-                continue
             key = path.relative_to(root).as_posix()
             digest = rules.copy()
             digest.update(content.encode("utf-8"))
@@ -399,7 +381,6 @@ def main() -> int:
     args = parser.parse_args()
     root = Path(args.root).expanduser().resolve()
     errors: list[str] = []
-    warnings: list[str] = []
     try:
         project_statuses = project_statuses_of(root)
     except ValueError as error:
@@ -427,7 +408,7 @@ def main() -> int:
     cache = root / ".git/builder-schema-results.json"
     reuse = args.reuse_schemas and cache.parent.is_dir() and not cache.parent.is_symlink()
     previous = successful_checks(cache) if reuse else {}
-    current = validate_schemas(root, previous, project_statuses, errors, warnings)
+    current = validate_schemas(root, previous, project_statuses, errors)
 
     validate_single_root_policy(root, errors)
     validate_doc_and_skill_links(root, errors)
@@ -438,10 +419,6 @@ def main() -> int:
     validate_skill_imports(root, errors)
     validate_claude_skills_link(root, errors)
 
-    if warnings:
-        print("Warnings:")
-        for warning in warnings:
-            print(f"- {warning}")
     if errors:
         print("Errors:")
         for error in errors:

@@ -481,7 +481,7 @@ builder
 
 ## Evidence
 
-- [Plan](../implementation-plans/2026-12-19-21-28-builder-enforce-replayable-verification-in-the-dev-loop.md). The CLI reads the committed Builder map and invokes the local spoke manager. The list returned christopherbell-dev and x-spam-sieve. An absent slug and a missing argument both returned 2 with different diagnostics.
+- [Plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-19-21-28-builder-enforce-replayable-verification-in-the-dev-loop.md). The CLI reads the committed Builder map and invokes the local spoke manager. The list returned christopherbell-dev and x-spam-sieve. An absent slug and a missing argument both returned 2 with different diagnostics.
 - For case 5 the scratch map replaced the expected christopherbell-dev fragment with absent-control. The list still returned exit 0. Only its output assertion failed. Case 6 used true for the first expected exit. No evidence file appeared for the rejected map.
 - For cases 7 through 9 the input was a copy of the first run with neutral fixture text. The first revision was null, abc1234 or the unchanged candidate respectively. The other two retained the candidate. I inspected Document Status in each output. The first two were draft and the last was complete. Exit 0 indicates successful rendering.
 - Seed 42 repeated the boundary, happy and negative order in 249 and 234 ms of driver time. Seed 17 ran boundary, negative and happy in 233 ms. I inspected stdout, stderr and the JSONL assertions. Git status remained clean. No browser or persistent service applies to these CLI changes.

@@ -1,7 +1,7 @@
 # Federation slice conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 11 of the style migration ([plan](../implementation-plans/2026-10-09-09-45-christopherbell-dev-federation-slice-conforms-to-chris-street-style.md)): ActivityPub discovery, the outbox and relationship collections, and consent behave as before, with responses shaped like production's
+Slice 11 of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-09-45-christopherbell-dev-federation-slice-conforms-to-chris-street-style.md)): ActivityPub discovery, the outbox and relationship collections, and consent behave as before, with responses shaped like production's
 
 ## Branch
 `claude/style-federation-20261006` at candidate `95d5b5f`

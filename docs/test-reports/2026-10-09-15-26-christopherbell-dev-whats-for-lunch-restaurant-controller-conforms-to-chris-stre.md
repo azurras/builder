@@ -1,7 +1,7 @@
 # Whats for Lunch restaurant controller conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 17f of the style migration ([plan](../implementation-plans/2026-10-09-15-19-christopherbell-dev-whats-for-lunch-restaurant-controller-conforms-to-chris-stre.md)): every lunch route answers as before
+Slice 17f of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-15-19-christopherbell-dev-whats-for-lunch-restaurant-controller-conforms-to-chris-stre.md)): every lunch route answers as before
 
 ## Branch
 ``claude/style-lunch-controller-20261009` at candidate `8da0de0f`` at candidate `8da0de0`

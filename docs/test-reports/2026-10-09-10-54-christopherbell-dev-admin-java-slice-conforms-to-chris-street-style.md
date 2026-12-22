@@ -1,7 +1,7 @@
 # Admin Java slice conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 15a of the style migration ([plan](../implementation-plans/2026-10-09-10-54-christopherbell-dev-admin-java-slice-conforms-to-chris-street-style.md)): admin endpoints stay protected and command-center sampling keeps working
+Slice 15a of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-10-54-christopherbell-dev-admin-java-slice-conforms-to-chris-street-style.md)): admin endpoints stay protected and command-center sampling keeps working
 
 ## Branch
 `claude/style-admin-20261009` at candidate `3887b55`

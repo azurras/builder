@@ -7,7 +7,7 @@ complete
 ## Story/Issue
 
 - Work record: [christopherbell.dev Modular Monolith Foundation](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-08-04.md#source-docs-work-2026-08-04-christopherbell-dev-modular-monolith-foundation-md)
-- Implementation plan: [Modular Monolith Foundation](../implementation-plans/2026-08-04-christopherbell-dev-modular-monolith-foundation.md)
+- Implementation plan: [Modular Monolith Foundation](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-08-04-christopherbell-dev-modular-monolith-foundation.md)
 - Scope: foundation delivery for test-only Spring Modulith discovery, normalized ArchUnit dependency enforcement, a frozen legacy baseline, generated architecture documentation, and contributor workflow.
 
 ## Branch

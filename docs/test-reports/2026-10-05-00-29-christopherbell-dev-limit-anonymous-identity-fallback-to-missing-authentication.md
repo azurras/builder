@@ -1,7 +1,7 @@
 # Limit Anonymous Identity Fallback to Missing Authentication: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit. [Implementation plan](../implementation-plans/2026-10-05-00-17-christopherbell-dev-limit-anonymous-identity-fallback-to-missing-authentication.md).
+User-requested Chris Street Style codebase audit. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-00-17-christopherbell-dev-limit-anonymous-identity-fallback-to-missing-authentication.md).
 
 ## Branch
 `codex/anonymous-identity-fallback-20261005` at `0838538`

@@ -1,7 +1,7 @@
 # Shared folder recycle bin conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-09-17-04-christopherbell-dev-shared-folder-recycle-bin-conforms-to-chris-street-style.md): the recycle bin, recycle, restore, purge and audit behave as designed through the API with the test administrator.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-17-04-christopherbell-dev-shared-folder-recycle-bin-conforms-to-chris-street-style.md): the recycle bin, recycle, restore, purge and audit behave as designed through the API with the test administrator.
 
 ## Branch
 `claude/style-shared-recycle-20261009` at candidate `51187f8`

@@ -1,7 +1,7 @@
 # Preserve FFprobe Parser Failure Categories: Test Report
 
 ## Story/Issue
-Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is excluded. See [the focused implementation plan](../implementation-plans/2026-10-05-03-31-christopherbell-dev-preserve-ffprobe-parser-failure-categories.md).
+Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is excluded. See [the focused implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-03-31-christopherbell-dev-preserve-ffprobe-parser-failure-categories.md).
 
 ## Branch
 `codex/preserve-ffprobe-parser-failure-categories-20261005` at `3d41542b`

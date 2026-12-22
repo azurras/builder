@@ -1,7 +1,7 @@
 # Survive enemy defeat motion: Test Report
 
 ## Story/Issue
-Keep the defeated target visible through a short fall in the [desktop parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
+Keep the defeated target visible through a short fall in the [desktop parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
 
 ## Branch
 `codex/survive-enemy-defeat-motion` at `5baf77f6a1dcdcb275ee954cdd739ba3fe5b2468`, based on the player hit-reaction branch.

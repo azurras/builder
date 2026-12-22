@@ -3,7 +3,7 @@
   "cases": [
     {
       "id": "EVAL-01",
-      "skill": "write-implementation-plan",
+      "skill": "write-change-spec",
       "title": "Author a valid Spec v2 document",
       "prompt": "Write a complete Spec v2 draft for adding a health check endpoint to a registered project.",
       "must_match": [

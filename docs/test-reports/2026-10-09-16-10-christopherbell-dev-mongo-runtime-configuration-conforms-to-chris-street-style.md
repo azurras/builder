@@ -1,7 +1,7 @@
 # Mongo runtime configuration conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 18e of the style migration ([plan](../implementation-plans/2026-10-09-16-01-christopherbell-dev-mongo-runtime-configuration-conforms-to-chris-street-style.md)): auditing, application leases and collector history behave as before
+Slice 18e of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-16-01-christopherbell-dev-mongo-runtime-configuration-conforms-to-chris-street-style.md)): auditing, application leases and collector history behave as before
 
 ## Branch
 ``claude/style-mongo-runtime-20261009` at candidate `47b65feb`` at candidate `47b65fe`

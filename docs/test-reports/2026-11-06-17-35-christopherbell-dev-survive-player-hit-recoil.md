@@ -1,7 +1,7 @@
 # Survive player hit recoil: Test Report
 
 ## Story/Issue
-Show a visible reaction to landed counters in the [desktop parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
+Show a visible reaction to landed counters in the [desktop parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
 
 ## Branch
 `codex/survive-player-hit-reaction` at `96838ea76110a7b8d36b6106af9975f6eb19a068`.

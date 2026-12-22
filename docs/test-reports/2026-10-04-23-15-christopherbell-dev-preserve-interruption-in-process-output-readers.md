@@ -1,7 +1,7 @@
 # Preserve Interruption in Process Output Readers: Test Report
 
 ## Story/Issue
-The Chris Street Style codebase audit requested in this task. Individual plan: [Preserve Interruption in Process Output Readers](../implementation-plans/2026-10-04-22-46-christopherbell-dev-preserve-interruption-in-process-output-readers.md).
+The Chris Street Style codebase audit requested in this task. Individual plan: [Preserve Interruption in Process Output Readers](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-04-22-46-christopherbell-dev-preserve-interruption-in-process-output-readers.md).
 
 ## Branch
 `codex/chris-street-style-codebase-20261004` at `d1d8b79c`

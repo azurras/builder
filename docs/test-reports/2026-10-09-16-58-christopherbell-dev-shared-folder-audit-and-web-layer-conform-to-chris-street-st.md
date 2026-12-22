@@ -1,7 +1,7 @@
 # Shared folder audit and web layer conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 19b of the style migration ([plan](../implementation-plans/2026-10-09-16-51-christopherbell-dev-shared-folder-audit-and-web-layer-conform-to-chris-street-st.md)): audit records, no-store headers and every shared-folder route behave as before
+Slice 19b of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-16-51-christopherbell-dev-shared-folder-audit-and-web-layer-conform-to-chris-street-st.md)): audit records, no-store headers and every shared-folder route behave as before
 
 ## Branch
 ``claude/style-shared-audit-web-20261009` at candidate `5928bc83`` at candidate `5928bc8`

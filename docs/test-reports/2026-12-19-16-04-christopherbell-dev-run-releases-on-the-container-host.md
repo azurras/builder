@@ -1,7 +1,7 @@
 # Run releases on the container host: Test Report
 
 ## Story/Issue
-Verify [automatic host deployment](../implementation-plans/2026-12-18-14-03-christopherbell-dev-run-deployments-and-backups-on-the-container-host.md).
+Verify [automatic host deployment](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-18-14-03-christopherbell-dev-run-deployments-and-backups-on-the-container-host.md).
 
 ## Branch
 `codex/host-releases-20261218` at candidate `0841109`

@@ -1,7 +1,7 @@
 # Accept Versioned Auto-Deploy Tools in the Startup Task Contract: Test Report
 
 ## Story/Issue
-The first agent `verify-startup` request ([#1485](https://github.com/azurras/christopherbell.dev/pull/1485)) failed in production: "ChristopherBellAutoDeploy must run the installed production auto-deploy command hidden and noninteractive." Logged in the [agent operations plan](../implementation-plans/2026-10-05-12-55-christopherbell-dev-let-agents-operate-production-without-administrator-rights.md).
+The first agent `verify-startup` request ([#1485](https://github.com/azurras/christopherbell.dev/pull/1485)) failed in production: "ChristopherBellAutoDeploy must run the installed production auto-deploy command hidden and noninteractive." Logged in the [agent operations plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-12-55-christopherbell-dev-let-agents-operate-production-without-administrator-rights.md).
 
 ## Branch
 `claude/task-contract-versioned-tools-20261005` at `fb8e0bb`

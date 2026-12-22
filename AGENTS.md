@@ -15,13 +15,13 @@ Builder stores each project's specs and durable evidence. It also provides share
 
 | | Builder (hub) | Spoke |
 |---|---|---|
-| Holds | Project specs, archived plans, test reports, skills, helpers, tests and spokes.json | Product code, its tests, and its own AGENTS.md or README for build, run and deployment |
-| Never holds | Spoke code, or spoke build and deployment configuration | Builder specs, plans or test reports |
+| Holds | Project specs, test reports, skills, helpers, tests and spokes.json | Product code, its tests, and its own AGENTS.md or README for build, run and deployment |
+| Never holds | Spoke code, or spoke build and deployment configuration | Builder specs or test reports |
 | Code reaches main by | publish-builder-changes, straight to `main` | publish-spoke-changes: branch, pull request, required CI and merge |
 
 Builder is also a project in its own right, with slug `builder`, for changes to the hub itself.
 
-**Projects.** Every spec, plan and test report belongs to exactly one project. spokes.json is the only registry and holds no machine paths. The valid project slugs are `builder`, each entry under `spokes`, and each entry under `projects`, which lists work with no repository (status `active` or `retired`). Retired projects keep their history but accept no new records. Add a project without a repository by editing `projects`; the hub check validates it. The save helpers and the hub check refuse any other slug.
+**Projects.** Each spec and test report belongs to exactly one project. spokes.json is the only registry and holds no machine paths. The valid project slugs are `builder`, each entry under `spokes`, and each entry under `projects`, which lists work with no repository (status `active` or `retired`). Retired projects keep their history but accept no new records. Add a project without a repository by editing `projects`; the hub check validates it. The save helpers and the hub check refuse any other slug.
 
 All work starts in Builder. Locate a spoke with `python .agents/skills/deliver-change/scripts/manage_spoke_repositories.py locate --spoke <slug>`, which resolves spokes.local.json (ignored, per machine), then the BUILDER_SPOKES_ROOT environment variable, then the folder beside the Builder checkout, and verifies the origin. Use clone when a spoke is missing on this machine and list to see all spokes. Register a new spoke with the same script's register mode, which validates the entry and refuses duplicate slugs, including project slugs, and local paths. Inside a spoke, its own instructions own build, run and deployment commands; Builder owns specs and evidence, recorded under the spoke's slug.
 
@@ -52,9 +52,9 @@ Read the relevant specs and inspect the affected targets. Reuse an existing spec
 ## Documents
 
 When a skill writes or revises a technical document, use [Write Simplified Technical English](.agents/skills/write-simplified-technical-english/SKILL.md) for the prose. Follow the document's own template and evidence requirements.
-Every implementation change requires one authoritative [spec](.agents/skills/write-implementation-plan/SKILL.md). Keep the adaptive implementation plan private to the agent. Requirements, acceptance criteria and verification commitments belong in the spec. Never silently remove or weaken them. The user's authorization controls scope.
+Every implementation change requires one authoritative [spec](.agents/skills/write-change-spec/SKILL.md). Keep the adaptive implementation plan private to the agent. Requirements, acceptance criteria and verification commitments belong in the spec. Never silently remove or weaken them. The user's authorization controls scope.
 
-Only three folders belong under docs. Keep dated project specs in docs/specs. Preserve docs/implementation-plans for historical plans. Keep runtime transcripts local by default and use docs/test-reports for requested durable reports. Record decisions in the relevant spec. Keep shared rules in AGENTS.md or the applicable skill. Keep templates in skill references.
+Only two folders belong under docs. Keep dated project specs in docs/specs. Keep runtime transcripts local by default and use docs/test-reports for requested durable reports. Record decisions in the relevant spec. Keep shared rules in AGENTS.md or the applicable skill. Keep templates in skill references.
 
 ## Quality and Delivery
 Follow the [six delivery steps](.agents/skills/deliver-change/SKILL.md#steps) for every change. Before edits, have an independent reviewer check the spec and local plan. Verify every acceptance criterion against the candidate. Scale the depth of checks to risk. After verification, have someone who did not implement or verify the change review the diff and evidence together against the approved spec. Correct blockers and repeat affected checks and reviews until each current verdict is ready with zero blockers.

@@ -1,7 +1,7 @@
 # Configuration filters conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 18b of the style migration ([plan](../implementation-plans/2026-10-09-15-31-christopherbell-dev-configuration-filters-conform-to-chris-street-style.md)): rate limiting, request size limits, correlation ids and static caching behave as before
+Slice 18b of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-15-31-christopherbell-dev-configuration-filters-conform-to-chris-street-style.md)): rate limiting, request size limits, correlation ids and static caching behave as before
 
 ## Branch
 ``claude/style-config-filter-20261009` at candidate `95b7e542`` at candidate `95b7e54`

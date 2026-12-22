@@ -365,7 +365,7 @@ FAILED (failures=1)
 
 ## Evidence
 
-- [Plan](../implementation-plans/2026-12-19-22-15-builder-simplify-verified-delivery.md). The native suite passed all 230 tests in 19 files in 30.6 seconds.
+- [Plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-19-22-15-builder-simplify-verified-delivery.md). The native suite passed all 230 tests in 19 files in 30.6 seconds.
 - The local spoke fixtures used the same candidate. One report mentioned the second requirement only in follow-ups. The other paired both cases with passing results.
 - The merge control used simulated GitHub and production responses. It changed the head during CI and checked the merge count. It also checked a stable head and a stale queue entry.
 - I checked routing for a harmless Builder correction, a small executable change and a shared gate change. They require direct checks, a combined independent review and full review respectively. Application changes still require local proof.

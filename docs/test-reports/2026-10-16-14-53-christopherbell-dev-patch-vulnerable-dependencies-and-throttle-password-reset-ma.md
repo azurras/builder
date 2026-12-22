@@ -1,7 +1,7 @@
 # Patch vulnerable dependencies and throttle password reset mail: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-16-14-35-christopherbell-dev-patch-vulnerable-dependencies-and-throttle-password-reset-ma.md): the candidate runs patched Tomcat and Jackson, and a second reset request within five minutes keeps the first token without sending mail.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-16-14-35-christopherbell-dev-patch-vulnerable-dependencies-and-throttle-password-reset-ma.md): the candidate runs patched Tomcat and Jackson, and a second reset request within five minutes keeps the first token without sending mail.
 
 ## Branch
 `claude/patch-deps-throttle-reset-20261016` at candidate `9b418a8`

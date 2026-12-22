@@ -1,7 +1,7 @@
 # Name Music Search Text by Its Role: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit; draft PR #1477 is explicitly excluded. [Implementation plan](../implementation-plans/2026-10-05-01-53-christopherbell-dev-name-music-search-text-by-its-role.md).
+User-requested Chris Street Style codebase audit; draft PR #1477 is explicitly excluded. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-01-53-christopherbell-dev-name-music-search-text-by-its-role.md).
 
 ## Branch
 `codex/music-search-text-name-20261005` at `3b7c064`

@@ -1,7 +1,7 @@
 # Checkstyle gate: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-11-19-47-christopherbell-dev-checkstyle-gate-for-mechanical-chris-street-style-rules.md): the candidate with about 110 files of mechanical style fixes behaves as main for anonymous, USER and ADMIN requests across account, admin, post, message, music access, site monitor, Survive, reports and the shared folder.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-11-19-47-christopherbell-dev-checkstyle-gate-for-mechanical-chris-street-style-rules.md): the candidate with about 110 files of mechanical style fixes behaves as main for anonymous, USER and ADMIN requests across account, admin, post, message, music access, site monitor, Survive, reports and the shared folder.
 
 ## Branch
 `claude/style-lint-20261011` at candidate `8f1b90e`

@@ -1,7 +1,7 @@
 # Survive local strike ownership: Test Report
 
 ## Story/Issue
-Prevent an ally's damage from triggering a local swing under ART-03 and COM-02 in the [parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md).
+Prevent an ally's damage from triggering a local swing under ART-03 and COM-02 in the [parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md).
 
 ## Branch
 `codex/survive-local-strike-cues` at `222271f09d9734c1960359d8509b2364c8cfd441`.

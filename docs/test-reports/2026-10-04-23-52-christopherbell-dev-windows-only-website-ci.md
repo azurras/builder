@@ -1,7 +1,7 @@
 # Windows-only website CI: Test Report
 
 ## Story/Issue
-User request: update the christopherbell.dev CI build workflow so it only targets Windows. [Implementation plan](../implementation-plans/2026-10-04-23-31-christopherbell-dev-windows-only-ci.md).
+User request: update the christopherbell.dev CI build workflow so it only targets Windows. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-04-23-31-christopherbell-dev-windows-only-ci.md).
 
 ## Branch
 `codex/windows-only-ci-20261004` at `b0fc64b`

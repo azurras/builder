@@ -8,7 +8,7 @@ complete
 
 - Work record: [christopherbell.dev MongoDB Collection Catalog](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-08-09.md#source-docs-work-2026-08-09-christopherbell-dev-mongodb-collection-catalog-md)
 - Specification: [MongoDB Collection Catalog](https://github.com/azurras/builder/blob/1759e857ff1e0879d7b62338c0e732e441ef6ac5/docs/session-memory/2026-08-09.md#source-docs-specs-2026-08-09-christopherbell-dev-mongodb-collection-catalog-md)
-- Implementation plan: [MongoDB Collection Catalog](../implementation-plans/2026-08-09-christopherbell-dev-mongodb-collection-catalog.md)
+- Implementation plan: [MongoDB Collection Catalog](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-08-09-christopherbell-dev-mongodb-collection-catalog.md)
 - Source request: reduce MongoDB operational overhead safely for the website without compromising correctness or mutating live data.
 
 ## Branch

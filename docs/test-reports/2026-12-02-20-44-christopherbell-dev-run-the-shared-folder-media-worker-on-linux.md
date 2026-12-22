@@ -2,7 +2,7 @@
 
 ## Story/Issue
 
-[Approved Linux Shared Folder media worker plan](../implementation-plans/2026-12-02-20-25-christopherbell-dev-run-the-shared-folder-media-worker-on-linux.md).
+[Approved Linux Shared Folder media worker plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-02-20-25-christopherbell-dev-run-the-shared-folder-media-worker-on-linux.md).
 
 ## Branch
 

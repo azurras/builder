@@ -1,7 +1,7 @@
 # Name Email Sanitizer Stages and Preserve Parse Causes: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit. [Implementation plan](../implementation-plans/2026-10-05-00-46-christopherbell-dev-name-email-sanitizer-stages-and-preserve-parse-causes.md).
+User-requested Chris Street Style codebase audit. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-00-46-christopherbell-dev-name-email-sanitizer-stages-and-preserve-parse-causes.md).
 
 ## Branch
 `codex/email-sanitizer-causes-20261005` at `eb8e7bc`

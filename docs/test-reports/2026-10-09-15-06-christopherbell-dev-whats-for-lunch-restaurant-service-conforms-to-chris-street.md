@@ -1,7 +1,7 @@
 # Whats for Lunch restaurant service conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 17e of the style migration ([plan](../implementation-plans/2026-10-09-14-59-christopherbell-dev-whats-for-lunch-restaurant-service-conforms-to-chris-street.md)): restaurant administration, picks, votes, favorites, preferences, duplicate cleanup and import classification behave as before
+Slice 17e of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-14-59-christopherbell-dev-whats-for-lunch-restaurant-service-conforms-to-chris-street.md)): restaurant administration, picks, votes, favorites, preferences, duplicate cleanup and import classification behave as before
 
 ## Branch
 ``claude/style-lunch-service-20261009` at candidate `8eeb23f4`` at candidate `8eeb23f`

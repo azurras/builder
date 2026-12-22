@@ -1,7 +1,7 @@
 # Survive weapon cadence: Test Report
 
 ## Story/Issue
-Give weapons distinct cadence under COM-02 in the [living parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md).
+Give weapons distinct cadence under COM-02 in the [living parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md).
 
 ## Branch
 `codex/survive-weapon-cadence` at `2c94362cc353c22539a017d2daf4663c16207e89`.

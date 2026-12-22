@@ -1,7 +1,7 @@
 # Bound Production Jar Setup Failure Cleanup: Test Report
 
 ## Story/Issue
-Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is excluded. See [the dedicated implementation plan](../implementation-plans/2026-10-05-03-00-christopherbell-dev-bound-production-jar-setup-failure-cleanup.md).
+Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is excluded. See [the dedicated implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-03-00-christopherbell-dev-bound-production-jar-setup-failure-cleanup.md).
 
 ## Branch
 `codex/bound-production-jar-setup-cleanup-20261005` at `2be74499`

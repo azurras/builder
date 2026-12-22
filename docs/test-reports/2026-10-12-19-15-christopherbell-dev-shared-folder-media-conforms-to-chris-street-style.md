@@ -1,7 +1,7 @@
 # Shared folder media conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-12-19-09-christopherbell-dev-shared-folder-media-conforms-to-chris-street-style.md): media playback, fallback admission, reuse, refusal and cancellation through the API.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-12-19-09-christopherbell-dev-shared-folder-media-conforms-to-chris-street-style.md): media playback, fallback admission, reuse, refusal and cancellation through the API.
 
 ## Branch
 `claude/style-shared-media-20261012` at candidate `e04a243`

@@ -1,7 +1,7 @@
 # Survive North Gate Patrol: Test Report
 
 ## Story/Issue
-Complete the first waystation assignment in the [starting-zone plan](../implementation-plans/2026-11-05-13-15-christopherbell-dev-build-an-ffxi-inspired-starting-zone-in-survive.md).
+Complete the first waystation assignment in the [starting-zone plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-13-15-christopherbell-dev-build-an-ffxi-inspired-starting-zone-in-survive.md).
 
 ## Branch
 `codex/survive-waystation-assignment` at `95c6f1b538bb1e756e14fb05614e67820b174d3d`.

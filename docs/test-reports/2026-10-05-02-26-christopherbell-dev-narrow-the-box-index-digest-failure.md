@@ -1,7 +1,7 @@
 # Narrow the Box Index Digest Failure: Test Report
 
 ## Story/Issue
-Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is excluded. See [the dedicated implementation plan](../implementation-plans/2026-10-05-02-20-christopherbell-dev-narrow-the-box-index-digest-failure.md).
+Full `christopherbell.dev` Chris Street Style code audit; draft PR #1477 is excluded. See [the dedicated implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-02-20-christopherbell-dev-narrow-the-box-index-digest-failure.md).
 
 ## Branch
 `codex/narrow-box-index-digest-failure-20261005` at `a6976822`

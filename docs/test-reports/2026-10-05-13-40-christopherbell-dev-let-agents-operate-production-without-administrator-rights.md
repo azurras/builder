@@ -1,7 +1,7 @@
 # Let Agents Operate Production Without Administrator Rights: Test Report
 
 ## Story/Issue
-User request to let an agent do the DevOps work end to end without an admin user, then "Let's fix all of these problems." [Implementation plan](../implementation-plans/2026-10-05-12-55-christopherbell-dev-let-agents-operate-production-without-administrator-rights.md).
+User request to let an agent do the DevOps work end to end without an admin user, then "Let's fix all of these problems." [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-12-55-christopherbell-dev-let-agents-operate-production-without-administrator-rights.md).
 
 ## Branch
 `claude/agent-operations-20261005` at `d8f385d`

@@ -1,7 +1,7 @@
 # Music slice conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 13 of the style migration ([plan](../implementation-plans/2026-10-09-10-18-christopherbell-dev-music-slice-conforms-to-chris-street-style.md)): the Music page, its scripts, the entry probe and the protected Music API behave as before
+Slice 13 of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-10-18-christopherbell-dev-music-slice-conforms-to-chris-street-style.md)): the Music page, its scripts, the entry probe and the protected Music API behave as before
 
 ## Branch
 `claude/style-music-20261009` at candidate `c50a86e`

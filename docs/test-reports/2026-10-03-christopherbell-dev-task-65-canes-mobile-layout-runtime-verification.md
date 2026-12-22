@@ -6,7 +6,7 @@ complete
 
 ## Story/Issue
 
-Task 65 in [the site bug audit plan](../implementation-plans/2026-09-23-christopherbell-dev-site-bug-audit-and-fixes.md): prevent page-level horizontal overflow on the Cane's Box Index at mobile width.
+Task 65 in [the site bug audit plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-09-23-christopherbell-dev-site-bug-audit-and-fixes.md): prevent page-level horizontal overflow on the Cane's Box Index at mobile width.
 
 ## Branch
 

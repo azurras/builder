@@ -1,7 +1,7 @@
 # Survive shared party enmity verification
 
 ## Story/Issue
-Route shared enemy counters to the fighter with the most enmity under COM-02. [Living plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md) · [Child plan](../implementation-plans/2026-11-07-13-09-christopherbell-dev-survive-party-enmity.md)
+Route shared enemy counters to the fighter with the most enmity under COM-02. [Living plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md) · [Child plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-07-13-09-christopherbell-dev-survive-party-enmity.md)
 
 ## Branch
 `codex/survive-party-enmity-stack` at `453f361cb38778bf12e72d6e970b44b17f993b9d`, with the local strike fix from #1596 and main 99b7edfe.

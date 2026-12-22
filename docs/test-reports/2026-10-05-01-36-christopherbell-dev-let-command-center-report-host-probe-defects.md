@@ -1,7 +1,7 @@
 # Let Command Center Report Host Probe Defects: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit. [Implementation plan](../implementation-plans/2026-10-05-01-34-christopherbell-dev-let-command-center-report-host-probe-defects.md).
+User-requested Chris Street Style codebase audit. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-01-34-christopherbell-dev-let-command-center-report-host-probe-defects.md).
 
 ## Branch
 `codex/host-probe-defect-reporting-20261005` at `5a2bece4`

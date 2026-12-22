@@ -18,7 +18,7 @@ import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
 from change_spec import contract_id, criteria_of, spec_metadata, validate_spec
-from artifact_quality import markdown_sections, compact_criteria, plan_acceptance_criteria_of, project_of, validate_case_coverage
+from artifact_quality import compact_criteria, validate_case_coverage
 from runtime_evidence import (EvidenceState, RecordedCase, append_case, fenced, parse_criteria,
                               read_cases, record_command, record_http)
 
@@ -142,7 +142,7 @@ def main() -> int:
             "--ac",
             action="append",
             default=[],
-            help="Plan acceptance criterion ID covered by this case, e.g. AC-1; repeatable",
+            help="Acceptance criterion ID covered by this case, e.g. AC-1; repeatable",
         )
         recording_parser.add_argument("--timeout-seconds", type=float, default=300.0)
     render_parser = modes.add_parser("render", help="Print a report body from recorded cases")
@@ -155,7 +155,6 @@ def main() -> int:
     render_parser.add_argument("--cleanup", default="Cleanup not recorded.")
     scope = render_parser.add_mutually_exclusive_group()
     scope.add_argument("--spec", type=Path, help="Check the reviewed change spec")
-    scope.add_argument("--plan", type=Path, help="Check coverage before emitting a planned report")
     scope.add_argument("--criteria-count", type=int, help="Check compact AC-1 through AC-N coverage")
     args = parser.parse_args()
 
@@ -179,11 +178,6 @@ def main() -> int:
                     raise ValueError("; ".join(problems) or "Use a reviewed spec for this project.")
                 required = criteria_of(spec, args.spec)
                 fingerprint = contract_id(spec, args.spec)
-            elif args.plan:
-                plan = args.plan.read_text(encoding="utf-8")
-                if project_of(plan) not in (None, args.project):
-                    raise ValueError("Plan project differs from the report project.")
-                required = plan_acceptance_criteria_of(plan)
             elif args.criteria_count is not None:
                 required = compact_criteria(args.criteria_count)
             report = render_report(cases, title=args.title, story=args.story, branch=args.branch,

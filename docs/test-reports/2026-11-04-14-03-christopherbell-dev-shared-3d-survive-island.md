@@ -1,7 +1,7 @@
 # Shared 3D Survive island: Test Report
 
 ## Story/Issue
-User-approved third-person shared island with live visible multiplayer, browser-native rendering and Java-owned survival. [Plan](../implementation-plans/2026-11-04-13-37-christopherbell-dev-explore-survive-together-in-a-third-person-3d-island.md).
+User-approved third-person shared island with live visible multiplayer, browser-native rendering and Java-owned survival. [Plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-04-13-37-christopherbell-dev-explore-survive-together-in-a-third-person-3d-island.md).
 
 ## Branch
 `codex/survive-3d-world-20261104` at `3eb9788e7acefddec1a9a113751d607101f3273c`.

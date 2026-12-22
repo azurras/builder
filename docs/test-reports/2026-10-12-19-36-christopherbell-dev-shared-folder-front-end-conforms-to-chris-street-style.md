@@ -1,7 +1,7 @@
 # Shared folder front end conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-12-19-19-christopherbell-dev-shared-folder-front-end-conforms-to-chris-street-style.md): every changed shared-folder module is served exactly as committed, the page renders for a signed-in administrator, and the shared-folder JavaScript tests pass.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-12-19-19-christopherbell-dev-shared-folder-front-end-conforms-to-chris-street-style.md): every changed shared-folder module is served exactly as committed, the page renders for a signed-in administrator, and the shared-folder JavaScript tests pass.
 
 ## Branch
 `claude/style-shared-front-20261012` at candidate `7000ac6`

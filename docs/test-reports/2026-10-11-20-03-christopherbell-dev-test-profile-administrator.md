@@ -1,7 +1,7 @@
 # Test-profile administrator: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-11-19-47-christopherbell-dev-test-profile-administrator-for-local-candidate-verification.md): a local candidate started with -WithTestAdministrator -EnableSharedFolder creates one ADMIN, which reads the admin recycle bin and audit log and grants a USER shared-folder read through the account API.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-11-19-47-christopherbell-dev-test-profile-administrator-for-local-candidate-verification.md): a local candidate started with -WithTestAdministrator -EnableSharedFolder creates one ADMIN, which reads the admin recycle bin and audit log and grants a USER shared-folder read through the account API.
 
 ## Branch
 `claude/test-administrator-20261011` at candidate `9e92ad1`

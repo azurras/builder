@@ -1,7 +1,7 @@
 # Survive engaged stance: Test Report
 
 ## Story/Issue
-Make the local adventurer's readiness visible between strikes in the [desktop parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
+Make the local adventurer's readiness visible between strikes in the [desktop parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
 
 ## Branch
 `codex/survive-engaged-stance` at `193449c24b645fbd96c78ff7237faba316324778`.

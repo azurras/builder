@@ -1,7 +1,7 @@
 # Survive enemy counter motion: Test Report
 
 ## Story/Issue
-Separate enemy counters from player swings in the [desktop parity plan](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
+Separate enemy counters from player swings in the [desktop parity plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#desktop-art-and-animation-review).
 
 ## Branch
 `codex/survive-combat-motion` at `6f1de67ec3ceb783c246fdf196cc25355d986881`.

@@ -1,7 +1,7 @@
 # Survive relicensed to MIT: Test Report
 
 ## Story/Issue
-User request 2026-10-11 to keep the website very permissively licensed; relicense Survive from GPL-3.0 to MIT ([plan](../implementation-plans/2026-10-11-19-00-christopherbell-dev-survive-relicensed-to-mit.md))
+User request 2026-10-11 to keep the website very permissively licensed; relicense Survive from GPL-3.0 to MIT ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-11-19-00-christopherbell-dev-survive-relicensed-to-mit.md))
 
 ## Branch
 `claude/relicense-survive-mit-20261011` at candidate `57c53e0`

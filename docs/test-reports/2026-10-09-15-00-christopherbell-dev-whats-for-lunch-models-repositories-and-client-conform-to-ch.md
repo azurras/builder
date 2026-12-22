@@ -1,7 +1,7 @@
 # Whats for Lunch models repositories and client conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 17d of the style migration ([plan](../implementation-plans/2026-10-09-14-50-christopherbell-dev-whats-for-lunch-models-repositories-and-client-conform-to-ch.md)): restaurant storage, queries, website validation and OpenStreetMap parsing behave as before
+Slice 17d of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-14-50-christopherbell-dev-whats-for-lunch-models-repositories-and-client-conform-to-ch.md)): restaurant storage, queries, website validation and OpenStreetMap parsing behave as before
 
 ## Branch
 ``claude/style-lunch-models-20261009` at candidate `cadf7aa2`` at candidate `cadf7aa`

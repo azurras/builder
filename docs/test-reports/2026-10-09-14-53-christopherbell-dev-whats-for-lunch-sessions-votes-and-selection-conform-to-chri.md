@@ -1,7 +1,7 @@
 # Whats for Lunch sessions votes and selection conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 17c of the style migration ([plan](../implementation-plans/2026-10-09-14-46-christopherbell-dev-whats-for-lunch-sessions-votes-and-selection-conform-to-chri.md)): sessions, votes, favorites, preferences and selection behave as before
+Slice 17c of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-14-46-christopherbell-dev-whats-for-lunch-sessions-votes-and-selection-conform-to-chri.md)): sessions, votes, favorites, preferences and selection behave as before
 
 ## Branch
 ``claude/style-lunch-sessions-20261009` at candidate `a6c1020e`` at candidate `a6c1020`

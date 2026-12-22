@@ -1,7 +1,7 @@
 # Mark proxied cookies Secure: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-16-13-45-christopherbell-dev-mark-proxied-cookies-secure.md): with secure cookies configured, the survive and CSRF cookies carry Secure on plain-HTTP (proxied) requests; with the default setting local HTTP still works.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-16-13-45-christopherbell-dev-mark-proxied-cookies-secure.md): with secure cookies configured, the survive and CSRF cookies carry Secure on plain-HTTP (proxied) requests; with the default setting local HTTP still works.
 
 ## Branch
 `claude/secure-proxied-cookies-20261016` at candidate `aeca69c`

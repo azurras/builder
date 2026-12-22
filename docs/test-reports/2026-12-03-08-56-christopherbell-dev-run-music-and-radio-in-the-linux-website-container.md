@@ -2,7 +2,7 @@
 
 ## Story/Issue
 
-[Approved Linux Music and Radio plan](../implementation-plans/2026-12-03-08-39-christopherbell-dev-run-music-and-radio-in-the-linux-website-container.md).
+[Approved Linux Music and Radio plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-03-08-39-christopherbell-dev-run-music-and-radio-in-the-linux-website-container.md).
 
 ## Branch
 

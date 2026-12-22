@@ -2,7 +2,7 @@
 
 ## Story/Issue
 
-[Linux production migration, Task 3](../implementation-plans/2026-11-30-09-41-christopherbell-dev-move-production-to-linux-containers.md).
+[Linux production migration, Task 3](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-30-09-41-christopherbell-dev-move-production-to-linux-containers.md).
 
 ## Branch
 

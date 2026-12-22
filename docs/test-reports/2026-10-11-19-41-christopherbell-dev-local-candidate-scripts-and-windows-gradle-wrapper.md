@@ -1,7 +1,7 @@
 # Local candidate scripts and Windows Gradle wrapper: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-11-19-19-christopherbell-dev-checked-in-local-candidate-scripts-and-windows-gradle-wrappe.md): the checked-in Invoke-Gradle, Start-Candidate and Stop-Candidate scripts run a real isolated candidate and clean up only what they created.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-11-19-19-christopherbell-dev-checked-in-local-candidate-scripts-and-windows-gradle-wrappe.md): the checked-in Invoke-Gradle, Start-Candidate and Stop-Candidate scripts run a real isolated candidate and clean up only what they created.
 
 ## Branch
 `claude/local-candidate-tooling-20261011` at candidate `e30f63f`

@@ -1,7 +1,7 @@
 # Hyper-V origin recovery test report
 
 ## Story/Issue
-The requester classified address changes after restart as P0. [Recovery plan](../implementation-plans/2026-12-13-19-18-christopherbell-dev-recover-hyper-v-origin.md).
+The requester classified address changes after restart as P0. [Recovery plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-13-19-18-christopherbell-dev-recover-hyper-v-origin.md).
 
 ## Branch
 Operational change on this machine. Builder plan c06ed5a7de6d667f8c6d8fdf5ec679c557b6ccea. The site served b89095146f7a6e2c97243ae5e18a7d9a06bff0dd during verification.

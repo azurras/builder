@@ -102,7 +102,7 @@ def check_publication(root: Path, head: str, report: Path | None) -> None:
     base = "origin/main"
     run_git(root, ["merge-base", "--is-ancestor", base, head])
     changed = run_git(root, ["diff", "--no-renames", "--name-only", "-z", base, head]).stdout
-    records = ("docs/specs/", "docs/test-reports/", "docs/implementation-plans/")
+    records = ("docs/specs/", "docs/test-reports/")
     paths = [path for path in changed.split("\0") if path]
     implementation = [path for path in paths if not path.startswith(records)]
     specs = [path for path in paths if Path(path).parent == Path("docs/specs") and path != "docs/specs/index.md"]

@@ -1,7 +1,7 @@
 # Recover Missed CI Runs and Clarify Token Install Failures: Test Report
 
 ## Story/Issue
-Follow-up to #1481 after GitHub dropped the push event for `06c3718` and the user hit null-method errors in `github-token-install`. [Implementation plan](../implementation-plans/2026-10-05-10-11-christopherbell-dev-recover-missed-ci-runs-and-clarify-token-install-failures.md).
+Follow-up to #1481 after GitHub dropped the push event for `06c3718` and the user hit null-method errors in `github-token-install`. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-10-11-christopherbell-dev-recover-missed-ci-runs-and-clarify-token-install-failures.md).
 
 ## Branch
 `claude/cicd-followup-20261005` at `7fbc553`

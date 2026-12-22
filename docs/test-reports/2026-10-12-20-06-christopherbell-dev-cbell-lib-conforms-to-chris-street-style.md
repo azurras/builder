@@ -1,7 +1,7 @@
 # Cbell-lib conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Runtime proof for [the plan](../implementation-plans/2026-10-12-20-06-christopherbell-dev-cbell-lib-conforms-to-chris-street-style.md): password hashing and verification through sign-up and login, the application-wide sweep, and the dev feed harness behave as before.
+Runtime proof for [the plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-12-20-06-christopherbell-dev-cbell-lib-conforms-to-chris-street-style.md): password hashing and verification through sign-up and login, the application-wide sweep, and the dev feed harness behave as before.
 
 ## Branch
 `claude/style-cbell-lib-20261012` at candidate `ae1fbe1`

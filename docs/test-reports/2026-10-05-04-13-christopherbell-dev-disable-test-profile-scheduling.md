@@ -1,7 +1,7 @@
 # Disable Test Profile Scheduling: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit; see the [implementation plan](../implementation-plans/2026-10-05-04-06-christopherbell-dev-disable-test-profile-scheduling.md).
+User-requested Chris Street Style codebase audit; see the [implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-04-06-christopherbell-dev-disable-test-profile-scheduling.md).
 
 ## Branch
 `codex/disable-test-profile-scheduling-20261005` at `2a24d6c`

@@ -2,7 +2,7 @@
 
 ## Story/Issue
 
-[Approved Linux upload publication plan](../implementation-plans/2026-12-02-15-44-christopherbell-dev-finalize-new-shared-folder-uploads-safely-on-linux.md).
+[Approved Linux upload publication plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-02-15-44-christopherbell-dev-finalize-new-shared-folder-uploads-safely-on-linux.md).
 
 ## Branch
 

@@ -1,7 +1,7 @@
 # Configuration root mail and persistence conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 18a of the style migration ([plan](../implementation-plans/2026-10-09-15-25-christopherbell-dev-configuration-root-mail-and-persistence-conform-to-chris-str.md)): startup validation, sitemaps and media retention cleanup behave as before
+Slice 18a of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-15-25-christopherbell-dev-configuration-root-mail-and-persistence-conform-to-chris-str.md)): startup validation, sitemaps and media retention cleanup behave as before
 
 ## Branch
 ``claude/style-config-small-20261009` at candidate `4287ffe6`` at candidate `4287ffe`

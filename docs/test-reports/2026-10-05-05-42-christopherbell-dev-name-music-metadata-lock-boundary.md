@@ -1,7 +1,7 @@
 # Name Music Metadata Lock Boundary: Test Report
 
 ## Story/Issue
-Continue the authorized `christopherbell.dev` Chris Street Style audit with a separate report for the Music metadata lock helper correction. See the [implementation plan](../implementation-plans/2026-10-05-05-33-christopherbell-dev-name-music-metadata-lock-boundary.md). Draft PR #1477 was not used.
+Continue the authorized `christopherbell.dev` Chris Street Style audit with a separate report for the Music metadata lock helper correction. See the [implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-05-33-christopherbell-dev-name-music-metadata-lock-boundary.md). Draft PR #1477 was not used.
 
 ## Branch
 `codex/preserve-command-action-failure-cause-20261005` at `26cf68d`

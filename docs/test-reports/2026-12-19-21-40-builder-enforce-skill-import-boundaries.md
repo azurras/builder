@@ -264,7 +264,7 @@ Hub state validation passed.
 
 ## Evidence
 
-- [Plan](../implementation-plans/2026-12-19-21-37-builder-enforce-skill-import-boundaries.md). The isolated hub contained two script fixtures. The record_run module raises an exception if executed. The validator parsed the source without executing it.
+- [Plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-19-21-37-builder-enforce-skill-import-boundaries.md). The isolated hub contained two script fixtures. The record_run module raises an exception if executed. The validator parsed the source without executing it.
 - In cases 1 and 3 the verification script imported record_command from runtime_evidence. In case 2 it imported the same name from record_run. I checked the nonzero exit, file, line and repair instruction. The valid control passed again.
 - The committed CLI ran three scenarios with seed 42 in 217 ms of driver time. The recorder rendered all three cases as complete for the same revision. I inspected stdout, stderr, the generated JSONL and Git status. The checkout stayed clean. The commands have no browser interface.
 - All 211 native tests across 18 files passed, including redaction and import fixtures. The hub emitted only the historical plan warnings. See the plan for remote readback.

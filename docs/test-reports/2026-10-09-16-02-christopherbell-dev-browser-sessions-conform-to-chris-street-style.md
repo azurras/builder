@@ -1,7 +1,7 @@
 # Browser sessions conform to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 18d of the style migration ([plan](../implementation-plans/2026-10-09-15-54-christopherbell-dev-browser-sessions-conform-to-chris-street-style.md)): browser session creation, authentication, renewal and revocation behave as before
+Slice 18d of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-15-54-christopherbell-dev-browser-sessions-conform-to-chris-street-style.md)): browser session creation, authentication, renewal and revocation behave as before
 
 ## Branch
 ``claude/style-browser-sessions-20261009` at candidate `92bc169e`` at candidate `92bc169`

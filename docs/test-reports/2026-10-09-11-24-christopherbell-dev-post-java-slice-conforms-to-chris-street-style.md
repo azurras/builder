@@ -1,7 +1,7 @@
 # Post Java slice conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 16a of the style migration ([plan](../implementation-plans/2026-10-09-11-20-christopherbell-dev-post-java-slice-conforms-to-chris-street-style.md)): posting, replies, likes, edits, threads, feeds, discovery, hiding and deletion behave as before
+Slice 16a of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-11-20-christopherbell-dev-post-java-slice-conforms-to-chris-street-style.md)): posting, replies, likes, edits, threads, feeds, discovery, hiding and deletion behave as before
 
 ## Branch
 ``claude/style-post-20261009` at candidate `58ded013`` at candidate `58ded01`

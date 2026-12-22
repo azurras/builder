@@ -1,7 +1,7 @@
 # Make Plans and Test Reports Pleasant to Read: Test Report
 
 ## Story/Issue
-User request on 2026-10-04: make the implementation plan and test report pleasant for humans to read. [Plan](../implementation-plans/2026-10-04-make-plans-and-test-reports-pleasant-to-read.md).
+User request on 2026-10-04: make the implementation plan and test report pleasant for humans to read. [Plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-04-make-plans-and-test-reports-pleasant-to-read.md).
 
 ## Branch
 Builder `main` at `d769e30`

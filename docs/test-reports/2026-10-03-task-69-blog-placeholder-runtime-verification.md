@@ -43,7 +43,7 @@ Pass: regression, full checks, candidate and deployed behavior. Expected non-ele
 
 ## Evidence
 
-PR1471 merge/CI, packaged hash, owned process handles, explicit candidate URI/connection logs, actual HTTP payloads and browser result; [audit plan](../implementation-plans/2026-09-23-christopherbell-dev-site-bug-audit-and-fixes.md).
+PR1471 merge/CI, packaged hash, owned process handles, explicit candidate URI/connection logs, actual HTTP payloads and browser result; [audit plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-09-23-christopherbell-dev-site-bug-audit-and-fixes.md).
 
 ## Bugs / Follow-ups
 

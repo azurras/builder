@@ -1,7 +1,7 @@
 # Narrow Command Center Release Metadata Failures: Test Report
 
 ## Story/Issue
-User-requested Chris Street Style codebase audit. [Implementation plan](../implementation-plans/2026-10-05-01-39-christopherbell-dev-narrow-command-center-release-metadata-failures.md).
+User-requested Chris Street Style codebase audit. [Implementation plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-01-39-christopherbell-dev-narrow-command-center-release-metadata-failures.md).
 
 ## Branch
 `codex/host-probe-release-metadata-20261005` at `ae96a270`

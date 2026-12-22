@@ -1,0 +1,6 @@
+interface:
+  display_name: "Write Change Spec"
+  short_description: "Write a durable spec and a local working plan"
+  default_prompt: "Use $write-change-spec to draft or review the authoritative change spec and maintain an adaptive local implementation plan."
+policy:
+  allow_implicit_invocation: true

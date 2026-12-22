@@ -16,11 +16,10 @@ from builder_hub import extract_status, first_heading, list_markdown, parse_date
 
 INDEX_TARGETS = {
     "docs/specs": "Change Specifications",
-    "docs/implementation-plans": "Implementation Plans",
     "docs/test-reports": "Test Reports",
 }
 
-# Plans and reports written before the Project section existed are listed under this heading, last.
+# Specs and reports written before the Project section existed are listed under this heading, last.
 UNLABELED_GROUP = "Before the Project field"
 
 
@@ -40,7 +39,7 @@ def item_line(index_file: Path, path: Path) -> str:
 
 
 def project_group_of(path: Path) -> str:
-    """The project a plan or report belongs to, from its Project section."""
+    """The project a spec or report belongs to, from its Project section."""
     return project_of(read_text(path)) or UNLABELED_GROUP
 
 

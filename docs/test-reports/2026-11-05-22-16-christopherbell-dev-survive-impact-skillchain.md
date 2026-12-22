@@ -1,7 +1,7 @@
 # Survive Impact skillchain: Test Report
 
 ## Story/Issue
-Prove the first two-player weapon skill sequence in the [starting-zone plan](../implementation-plans/2026-11-05-13-15-christopherbell-dev-build-an-ffxi-inspired-starting-zone-in-survive.md).
+Prove the first two-player weapon skill sequence in the [starting-zone plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-13-15-christopherbell-dev-build-an-ffxi-inspired-starting-zone-in-survive.md).
 
 ## Branch
 `codex/survive-party-skillchains` at `3616ac27c5fdad21467a7dcc59282bd29ba99102`.

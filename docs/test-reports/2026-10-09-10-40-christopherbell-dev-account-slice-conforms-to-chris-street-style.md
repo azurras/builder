@@ -1,7 +1,7 @@
 # Account slice conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 14 of the style migration ([plan](../implementation-plans/2026-10-09-10-33-christopherbell-dev-account-slice-conforms-to-chris-street-style.md)): sign-up, login, sessions, password reset, profiles, follows, trust, consent and admin protection behave as before
+Slice 14 of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-10-33-christopherbell-dev-account-slice-conforms-to-chris-street-style.md)): sign-up, login, sessions, password reset, profiles, follows, trust, consent and admin protection behave as before
 
 ## Branch
 `claude/style-account-20261009` at candidate `963e714`

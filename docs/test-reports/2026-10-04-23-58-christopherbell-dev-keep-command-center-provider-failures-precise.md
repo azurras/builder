@@ -1,7 +1,7 @@
 # Keep Command Center Provider Failures Precise: Test Report
 
 ## Story/Issue
-The user-requested Chris Street Style codebase audit. Individual plan: [Keep Command Center Provider Failures Precise](../implementation-plans/2026-10-04-23-31-christopherbell-dev-keep-command-center-provider-failures-precise.md). Draft PR #1477 is excluded.
+The user-requested Chris Street Style codebase audit. Individual plan: [Keep Command Center Provider Failures Precise](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-04-23-31-christopherbell-dev-keep-command-center-provider-failures-precise.md). Draft PR #1477 is excluded.
 
 ## Branch
 `codex/command-center-provider-failure-boundaries-20261004` at `d34d8e78`

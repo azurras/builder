@@ -1,7 +1,8 @@
 # Keep recent production problems visible in diagnostics: Test Report
 
 ## Story/Issue
-[Plan](../implementation-plans/2026-10-05-19-28-christopherbell-dev-keep-recent-production-problems-visible-in-diagnostics.md): diagnostics keep recent WARN/ERROR entries and top stack frames visible to standard users.
+[Plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-05-19-28-christopherbell-dev-keep-recent-production-problems-visible-in-diagnostics.md): diagnostics keep recent WARN/ERROR entries and top stack frames visible to standard users.
+
 
 ## Branch
 `claude/diagnostics-recent-problems-20261005` at candidate `3571135`

@@ -1,7 +1,7 @@
 # Mongo domain persistence conforms to Chris Street Style: Test Report
 
 ## Story/Issue
-Slice 18g of the style migration ([plan](../implementation-plans/2026-10-09-16-22-christopherbell-dev-mongo-domain-persistence-conforms-to-chris-street-style.md)): kind-scoped reads, writes, aggregations and leases behave as before
+Slice 18g of the style migration ([plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-10-09-16-22-christopherbell-dev-mongo-domain-persistence-conforms-to-chris-street-style.md)): kind-scoped reads, writes, aggregations and leases behave as before
 
 ## Branch
 ``claude/style-mongo-domain-20261009` at candidate `5b4e778d`` at candidate `5b4e778`

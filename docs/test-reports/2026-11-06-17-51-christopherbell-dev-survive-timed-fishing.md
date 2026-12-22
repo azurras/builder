@@ -1,7 +1,7 @@
 # Survive timed fishing: Test Report
 
 ## Story/Issue
-Implement the timed cast, bite and reel in the [first economy loop](../implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#first-gathering-fishing-and-trade-loop).
+Implement the timed cast, bite and reel in the [first economy loop](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-11-05-14-54-christopherbell-dev-survive-final-fantasy-xi-parity.md#first-gathering-fishing-and-trade-loop).
 
 ## Branch
 `codex/survive-timed-fishing` at `cb05119bb93c781d95d8bc5a329d1d819a239aca`.

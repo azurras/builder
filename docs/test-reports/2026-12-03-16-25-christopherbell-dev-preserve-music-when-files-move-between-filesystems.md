@@ -2,7 +2,7 @@
 
 ## Story/Issue
 
-[Approved Music revision transfer plan](../implementation-plans/2026-12-03-08-58-christopherbell-dev-preserve-music-when-files-move-between-filesystems.md).
+[Approved Music revision transfer plan](https://github.com/azurras/builder/blob/d94c692ad8c68211b3045f41f588871dffb43620/docs/implementation-plans/2026-12-03-08-58-christopherbell-dev-preserve-music-when-files-move-between-filesystems.md).
 
 ## Branch
 
