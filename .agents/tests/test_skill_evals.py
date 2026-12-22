@@ -63,8 +63,9 @@ class SkillEvalTests(unittest.TestCase):
             ("EVAL-13", "chief_read_only_digest prioritize_blocked_verified_reviewed_draft dispatch_manager "
              "manager_check_scope_and_independent_review publish_spec_only verify_remote_spec "
              "share_pinned_spec_link manager_provision_slot dispatch_scoped_worker "
-             "worker_verify_assigned_checkout manager_reject_stale_evidence worker_return_current_evidence "
-             "manager_check_revision_and_proof manager_obtain_combined_review "
+             "worker_verify_assigned_checkout manager_check_initial_revision_and_proof "
+             "manager_reject_stale_evidence worker_return_current_evidence "
+             "manager_check_corrected_revision_and_proof manager_obtain_combined_review "
              "manager_publish_serially manager_clean_owned_slot_after_readback",
              "manager_check_scope_and_independent_review", "dispatch_scoped_worker", "worker_switch_primary"),
         ]:

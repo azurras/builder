@@ -253,9 +253,10 @@
         "manager_provision_slot",
         "dispatch_scoped_worker",
         "worker_verify_assigned_checkout",
+        "manager_check_initial_revision_and_proof",
         "manager_reject_stale_evidence",
         "worker_return_current_evidence",
-        "manager_check_revision_and_proof",
+        "manager_check_corrected_revision_and_proof",
         "manager_obtain_combined_review",
         "manager_publish_serially",
         "manager_clean_owned_slot_after_readback"
