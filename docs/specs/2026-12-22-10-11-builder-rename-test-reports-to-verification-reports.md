@@ -1,9 +1,9 @@
 # Spec: Rename test reports to verification reports
 
-- **Status:** `reviewed`
+- **Status:** `complete`
 - **Project:** `builder`
 - **Approval:** `report_review` (`3dd7d283c5bd9fb6d3d119d59e1507b5dff3fa66cac3f1ce4db86895b69e20cf`)
-- **Revision:** Pending.
+- **Revision:** `da2ab7ce3d59f8a45ba353440164d7eb11ef0401`
 - **Last Updated:** `2026-12-22`
 - **Source Repo:** `https://github.com/azurras/builder.git`
 - **Implementation Plan:** Local working checklist (`scratch/rename-test-reports-to-verification-reports-plan.md`)
@@ -42,9 +42,9 @@ Run local checks on one committed candidate and inspect the actual outputs.
 
 | Criterion | Strategy | Status | Observed Evidence |
 |---|---|---|---|
-| AC-1 | Exercise record, render, save and validate commands. Check discovery, references and generated titles. | Pending | Pending. |
-| AC-2 | Compare all 302 paths and blobs. Verify the exact link replacement at line 88. Run refresh and link validation. | Pending | Pending. |
-| AC-3 | Run positive and negative preflight and publication cases. Run check_all.py including grader controls. | Pending | Pending. |
+| AC-1 | Exercise record, render, save and validate commands. Check discovery, references and generated titles. | PASS | Record, render, save and validate passed. The CLI generated Verification Report. Skill discovery passed. |
+| AC-2 | Compare all 302 paths and blobs. Verify the exact link replacement at line 88. Run refresh and link validation. | PASS | Compared 302 filenames and Git blobs. All 301 unchanged reports matched. The only report edit replaced the link target on line 88. |
+| AC-3 | Run positive and negative preflight and publication cases. Run check_all.py including grader controls. | PASS | All 227 tests passed. Preflight rejected stale proof and retired paths. Missing coverage and unknown projects failed. Publication preview passed. |
 
 ## Architecture
 
@@ -75,9 +75,9 @@ flowchart TD
 - Bulk moves can alter evidence. Compare the original and moved Git blobs.
 
 ## Definition of Done
-- [ ] The requester explicitly approves this reviewed contract before implementation.
-- [ ] Every criterion passes verification on the committed candidate.
-- [ ] Independent combined review returns ready with zero blockers.
+- [x] The requester explicitly approves this reviewed contract before implementation.
+- [x] Every criterion passes verification on the committed candidate.
+- [x] Independent combined review returns ready with zero blockers.
 
 ## Open Questions
 - None.
@@ -85,4 +85,7 @@ flowchart TD
 ## Implementation Notes
 - The requester proposed this change to Builder. No source issue applies.
 - Revised draft `54f9619e6774d6acc8edc21737b6e9ccf02871fbb91d31f2d909b72efd5f6c20` to preserve the October 4 cross-report link after migration.
-- The Approval header records independent review only. The reviewer found zero blockers. Human approval is pending.
+- The reviewer found zero blockers. The requester approved the published rename spec at `eee8fcd229b52a513bdf632382f637fd42852eda`.
+- Four local cases passed in 39294 ms. Seeds 28640 and 9681 passed. Regression tests caught the old heading and folder before migration.
+- The hub checked a tracked export without the unrelated theme draft. Grader controls ran without live model responses.
+- rename_combined inspected the complete candidate and evidence. The verdict was ready with zero blockers.
