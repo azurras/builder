@@ -7,11 +7,12 @@ import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
+from hub_locks import HubLockError
 from spoke_registry import Spoke, find_spoke, load_spokes, register_spoke, resolve_spoke_location
 from spoke_state import inspect_repository, origin_mismatch
 from spoke_worktrees import (create_worker_worktree, github_repository_of, list_worker_worktrees,
                              merged_heads_of, pull_request_summary, pull_requests_by_branch,
-                             remove_worktree, stale_worktree_decisions)
+                             remove_worker_worktree, remove_worktree, stale_worktree_decisions)
 
 
 def list_spokes(builder_root: Path) -> int:
@@ -88,6 +89,13 @@ def list_spoke_worktrees(builder_root: Path, spoke: Spoke) -> int:
     return 0
 
 
+def remove_spoke_worktree(builder_root: Path, spoke: Spoke, worker_name: str, *, force: bool = False) -> int:
+    checkout = verified_spoke_checkout(builder_root, spoke)
+    outcome = remove_worker_worktree(checkout, worker_name, spoke.default_branch, force=force)
+    print(outcome)
+    return 0
+
+
 def prune_spoke_worktrees(builder_root: Path, spoke: Spoke, *, minimum_age_days: float, dry_run: bool,
                           use_pull_requests: bool) -> int:
     checkout = resolve_spoke_location(builder_root, spoke).path
@@ -127,7 +135,7 @@ def main() -> int:
         nargs="?",
         choices=(
             "inspect", "list", "register", "locate", "clone",
-            "create-worktree", "list-worktrees", "prune-worktrees",
+            "create-worktree", "list-worktrees", "remove-worktree", "prune-worktrees",
         ),
         default="inspect",
     )
@@ -139,9 +147,11 @@ def main() -> int:
     parser.add_argument("--repository", help="register: https, ssh or user@host:path remote")
     parser.add_argument("--description", help="register: one sentence; say which instructions own build and run")
     parser.add_argument("--default-branch", default="main", help="register: default branch (default: main)")
-    parser.add_argument("--worker", help="create-worktree: worker slug (lowercase letters, digits, hyphens)")
+    parser.add_argument("--worker", help="create-worktree / remove-worktree: worker slug (lowercase letters, digits, hyphens)")
     parser.add_argument("--branch", help="create-worktree: optional branch name (default: work/<worker>)")
     parser.add_argument("--base", help="create-worktree: optional base revision (default: origin/<default-branch>)")
+    parser.add_argument("--force", action="store_true",
+                        help="remove-worktree: unlock and remove even if dirty, untracked, or unmerged")
     parser.add_argument("--dry-run", action="store_true", help="prune-worktrees: report without removing")
     parser.add_argument("--min-age-days", type=float, default=7.0,
                         help="prune-worktrees: keep worktrees Git touched more recently (default: 7)")
@@ -161,7 +171,7 @@ def main() -> int:
                 parser.error("register requires --spoke, --name, --repository and --description, and not --path")
             return register_new_spoke(builder_root, args)
         spoke = find_spoke(builder_root, args.spoke) if args.spoke else None
-        if args.mode in {"locate", "clone", "create-worktree", "list-worktrees", "prune-worktrees"}:
+        if args.mode in {"locate", "clone", "create-worktree", "list-worktrees", "remove-worktree", "prune-worktrees"}:
             if spoke is None:
                 parser.error(f"{args.mode} requires --spoke")
             if args.mode == "create-worktree":
@@ -170,6 +180,10 @@ def main() -> int:
                 return create_spoke_worktree(builder_root, spoke, args.worker, branch=args.branch, base_ref=args.base)
             if args.mode == "list-worktrees":
                 return list_spoke_worktrees(builder_root, spoke)
+            if args.mode == "remove-worktree":
+                if not args.worker:
+                    parser.error("remove-worktree requires --worker")
+                return remove_spoke_worktree(builder_root, spoke, args.worker, force=args.force)
             if args.mode == "prune-worktrees":
                 return prune_spoke_worktrees(builder_root, spoke, minimum_age_days=args.min_age_days,
                                              dry_run=args.dry_run, use_pull_requests=args.pull_requests)
@@ -185,7 +199,7 @@ def main() -> int:
                 failed = True
         print(content, end="")
         return 1 if failed else 0
-    except (ValueError, OSError) as error:
+    except (ValueError, OSError, HubLockError) as error:
         print(str(error), file=sys.stderr)
         return 2
 

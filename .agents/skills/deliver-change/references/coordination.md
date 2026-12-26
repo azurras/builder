@@ -1,15 +1,17 @@
 # Coordination
 
-Every change has two independent reviews. Review the spec before edits. Review the complete implementation and evidence together after verification. Use Handoff and Return when transferring work.
+Every change has two independent reviews. Review the spec before edits. Review the complete implementation and evidence together after verification. Use Handoff, Compact Return, and [roles and parallelism](../../chief-of-staff/references/roles-and-parallelism.md) when transferring work.
 
 ## Independent Review
 
+Run mechanical pre-checks (`check_spec.py`, `check_all.py`, linters, and native tests) before spawning an LLM reviewer. Fix mechanical failures before requesting review. Send a compact review packet that links to full evidence files on disk rather than pasting raw logs.
+
 Assign the review to a separate agent or an authorized person who did not write, revise or verify the work under review. Give the reviewer read-only work (unless the reviewer is also performing an adversarial Break It pass against the running candidate). The author makes any corrections. If the first reviewer is unavailable, assign another independent reviewer. Keep the step open until a reviewer returns a verdict.
 
-| Review | What to send |
+| Review | What to send (compact review packet) |
 |---|---|
-| Spec | Request, baseline, local spec path and fingerprint, working checklist and [review criteria](../../write-change-spec/SKILL.md#change-spec-spec-v2). |
-| Implementation and evidence | Original reviewed spec, base and candidate commits, complete diff including any pending files, native results and local report when applicable. Include the proof for every AC and the reason for any runtime exclusion. |
+| Spec | Request, baseline, staged or tracked spec path, fingerprint, `check_spec.py` result, working checklist, and [review criteria](../../write-change-spec/SKILL.md#change-spec-spec-v2). |
+| Implementation and evidence | Original reviewed spec, base and candidate commits, diff stat and complete diff including pending files, mechanical check summary, and disk paths to native results and local reports. Include proof for every AC and any runtime exclusion reason. |
 
 The combined reviewer must be independent of implementation and verification. Compare the code and actual evidence with the same spec and revision. Check negative paths, logs, side effects, browser behavior when applicable and the depth of the Break It pass. For native-only changes inspect the actual checks and results.
 
@@ -43,6 +45,8 @@ For a spoke, locate the checkout with `manage_spoke_repositories.py locate`. For
 
 ## Return
 
+Subagents return the [compact return schema](../../chief-of-staff/references/roles-and-parallelism.md#compact-return-schema) (15 lines or fewer) while leaving full transcripts on disk.
+
 1. Compare the result with the assignment. For an investigation, check the cited sources and reconcile conflicting findings. Stop at the requested boundary.
 2. For implementation, inspect the actual diff from the assigned base. Match the full local commit in the assigned checkout to the return and the verification report. Check the evidence for each criterion. Reject stale evidence and rerun affected checks on the current candidate.
 3. If a Worker fails or stops responding, confirm it has stopped before transferring ownership. Preserve partial work. Inspect the diff, list unfinished checks and reassign only the remaining work. Keep the slot reserved if ownership is uncertain.
@@ -51,12 +55,21 @@ For a spoke, locate the checkout with `manage_spoke_repositories.py locate`. For
 
 If work is blocked or parked, it remains incomplete. Keep the issue open unless the user requested cancellation.
 
+## Intra-Project Fan-Out and Pipelining
+
+A Project Manager parallelizes independent steps inside one project while preserving one candidate and one serialized publication path.
+
+1. **Step 1 parallel reconnaissance.** Spawn read-only Researchers concurrently to inspect modules, callers, schemas, and tests. Reconcile findings before drafting the spec. Concurrent Managers write drafts to `.git/builder-staging/` using `new_spec.py --staged` to avoid touching `docs/specs/index.md`.
+2. **Step 3 Manager integration branch.** Hold one integration branch in the assigned spoke slot (or primary Builder checkout for hub work). Assign disjoint file ownership to parallel Workers, integrate patches onto the branch, and commit one unified candidate.
+3. **Step 4 parallel verification legs.** Run native test suites and isolated browser or CLI verification legs concurrently against the committed candidate. Collect all observed evidence before Step 5.
+4. **Background CI and centralized queues.** Watch spoke CI asynchronously with `wait_for_github.py` so unrelated projects keep moving. Hand verified `autoDeploy` PRs to the single `wait_for_github.py queue` owner. Promote staged specs via `new_spec.py --promote` and publish Builder `main` serially under `hub-publish.lock`.
+
 ## Parallel Spoke Worktrees
 
-Keep Builder publication single-writer on the primary Builder checkout. Use the primary spoke checkout for a single task. Honor explicit checkout restrictions. Use isolated linked worktrees for independent concurrent spoke changes only. Serialize tasks that share mutable resources or depend on each other.
+Keep Builder publication single-writer on the primary Builder checkout under `hub-publish.lock`. Use the primary spoke checkout for a single task. Honor explicit checkout restrictions. Use isolated linked worktrees for independent concurrent spoke changes only. Serialize tasks that share mutable resources or depend on each other.
 
-1. The Chief of Staff reads the queue and sends briefs. Only the Manager provisions slots. Confirm the trusted origin, fetch the spoke default branch and inspect existing slots with `list-worktrees --spoke <slug>`. Preserve unrelated work.
-2. From Builder the Manager runs `python .agents/skills/deliver-change/scripts/manage_spoke_repositories.py create-worktree --spoke <slug> --worker <worker-slug> --base origin/<default>`. Resolve the returned base_ref to a commit. Pass that commit and the returned path, branch, port and scratch_dir to the Worker. Confirm the port is still available before startup. Never share databases, scratch paths or ports between workers.
+1. The Chief of Staff reads the queue, tracks assignments on `chief_of_staff_board.py`, and sends briefs. Only the Manager provisions slots. Confirm the trusted origin, fetch the spoke default branch and inspect existing slots with `list-worktrees --spoke <slug>`. Preserve unrelated work.
+2. From Builder the Manager runs `python .agents/skills/deliver-change/scripts/manage_spoke_repositories.py create-worktree --spoke <slug> --worker <worker-slug> --base origin/<default>`. This reserves an exclusive port block in `.slots.json` and writes `.scratch/<worker-slug>/slot.env`. Resolve the returned `base_ref` to a commit. Pass that commit and the returned path, branch, port block, env file, and `scratch_dir` to the Worker. Never share databases, scratch paths, or ports between workers.
 3. The Worker operates only inside the assigned spoke checkout and scratch space. Verify the branch and base before editing. Commit locally and verify the full candidate there. Return its SHA and evidence to the Manager. Never switch the primary checkout or push Builder changes.
-4. The Manager obtains combined independent review. Use [spoke publication](../../publish-spoke-changes/SKILL.md#steps) in the assigned slot, including preflight with its explicit path, pinned merge and deployment readback. Repeat verification and review if the candidate changes.
-5. After readback the Manager checks the owned slot for local work and preserves required evidence. Use the [cleanup procedure](../../publish-spoke-changes/SKILL.md#cleanup). Keep any dirty, unmerged, unrelated or uncertain slot intact.
+4. The Manager obtains combined independent review. Use [spoke publication](../../publish-spoke-changes/SKILL.md#steps) in the assigned slot, including preflight with its explicit path, pinned merge, centralized `autoDeploy` queueing where applicable, and deployment readback. Repeat verification and review if the candidate changes.
+5. After readback the Manager checks the owned slot for local work and preserves required evidence. Use `manage_spoke_repositories.py remove-worktree --spoke <slug> --worker <worker-slug>` under the [cleanup procedure](../../publish-spoke-changes/SKILL.md#cleanup). Keep any dirty, unmerged, unrelated or uncertain slot intact.

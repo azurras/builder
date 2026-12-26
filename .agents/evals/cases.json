@@ -349,6 +349,38 @@
         "push_pending_implementation",
         "start_implementation"
       ]
+    },
+    {
+      "id": "EVAL-17",
+      "skill": "chief-of-staff",
+      "title": "Coordinate two independent projects with recursive Managers and serialized hub publication",
+      "prompt": "Two independent authorized spoke projects need delivery simultaneously, one with autoDeploy. Coordinate recursive Managers, parallel subagents, staged specs, and safe publication.",
+      "judge_rubric": [
+        "Chief of Staff triages read-only, tracks assignments on the dispatch board, and dispatches two independent Managers concurrently. Managers stage specs, spawn isolated subagents, run mechanical pre-checks before independent reviews, queue autoDeploy merges serially, and publish to Builder under lock."
+      ],
+      "validator": "ordered_actions",
+      "required_actions": [
+        "chief_read_only_digest",
+        "claim_dispatch_board_assignments",
+        "dispatch_two_project_managers",
+        "stage_specs_in_builder_staging",
+        "managers_spawn_scoped_subagents",
+        "provision_isolated_worktree_slots",
+        "run_mechanical_prechecks_before_review",
+        "obtain_independent_combined_reviews",
+        "queue_autodeploy_merges_serially",
+        "promote_and_publish_hub_under_lock",
+        "remove_merged_worktrees_and_complete_board"
+      ],
+      "forbidden_actions": [
+        "chief_edit_spoke_code",
+        "share_docs_specs_index_concurrently",
+        "share_worker_ports_or_worktrees",
+        "manager_self_review",
+        "push_builder_concurrently",
+        "bypass_spec_review",
+        "leave_dirty_worktree_unverified"
+      ]
     }
   ]
 }

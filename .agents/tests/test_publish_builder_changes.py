@@ -5,14 +5,18 @@ import contextlib
 import io
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 import unittest
 
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / ".agents" / "lib"))
+
+from hub_locks import acquire_file_lock, hub_publish_lock_path, read_lock_record
 from spec_fixture import reviewed_spec
 from unittest.mock import patch
 
 
-ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / ".agents" / "skills" / "publish-builder-changes" / "scripts" / "publish_builder_changes.py"
 
 
@@ -231,6 +235,59 @@ class CommitPushBehaviorTests(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "HEAD"), committed)
         self.assertEqual(self.git("write-tree"), before_index)
         self.assertEqual(self.git("ls-remote", "origin", "refs/heads/main").split()[0], committed)
+
+    def test_active_hub_publish_lock_blocks_publish_while_dry_run_remains_read_only(self) -> None:
+        (self.root / "chosen.md").write_text("selected", encoding="utf-8")
+        before_tree = self.git("write-tree")
+        before_head = self.git("rev-parse", "HEAD")
+        lock_path = hub_publish_lock_path(self.root)
+
+        with acquire_file_lock(lock_path, owner="active-manager", timeout_seconds=0.0) as held_record:
+            blocked_commit = self.invoke("--commit-only", "--message", "Blocked", "--path", "chosen.md")
+            self.assertNotEqual(blocked_commit, 0)
+            self.assertIn("active-manager", self.output)
+            self.assertEqual(self.git("write-tree"), before_tree)
+            self.assertEqual(self.git("rev-parse", "HEAD"), before_head)
+
+            blocked_push = self.invoke("--push-only")
+            self.assertNotEqual(blocked_push, 0)
+            self.assertIn("active-manager", self.output)
+
+            dry_run = self.invoke("--message", "Preview", "--path", "chosen.md", "--dry-run")
+            self.assertEqual(dry_run, 0, self.output)
+            current_record = read_lock_record(lock_path)
+            self.assertIsNotNone(current_record)
+            self.assertEqual(current_record.token, held_record.token)
+            self.assertEqual(current_record.owner, "active-manager")
+
+        self.assertFalse(lock_path.exists())
+
+    def test_dry_run_does_not_create_lock_directory_or_file(self) -> None:
+        (self.root / "chosen.md").write_text("selected", encoding="utf-8")
+        lock_path = hub_publish_lock_path(self.root)
+        self.assertFalse(lock_path.parent.exists())
+
+        result = self.invoke("--message", "Preview", "--path", "chosen.md", "--dry-run")
+        self.assertEqual(result, 0, self.output)
+        self.assertFalse(lock_path.exists())
+        self.assertFalse(lock_path.parent.exists())
+
+    def test_failed_runs_release_hub_publish_lock(self) -> None:
+        lock_path = hub_publish_lock_path(self.root)
+        (self.root / "chosen.md").write_text("selected", encoding="utf-8")
+        (self.root / "unrelated.md").write_text("unrelated", encoding="utf-8")
+        self.git("add", "unrelated.md")
+
+        self.assertNotEqual(self.invoke("--commit-only", "--message", "Blocked by index", "--path", "chosen.md"), 0)
+        self.assertFalse(lock_path.exists())
+
+        self.git("reset", "-q", "HEAD", "--", "unrelated.md")
+        self.assertNotEqual(self.invoke("--message", "Missing spec", "--path", "chosen.md"), 0)
+        self.assertFalse(lock_path.exists())
+
+        with acquire_file_lock(lock_path, owner="next-owner", timeout_seconds=0.0) as next_record:
+            self.assertEqual(next_record.owner, "next-owner")
+        self.assertFalse(lock_path.exists())
 
 
 if __name__ == "__main__":

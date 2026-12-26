@@ -4,12 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
+import os
 from pathlib import Path
 import subprocess
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[3] / "lib"))
 from change_spec import contract_id, report_errors, spec_metadata, validate_spec
+from hub_locks import HubLockError, acquire_file_lock, hub_publish_lock_path
 from spoke_registry import require_active_project
 
 
@@ -175,52 +178,62 @@ def main() -> int:
         return fail(f"Refusing unexpected origin remote: {remote}")
 
     try:
-        print("Repository:", root)
-        print("Branch:", branch)
-        print("Remote:", remote)
-        print("Status:")
-        print(run_git(root, ["status", "--short", "--branch"]).stdout.strip())
-        if not args.push_only:
-            paths = selected_paths(root, args.paths)
-            staged = set(filter(None, run_git(root, ["diff", "--cached", "--name-only", "--no-renames", "-z"]).stdout.split("\0")))
-            unrelated = staged - set(paths)
-            if unrelated:
-                return fail(f"Unrelated files are already staged; leave them intact and resolve the selection first: {sorted(unrelated)!r}")
-            print("Selected files:", paths)
-            print("Commit message:", message)
-        else:
-            print("Push-only: existing main commits will be pushed; the index and working files are unchanged.")
+        lock_context = (
+            contextlib.nullcontext()
+            if args.dry_run
+            else acquire_file_lock(
+                hub_publish_lock_path(root),
+                owner=f"publish-builder-changes:{os.getpid()}",
+                timeout_seconds=0.0,
+            )
+        )
+        with lock_context:
+            print("Repository:", root)
+            print("Branch:", branch)
+            print("Remote:", remote)
+            print("Status:")
+            print(run_git(root, ["status", "--short", "--branch"]).stdout.strip())
+            if not args.push_only:
+                paths = selected_paths(root, args.paths)
+                staged = set(filter(None, run_git(root, ["diff", "--cached", "--name-only", "--no-renames", "-z"]).stdout.split("\0")))
+                unrelated = staged - set(paths)
+                if unrelated:
+                    return fail(f"Unrelated files are already staged; leave them intact and resolve the selection first: {sorted(unrelated)!r}")
+                print("Selected files:", paths)
+                print("Commit message:", message)
+            else:
+                print("Push-only: existing main commits will be pushed; the index and working files are unchanged.")
 
-        if args.dry_run:
-            print("Dry run complete; no changes staged, committed, or pushed.")
-            return 0
-
-        if not args.push_only:
-            paths_to_stage = paths_needing_staging(root, paths)
-            if paths_to_stage:
-                run_git(root, ["--literal-pathspecs", "add", "--", *paths_to_stage])
-            staged = set(filter(None, run_git(root, ["diff", "--cached", "--name-only", "--no-renames", "-z"]).stdout.split("\0")))
-            if staged - set(paths):
-                return fail("The index changed outside the selected files; refusing to commit. Inspect the index before retrying.")
-            if not staged:
-                print("No selected changes to commit. To publish existing commits, inspect them and use --push-only.")
+            if args.dry_run:
+                print("Dry run complete; no changes staged, committed, or pushed.")
                 return 0
-            commit = run_git(root, ["commit", "-m", message])
-            print(commit.stdout.strip())
 
-        if args.commit_only:
+            if not args.push_only:
+                paths_to_stage = paths_needing_staging(root, paths)
+                if paths_to_stage:
+                    run_git(root, ["--literal-pathspecs", "add", "--", *paths_to_stage])
+                staged = set(filter(None, run_git(root, ["diff", "--cached", "--name-only", "--no-renames", "-z"]).stdout.split("\0")))
+                if staged - set(paths):
+                    return fail("The index changed outside the selected files; refusing to commit. Inspect the index before retrying.")
+                if not staged:
+                    print("No selected changes to commit. To publish existing commits, inspect them and use --push-only.")
+                    return 0
+                commit = run_git(root, ["commit", "-m", message])
+                print(commit.stdout.strip())
+
+            if args.commit_only:
+                return 0
+            commit_hash = run_git(root, ["rev-parse", "HEAD"]).stdout.strip()
+            check_publication(root, commit_hash, args.report)
+            print(f"Pushing existing commit {commit_hash}; a failed push can be retried with --push-only.")
+            push = run_git(root, ["push", "origin", f"{commit_hash}:refs/heads/{EXPECTED_BRANCH}"])
+            if push.stdout.strip():
+                print(push.stdout.strip())
+            if push.stderr.strip():
+                print(push.stderr.strip())
+            print(f"Pushed {commit_hash} to origin {EXPECTED_BRANCH}.")
             return 0
-        commit_hash = run_git(root, ["rev-parse", "HEAD"]).stdout.strip()
-        check_publication(root, commit_hash, args.report)
-        print(f"Pushing existing commit {commit_hash}; a failed push can be retried with --push-only.")
-        push = run_git(root, ["push", "origin", f"{commit_hash}:refs/heads/{EXPECTED_BRANCH}"])
-        if push.stdout.strip():
-            print(push.stdout.strip())
-        if push.stderr.strip():
-            print(push.stderr.strip())
-        print(f"Pushed {commit_hash} to origin {EXPECTED_BRANCH}.")
-        return 0
-    except (ValueError, OSError) as exc:
+    except (HubLockError, ValueError, OSError) as exc:
         return fail(str(exc))
     except subprocess.CalledProcessError as exc:
         if exc.stdout.strip():

@@ -7,6 +7,8 @@ import subprocess
 
 from builder_hub import first_heading, list_markdown, read_text
 from change_spec import spec_metadata
+from dispatch_board import ACTIVE_STATUSES, load_dispatch_assignments
+from hub_locks import list_staged_specs
 from spoke_registry import load_spokes, resolve_spoke_location
 from spoke_worktrees import list_worker_worktrees
 
@@ -101,14 +103,54 @@ def collect_spokes_and_worktrees(root: Path) -> list[dict[str, object]]:
     return spoke_rows
 
 
+def collect_dispatch_state(root: Path) -> dict[str, object]:
+    """Read active dispatch assignments, publish queue, and staged specs without mutating .git."""
+    resolved = root.expanduser().resolve()
+    staged_specs = [path.name for path in list_staged_specs(resolved)]
+    try:
+        assignments = load_dispatch_assignments(resolved)
+    except (ValueError, OSError) as error:
+        return {
+            "active_assignments": [],
+            "publish_queue": [],
+            "staged_specs": staged_specs,
+            "dispatch_error": str(error),
+        }
+    active_assignments = [
+        item.as_dict()
+        for item in assignments
+        if item.status in ACTIVE_STATUSES
+    ]
+    publish_queue = [
+        item.as_dict()
+        for item in assignments
+        if item.status == "publish_ready"
+    ]
+    return {
+        "active_assignments": active_assignments,
+        "publish_queue": publish_queue,
+        "staged_specs": staged_specs,
+        "dispatch_error": "",
+    }
+
+
+def _escape_table_cell(text: str) -> str:
+    return text.replace("|", "\\|").replace("\n", " ").strip()
+
+
 def build_digest_data(root: Path) -> dict[str, object]:
     resolved = root.expanduser().resolve()
     all_specs = collect_specs(resolved)
     active_specs = [spec.as_dict() for spec in all_specs if spec.status != "complete"]
     completed_specs = [spec.as_dict() for spec in all_specs if spec.status == "complete"]
     spokes = collect_spokes_and_worktrees(resolved)
+    dispatch_state = collect_dispatch_state(resolved)
     return {
         "active_queue": active_specs,
+        "active_assignments": dispatch_state["active_assignments"],
+        "publish_queue": dispatch_state["publish_queue"],
+        "staged_specs": dispatch_state["staged_specs"],
+        "dispatch_error": dispatch_state["dispatch_error"],
         "completed_count": len(completed_specs),
         "recent_completed": completed_specs[-5:],
         "spokes": spokes,
@@ -126,6 +168,57 @@ def render_digest_markdown(data: dict[str, object]) -> str:
         for spec in active_queue:
             cand = spec["candidate"][:12] if spec["candidate"] else "Pending"
             lines.append(f"| `{spec['status']}` | `{spec['project']}` | `{spec['filename']}` | `{cand}` |")
+    lines.append("")
+
+    lines.append("## Active Dispatch Board")
+    dispatch_error = data.get("dispatch_error", "")
+    active_assignments = data.get("active_assignments", [])
+    if dispatch_error:
+        lines.append(f"- Dispatch ledger error: {dispatch_error}")
+    elif not active_assignments:
+        lines.append("- No active dispatch assignments.")
+    else:
+        lines.extend([
+            "| ID | Role | Access | Parent | Project | Status | Branch | Summary |",
+            "| --- | --- | --- | --- | --- | --- | --- | --- |",
+        ])
+        for item in active_assignments:
+            parent = item["parent_id"] or "-"
+            branch = _escape_table_cell(item["branch"]) if item["branch"] else "-"
+            summary = _escape_table_cell(item["summary"]) if item["summary"] else "-"
+            lines.append(
+                f"| `{item['assignment_id']}` | `{item['role']}` | `{item['access']}` "
+                f"| `{parent}` | `{item['project']}` | `{item['status']}` "
+                f"| `{branch}` | {summary} |"
+            )
+    lines.append("")
+
+    lines.append("## Hub Publish Queue")
+    publish_queue = data.get("publish_queue", [])
+    if not publish_queue:
+        lines.append("- No assignments waiting for hub publication.")
+    else:
+        lines.extend([
+            "| ID | Project | Spec | Candidate | PR |",
+            "| --- | --- | --- | --- | --- |",
+        ])
+        for item in publish_queue:
+            spec_label = _escape_table_cell(item["spec_path"]) if item["spec_path"] else "Pending"
+            cand = item["candidate_sha"][:12] if item["candidate_sha"] else "Pending"
+            pr_label = _escape_table_cell(item["pr_url"]) if item["pr_url"] else "-"
+            lines.append(
+                f"| `{item['assignment_id']}` | `{item['project']}` "
+                f"| `{spec_label}` | `{cand}` | {pr_label} |"
+            )
+    lines.append("")
+
+    lines.append("## Staged Specs")
+    staged_specs = data.get("staged_specs", [])
+    if not staged_specs:
+        lines.append("- No staged specs.")
+    else:
+        for filename in staged_specs:
+            lines.append(f"- `{filename}`")
     lines.append("")
 
     lines.append("## Spokes & Active Worktrees")

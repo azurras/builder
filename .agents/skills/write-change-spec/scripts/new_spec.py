@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import os
 from pathlib import Path
 import sys
 
@@ -12,6 +13,7 @@ sys.path.insert(0, str(LIB))
 
 from builder_hub import slugify, write_text
 from change_spec import validate_spec
+from hub_locks import HubLockError, promote_staged_spec, staging_directory_of
 from spoke_registry import find_spoke, require_active_project
 
 BUILDER_REPOSITORY = "https://github.com/azurras/builder.git"
@@ -118,18 +120,67 @@ flowchart TD
 """
 
 
+def promote_staged_from_cli(root: Path, args: argparse.Namespace) -> int:
+    disallowed = [
+        flag
+        for flag, value in (
+            ("--project", args.project),
+            ("--title", args.title),
+            ("--reason", args.reason),
+            ("--source-repo", args.source_repo),
+        )
+        if value is not None
+    ]
+    if disallowed:
+        print(f"--promote cannot be combined with {', '.join(disallowed)}.", file=sys.stderr)
+        return 2
+    try:
+        promoted_path = promote_staged_spec(
+            root,
+            args.promote,
+            owner=f"new-spec-promote:{os.getpid()}",
+            timeout_seconds=0.0,
+        )
+    except (ValueError, HubLockError, OSError) as error:
+        print(error, file=sys.stderr)
+        return 1
+    print(promoted_path)
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--project", required=True, help="Active Builder project slug")
-    parser.add_argument("--title", required=True, help="Short imperative spec title")
+    parser.add_argument("--project", help="Active Builder project slug")
+    parser.add_argument("--title", help="Short imperative spec title")
     parser.add_argument("--mode", choices=("runtime", "native"), default="native", help="Proof mode")
     parser.add_argument("--reason", help="Required when --mode native: concrete reason nothing runs")
     parser.add_argument("--source-repo", help="Optional override for Source Repo metadata")
     parser.add_argument("--root", type=Path, default=Path("."), help="Builder repository root")
-    parser.add_argument("--output", type=Path, help="Optional explicit output file path")
+    destination = parser.add_mutually_exclusive_group()
+    destination.add_argument("--output", type=Path, help="Optional explicit output file path")
+    destination.add_argument(
+        "--staged",
+        action="store_true",
+        help="Write the draft spec into .git/builder-staging/ instead of docs/specs/",
+    )
+    destination.add_argument(
+        "--promote",
+        type=Path,
+        help="Promote a validated staged spec from .git/builder-staging/ into docs/specs/ under hub-publish.lock",
+    )
     args = parser.parse_args(argv)
 
     root = args.root.expanduser().resolve()
+    if args.promote is not None:
+        return promote_staged_from_cli(root, args)
+
+    if args.project is None or not args.project.strip():
+        print("--project is required when creating a spec.", file=sys.stderr)
+        return 2
+    if args.title is None:
+        print("--title is required when creating a spec.", file=sys.stderr)
+        return 2
+    project = args.project.strip()
     title = args.title.strip()
     if not title:
         print("Title must be non-empty.", file=sys.stderr)
@@ -139,7 +190,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     try:
-        require_active_project(root, args.project)
+        require_active_project(root, project)
     except ValueError as error:
         print(error, file=sys.stderr)
         return 2
@@ -147,26 +198,37 @@ def main(argv: list[str] | None = None) -> int:
     now = dt.datetime.now().astimezone()
     today = now.date().isoformat()
     slug = slugify(title, fallback="change", max_length=60)
-    output_path = (
-        args.output.expanduser().resolve()
-        if args.output
-        else root / "docs" / "specs" / f"{now.strftime('%Y-%m-%d-%H-%M')}-{args.project}-{slug}.md"
-    )
+    filename = f"{now.strftime('%Y-%m-%d-%H-%M')}-{project}-{slug}.md"
+    if args.staged:
+        try:
+            staging_dir = staging_directory_of(root)
+        except ValueError as error:
+            print(error, file=sys.stderr)
+            return 1
+        output_path = staging_dir / filename
+        validation_path = root / "docs" / "specs" / filename
+    elif args.output:
+        output_path = args.output.expanduser().resolve()
+        validation_path = output_path
+    else:
+        output_path = root / "docs" / "specs" / filename
+        validation_path = output_path
+
     if output_path.exists():
         print(f"Refusing to overwrite existing spec: {output_path}", file=sys.stderr)
         return 1
 
-    source_repo = resolve_source_repo(root, args.project, args.source_repo)
+    source_repo = resolve_source_repo(root, project, args.source_repo)
     content = render_spec_v2(
         title=title,
-        project=args.project,
+        project=project,
         source_repo=source_repo,
         mode=args.mode,
         reason=args.reason.strip() if args.reason else None,
         today=today,
         plan_note=f"Local working checklist (`scratch/{slug}-plan.md`)",
     )
-    problems = validate_spec(content, output_path)
+    problems = validate_spec(content, validation_path)
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1

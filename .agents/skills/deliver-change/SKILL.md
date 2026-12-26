@@ -47,27 +47,27 @@ The [local quality checks](../publish-builder-changes/SKILL.md#local-quality-che
 
 ### 1. Write or update the spec
 
-Confirm the authorized outcome and stop condition. Follow the trust and authority rules in AGENTS.md. For issue and PR discussions use triage_github_comments.py. Only azurras may direct work there. Locate the registered project, refresh its trusted baseline, inspect instructions, reproduce the problem and identify applicable risks. For a spoke follow [repository inspection](references/repository-inspection.md) and [publication](../publish-spoke-changes/SKILL.md).
+Confirm the authorized outcome and stop condition. Follow the trust and authority rules in AGENTS.md. For issue and PR discussions use triage_github_comments.py. Only azurras may direct work there. Locate the registered project, refresh its trusted baseline, inspect instructions, reproduce the problem and identify applicable risks. Dispatch parallel read-only Researchers when inspecting multiple modules, schemas, or test suites. For a spoke follow [repository inspection](references/repository-inspection.md) and [publication](../publish-spoke-changes/SKILL.md).
 
-Use [the spec and internal planning procedure](../write-change-spec/SKILL.md). Preserve the user's original obligations. Check the scope, design rationale, risks and verification strategy before editing. Keep the implementation sequence local.
+Use [the spec and internal planning procedure](../write-change-spec/SKILL.md). When running concurrently with other Managers, scaffold the spec inside gitignored `.git/builder-staging/` using `new_spec.py --staged` so `docs/specs/index.md` stays untouched until publication. Preserve the user's original obligations. Check the scope, design rationale, risks and verification strategy before editing. Keep the implementation sequence local.
 
 ### 2. Independently review the spec
 
-Obtain [independent review](references/coordination.md#independent-review) of the spec and local checklist. Fix blockers and repeat. Record the approved fingerprint and retain the reviewed copy.
+Run `check_spec.py` as a mechanical pre-check before spawning the spec reviewer. Send a compact review packet containing the spec path, fingerprint, request, baseline, and checklist. Obtain [independent review](references/coordination.md#independent-review) of the spec and local checklist. Fix blockers and repeat. Record the approved fingerprint and retain the reviewed copy.
 
-Run check_spec.py against the reviewed record. Resolve changed commitments through explicit revision and review.
+Run `check_spec.py` again against the reviewed record. Resolve changed commitments through explicit revision and review.
 
-Before presenting a spec to the requester, [publish the reviewed spec and any index changes](../publish-builder-changes/SKILL.md) to GitHub. Check outgoing commits first. Never include pending implementation work. Verify the remote content and share a link pinned to that commit. If you cannot publish safely, report the blocker and withhold the spec. When no presentation is needed, keep the spec local until delivery.
+Before presenting a spec, promote any staged copy with `new_spec.py --promote`. Then [publish the reviewed spec and index changes](../publish-builder-changes/SKILL.md) to GitHub under `hub-publish.lock`. Check outgoing commits first. Never include pending implementation work. Verify the remote content and share a link pinned to that commit. If you cannot publish safely, report the blocker and withhold the spec. When no presentation is needed, keep the spec local or staged until delivery.
 
 Stop at the requested boundary for planning only. For delivery, proceed automatically within existing authority. Apply the gates in AGENTS.md when necessary.
 
 ### 3. Implement
 
-Apply write-chris-street-style-code. Reuse the Before-Edit Brief. Use the primary Builder checkout for hub work. For spokes follow [checkout ownership](references/coordination.md#parallel-spoke-worktrees). Keep a single task in the primary spoke checkout unless assigned a worker slot. Add regression cases, run independent native checks concurrently where isolated and inspect the complete diff. Commit the scoped candidate locally. For Builder use publish-builder-changes with --commit-only.
+Apply write-chris-street-style-code. Reuse the Before-Edit Brief. Use the primary Builder checkout for hub work. For spokes follow [checkout ownership](references/coordination.md#parallel-spoke-worktrees). Keep a single task in the primary spoke checkout unless assigned a worker slot. For multi-file work inside one project, the Manager owns an integration branch and dispatches disjoint-file Workers in parallel. Integrate Worker changes on that branch, add regression cases, run independent native checks concurrently where isolated, and inspect the complete diff. Commit one scoped candidate locally. For Builder use publish-builder-changes with --commit-only.
 
 ### 4. Verify every acceptance criterion
 
-Run the native checks on the committed candidate. For any application repository use [verify-local-app](../verify-local-app/SKILL.md) before any PR, including drafts. Record local runtime cases with [write-verification-report](../write-verification-report/SKILL.md) and render with --spec. When nothing runs, give the reviewed reason in Proof Mode and record actual native results for each criterion.
+Run the native checks on the committed candidate. Execute independent verification legs in parallel (such as native unit suites alongside isolated browser or CLI checks) and aggregate results onto the same candidate SHA. For any application repository use [verify-local-app](../verify-local-app/SKILL.md) before any PR, including drafts. Record local runtime cases with [write-verification-report](../write-verification-report/SKILL.md) and render with --spec. When nothing runs, give the reviewed reason in Proof Mode and record actual native results for each criterion.
 
 Scale the checks to the failure risk. For a standalone text correction inspect the changed wording in context and check affected links. For an application change exercise the user flow, negative paths, edge cases, logs, side effects and cleanup. Include browser checks where applicable. For changes to persistent data, permissions or deployment, also test relevant failure and recovery scenarios in isolation.
 
@@ -75,13 +75,13 @@ Record the candidate, actual results per criterion and outcome in the spec. Miss
 
 ### 5. Independently review the implementation and evidence
 
-Assign one [combined review](references/coordination.md#independent-review) to someone who did not implement or verify the change. Send the approved spec, complete candidate diff, tests and evidence together. Apply [Review Code Quality](../review-code-quality/SKILL.md) to code. Compare the implementation and observed results with every criterion. Check exclusions and residual risks. Record the reviewer's verdict in Outcome. After corrections or a changed candidate repeat verification and combined review until ready with zero blockers.
+Run mechanical pre-checks (`check_all.py`, `check_spec.py`, linters, and native tests) before spawning the combined reviewer. Assign one [combined review](references/coordination.md#independent-review) to someone who did not implement or verify the change. Send a compact review packet containing the approved spec, complete candidate diff, mechanical check results, and paths to evidence on disk. Apply [Review Code Quality](../review-code-quality/SKILL.md) to code. Compare the implementation and observed results with every criterion. Check exclusions and residual risks. Record the reviewer's verdict in Outcome. After corrections or a changed candidate repeat verification and combined review until ready with zero blockers.
 
 ### 6. Publish and confirm delivery
 
-For spokes follow [spoke publication](../publish-spoke-changes/SKILL.md) through the PR, required CI, pinned merge and applicable deployment readback. Repeat review and verification on every changed candidate. For Builder keep the candidate local until the completed spec is ready.
+For spokes follow [spoke publication](../publish-spoke-changes/SKILL.md) through the PR, background CI waits, pinned merge, centralized `autoDeploy` queue (`wait_for_github.py queue`), and applicable deployment readback. Repeat review and verification on every changed candidate. For Builder keep the candidate local until the completed spec is ready.
 
-Record actual spoke delivery in Outcome. Compare the spec with the reviewed baseline. Set complete and publish the spec and any Builder implementation together through the [phase finalizer](../publish-builder-changes/references/phase-finalization.md). One push includes all local commits. Verify remote contents. Keep transcripts local unless requested.
+Record actual spoke delivery in Outcome. Compare the spec with the reviewed baseline. Promote any staged spec with `new_spec.py --promote`, set complete, and publish the spec and any Builder implementation serially under `hub-publish.lock` through the [phase finalizer](../publish-builder-changes/references/phase-finalization.md). One push includes all local commits. Verify remote contents. Keep transcripts local unless requested.
 
 If a source issue exists and you have authority to update it, follow [Closure](references/closure.md). If there is no source issue, external closure does not apply.
 

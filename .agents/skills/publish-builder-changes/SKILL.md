@@ -7,6 +7,14 @@ description: Validate the Builder hub and publish selected Builder files to main
 
 Use only in the primary Builder checkout on `main`, never in a spoke or linked worktree. The helper refuses any other root, branch, origin or worktree.
 
+## Concurrency Lock and Staged Specs
+
+Non-dry-run publication acquires `.git/builder-locks/hub-publish.lock` atomically and fails fast with the active owner diagnostic if another publisher holds it. Concurrent Managers never commit to Builder `main` or modify `docs/specs/index.md` at the same time.
+
+1. Concurrent Managers draft and review in-progress specs inside gitignored `.git/builder-staging/` using `python .agents/skills/write-change-spec/scripts/new_spec.py --staged --project <slug> --title "<title>" ...`. Staged specs stay out of `docs/specs/index.md` while parallel projects run.
+2. When ready to present or deliver, the active Hub Publisher promotes the validated staged spec into `docs/specs/` using `python .agents/skills/write-change-spec/scripts/new_spec.py --promote <staged-path>`. Promotion acquires `.git/builder-locks/hub-publish.lock`, validates the spec, and moves it safely into `docs/specs/`.
+3. Immediately after promotion, run `check_hub.py refresh`, dry-run `publish_builder_changes.py` with explicit `--path` selections, and publish once under `.git/builder-locks/hub-publish.lock`.
+
 ## Choose the Operation
 
 - **Local candidate.** Add --commit-only to commit selected source files for testing without pushing.
