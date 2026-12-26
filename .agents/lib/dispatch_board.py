@@ -412,24 +412,36 @@ def assignments_collide(
             f"shared worktree {candidate_worktree!r} with overlapping owned paths."
         )
 
-    if (
-        candidate.branch
-        and existing.branch
-        and candidate.project == existing.project
-        and candidate.branch == existing.branch
-        and not _is_direct_parent_with_distinct_worktrees(
-            candidate,
-            existing,
-            candidate_worktree,
-            existing_worktree,
-        )
+    if candidate.project != existing.project:
+        return None
+
+    has_distinct_branches = bool(candidate.branch) and bool(existing.branch) and candidate.branch != existing.branch
+    has_distinct_worktrees = (
+        bool(candidate_worktree)
+        and bool(existing_worktree)
+        and candidate_worktree != existing_worktree
+    )
+    if has_distinct_branches:
+        return None
+    if has_distinct_worktrees and _is_direct_parent_with_distinct_worktrees(
+        candidate,
+        existing,
+        candidate_worktree,
+        existing_worktree,
     ):
+        return None
+
+    if candidate.branch and existing.branch and candidate.branch == existing.branch:
         return (
             f"Write scope collision with active assignment {existing.assignment_id!r}: "
             f"shared project/branch ({candidate.project!r}, {candidate.branch!r}) "
             f"with overlapping owned paths."
         )
-    return None
+    return (
+        f"Write scope collision with active assignment {existing.assignment_id!r}: "
+        f"shared project {candidate.project!r} without distinct worktrees or branches "
+        f"and overlapping owned paths."
+    )
 
 
 def assign_work(
@@ -507,6 +519,8 @@ def update_assignment(
     candidate_sha: str | None = None,
     pr_url: str | None = None,
     spec_path: str | None = None,
+    worktree_path: str | None = None,
+    branch: str | None = None,
     summary: str | None = None,
     now_iso: str | None = None,
     lock_timeout_seconds: float = DISPATCH_LOCK_TIMEOUT_SECONDS,
@@ -518,6 +532,8 @@ def update_assignment(
     validated_candidate = _validate_text_field(candidate_sha, "candidate_sha") if candidate_sha is not None else None
     validated_pr_url = _validate_text_field(pr_url, "pr_url") if pr_url is not None else None
     validated_spec = _validate_text_field(spec_path, "spec_path") if spec_path is not None else None
+    validated_worktree = normalize_worktree_path(worktree_path) if worktree_path is not None else None
+    validated_branch = _validate_text_field(branch, "branch") if branch is not None else None
     validated_summary = validate_summary(summary) if summary is not None else None
     timestamp = _resolve_timestamp(now_iso)
 
@@ -545,8 +561,8 @@ def update_assignment(
             parent_id=current.parent_id,
             project=current.project,
             spec_path=validated_spec if validated_spec is not None else current.spec_path,
-            worktree_path=current.worktree_path,
-            branch=current.branch,
+            worktree_path=validated_worktree if validated_worktree is not None else current.worktree_path,
+            branch=validated_branch if validated_branch is not None else current.branch,
             owned_paths=current.owned_paths,
             status=validated_status if validated_status is not None else current.status,
             candidate_sha=validated_candidate if validated_candidate is not None else current.candidate_sha,

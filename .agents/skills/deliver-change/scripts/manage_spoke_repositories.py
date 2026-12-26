@@ -119,7 +119,7 @@ def prune_spoke_worktrees(builder_root: Path, spoke: Spoke, *, minimum_age_days:
             continue
         try:
             print(f"[removed] {decision.worktree.path}: {remove_worktree(checkout, decision.worktree, spoke.default_branch)}")
-        except (ValueError, OSError, subprocess.TimeoutExpired) as error:
+        except (ValueError, OSError, subprocess.TimeoutExpired, HubLockError) as error:
             failures += 1
             print(f"[FAIL] {decision.worktree.path}: {error}")
     verb = "would remove" if dry_run else "removed"

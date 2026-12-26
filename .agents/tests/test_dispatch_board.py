@@ -202,6 +202,79 @@ class DispatchBoardTests(unittest.TestCase):
         )
         self.assertEqual("worker-auth2", non_overlapping.assignment_id)
 
+    def test_rejects_overlapping_project_writes_when_worktree_or_branch_omitted(self):
+        # Omitted worktree and branch on same project with overlapping path must collide.
+        assign_work(
+            self.root,
+            assignment_id="builder-w1",
+            role="worker",
+            project="builder",
+            owned_paths=("AGENTS.md",),
+            now_iso="2026-12-26T18:00:00Z",
+        )
+        with self.assertRaisesRegex(ValueError, "shared project"):
+            assign_work(
+                self.root,
+                assignment_id="builder-w2",
+                role="worker",
+                project="builder",
+                owned_paths=("AGENTS.md",),
+                now_iso="2026-12-26T18:01:00Z",
+            )
+
+        # Mixed specified and omitted worktree/branch on same project with overlap must collide.
+        wt_main = self.workspace / "builder-primary"
+        assign_work(
+            self.root,
+            assignment_id="site-w1",
+            role="worker",
+            project="site-dev",
+            worktree_path=str(wt_main),
+            branch="main",
+            owned_paths=("src/app.py",),
+            now_iso="2026-12-26T18:02:00Z",
+        )
+        with self.assertRaisesRegex(ValueError, "shared project"):
+            assign_work(
+                self.root,
+                assignment_id="site-w2",
+                role="worker",
+                project="site-dev",
+                owned_paths=("src/app.py",),
+                now_iso="2026-12-26T18:03:00Z",
+            )
+
+        # Valid disjoint-path control on same project without worktree/branch succeeds.
+        disjoint = assign_work(
+            self.root,
+            assignment_id="builder-w-disjoint",
+            role="worker",
+            project="builder",
+            owned_paths=("README.md",),
+            now_iso="2026-12-26T18:04:00Z",
+        )
+        self.assertEqual("builder-w-disjoint", disjoint.assignment_id)
+
+        # Updating a Manager's worktree and branch later succeeds and enforces collisions.
+        wt_mgr = self.workspace / "wt-mgr-late"
+        assign_work(
+            self.root,
+            assignment_id="mgr-late",
+            role="manager",
+            project="api-core",
+            parent_id="chief-of-staff",
+            now_iso="2026-12-26T18:05:00Z",
+        )
+        updated = update_assignment(
+            self.root,
+            "mgr-late",
+            worktree_path=str(wt_mgr),
+            branch="work/mgr-late",
+            now_iso="2026-12-26T18:06:00Z",
+        )
+        self.assertEqual("work/mgr-late", updated.branch)
+        self.assertTrue(updated.worktree_path.endswith("wt-mgr-late"))
+
     def test_concurrent_read_only_assignments_never_collide(self):
         wt_one = self.workspace / "wt-shared"
         writer = assign_work(

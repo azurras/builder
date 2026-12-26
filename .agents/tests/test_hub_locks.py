@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT / ".agents/lib"))
 
 from hub_locks import (
     HubLockError,
+    _reclaim_stale_lock,
     acquire_file_lock,
     hub_publish_lock_path,
     list_staged_specs,
@@ -108,6 +109,59 @@ class HubLocksTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Refusing to overwrite"):
             promote_staged_spec(self.root, staged_file, owner="manager-a")
         self.assertTrue(staged_file.is_file())
+
+    def test_delayed_stale_reclaim_cannot_displace_freshly_acquired_lock(self):
+        lock_path = hub_publish_lock_path(self.root)
+        lock_path.parent.mkdir(parents=True, exist_ok=True)
+        now = [500.0]
+
+        def clock() -> float:
+            return now[0]
+
+        # Contender A acquires a fresh lock after a stale lock with token "stale-tok" was already replaced.
+        with acquire_file_lock(
+            lock_path,
+            owner="contender-a",
+            timeout_seconds=0.0,
+            stale_after_seconds=300.0,
+            clock=clock,
+        ) as fresh_record:
+            # Delayed Contender B attempts to reclaim using the stale token it previously observed.
+            reclaimed = _reclaim_stale_lock(
+                lock_path,
+                expected_token="stale-tok",
+                stale_after_seconds=300.0,
+                clock=clock,
+            )
+            self.assertFalse(reclaimed)
+            # Contender A's fresh lock remains intact and still blocks Contender B.
+            current = read_lock_record(lock_path)
+            self.assertIsNotNone(current)
+            self.assertEqual(fresh_record.token, current.token)
+            with self.assertRaisesRegex(HubLockError, "contender-a"):
+                with acquire_file_lock(
+                    lock_path,
+                    owner="contender-b",
+                    timeout_seconds=0.0,
+                    stale_after_seconds=300.0,
+                    clock=clock,
+                ):
+                    pass
+
+        # A genuine matching stale token IS reclaimed cleanly.
+        lock_path.write_text(
+            json.dumps({"owner": "crashed", "pid": 12345, "token": "stale-tok", "acquired_at": 100.0}),
+            encoding="utf-8",
+        )
+        self.assertTrue(
+            _reclaim_stale_lock(
+                lock_path,
+                expected_token="stale-tok",
+                stale_after_seconds=300.0,
+                clock=clock,
+            )
+        )
+        self.assertFalse(lock_path.exists())
 
     def test_list_staged_specs_is_read_only_without_git_directory(self):
         non_git = Path(self.temp.name).resolve() / "no-git"

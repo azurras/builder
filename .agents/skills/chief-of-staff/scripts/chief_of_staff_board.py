@@ -102,6 +102,8 @@ def build_parser() -> argparse.ArgumentParser:
     update_parser.add_argument("--candidate", default=None, dest="candidate_sha", help="Candidate commit SHA")
     update_parser.add_argument("--pr-url", default=None, dest="pr_url", help="Pull request URL")
     update_parser.add_argument("--spec", default=None, dest="spec_path", help="Associated spec path")
+    update_parser.add_argument("--worktree", default=None, dest="worktree_path", help="Assigned worktree path")
+    update_parser.add_argument("--branch", default=None, help="Assigned Git branch name")
     update_parser.add_argument("--summary", default=None, help="Updated summary (max 240 characters)")
 
     complete_parser = subparsers.add_parser(
@@ -185,6 +187,8 @@ def main(argv: list[str] | None = None) -> int:
                 candidate_sha=args.candidate_sha,
                 pr_url=args.pr_url,
                 spec_path=args.spec_path,
+                worktree_path=args.worktree_path,
+                branch=args.branch,
                 summary=args.summary,
             )
             print(f"Updated {assignment.assignment_id} (status={assignment.status}).")

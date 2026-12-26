@@ -110,28 +110,94 @@ def _lock_mtime_or_none(lock_path: Path) -> float | None:
         return None
 
 
-def _reclaim_stale_lock(lock_path: Path) -> bool:
-    """Atomically move aside a stale lockfile so two contenders cannot unlink a winner's new lock."""
-    reclaimed_path = lock_path.with_name(f"{lock_path.name}.stale.{os.getpid()}.{secrets.token_hex(6)}")
-    try:
-        os.replace(lock_path, reclaimed_path)
-    except (FileNotFoundError, PermissionError):
+def _unlink_with_retries(
+    path: Path,
+    *,
+    sleeper: Callable[[float], None] = time.sleep,
+) -> None:
+    """Unlink a lockfile while tolerating brief Windows sharing PermissionError windows."""
+    for attempt in range(TRANSIENT_READ_ATTEMPTS):
+        try:
+            path.unlink()
+            return
+        except FileNotFoundError:
+            return
+        except PermissionError:
+            if attempt + 1 < TRANSIENT_READ_ATTEMPTS:
+                sleeper(TRANSIENT_READ_DELAY_SECONDS)
+                continue
+            raise
+
+
+def _reclaim_stale_lock(
+    lock_path: Path,
+    *,
+    expected_token: str | None,
+    stale_after_seconds: float,
+    clock: Callable[[], float] = time.time,
+    sleeper: Callable[[float], None] = time.sleep,
+) -> bool:
+    """Serialize stale-lock reclamation behind a guard file and verify token/age before moving it aside."""
+    guard_path = lock_path.with_name(f"{lock_path.name}.reclaim")
+    guard_descriptor: int | None = None
+    for _ in range(2):
+        try:
+            guard_descriptor = os.open(str(guard_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            break
+        except FileExistsError:
+            guard_mtime = _lock_mtime_or_none(guard_path)
+            if guard_mtime is not None and max(0.0, clock() - guard_mtime) >= stale_after_seconds:
+                try:
+                    _unlink_with_retries(guard_path, sleeper=sleeper)
+                except PermissionError:
+                    return False
+                continue
+            return False
+    if guard_descriptor is None:
         return False
+
     try:
-        reclaimed_path.unlink()
-    except FileNotFoundError:
+        os.close(guard_descriptor)
+        current_record = read_lock_record(lock_path, sleeper=sleeper)
+        current_mtime = _lock_mtime_or_none(lock_path)
+        if current_record is None and current_mtime is None:
+            return False
+        if expected_token is not None:
+            if current_record is None or current_record.token != expected_token:
+                return False
+        else:
+            if current_record is not None:
+                return False
+            if current_mtime is None or max(0.0, clock() - current_mtime) < stale_after_seconds:
+                return False
+
+        reclaimed_path = lock_path.with_name(f"{lock_path.name}.stale.{os.getpid()}.{secrets.token_hex(6)}")
+        try:
+            os.replace(lock_path, reclaimed_path)
+        except (FileNotFoundError, PermissionError):
+            return False
+        try:
+            _unlink_with_retries(reclaimed_path, sleeper=sleeper)
+        except PermissionError:
+            return True
         return True
-    return True
+    finally:
+        try:
+            _unlink_with_retries(guard_path, sleeper=sleeper)
+        except PermissionError:
+            return False
 
 
-def _release_lock_if_owned(lock_path: Path, expected_token: str) -> None:
-    record = read_lock_record(lock_path)
+def _release_lock_if_owned(
+    lock_path: Path,
+    expected_token: str,
+    *,
+    sleeper: Callable[[float], None] = time.sleep,
+) -> None:
+    record = read_lock_record(lock_path, sleeper=sleeper)
     if record is None or record.token != expected_token:
         return
-    try:
-        lock_path.unlink()
-    except FileNotFoundError:
-        return
+    _unlink_with_retries(lock_path, sleeper=sleeper)
 
 
 def _format_holder(record: LockRecord | None) -> str:
@@ -177,7 +243,13 @@ def acquire_file_lock(
                 continue
             reference_time = existing.acquired_at if existing is not None else (mtime if mtime is not None else now)
             age_seconds = max(0.0, now - reference_time)
-            if age_seconds >= stale_after_seconds and _reclaim_stale_lock(resolved_lock):
+            if age_seconds >= stale_after_seconds and _reclaim_stale_lock(
+                resolved_lock,
+                expected_token=existing.token if existing is not None else None,
+                stale_after_seconds=stale_after_seconds,
+                clock=clock,
+                sleeper=sleeper,
+            ):
                 continue
             remaining = deadline - clock()
             if remaining <= 0:
@@ -187,14 +259,24 @@ def acquire_file_lock(
             sleeper(min(poll_interval_seconds, remaining))
             continue
 
+        lock_written = False
         try:
-            with os.fdopen(descriptor, "w", encoding="utf-8") as lock_file:
+            try:
+                lock_file = os.fdopen(descriptor, "w", encoding="utf-8")
+            except OSError:
+                os.close(descriptor)
+                raise
+            with lock_file:
                 lock_file.write(json.dumps(record.as_dict(), sort_keys=True) + "\n")
                 lock_file.flush()
+            lock_written = True
             yield record
             return
         finally:
-            _release_lock_if_owned(resolved_lock, token)
+            if lock_written:
+                _release_lock_if_owned(resolved_lock, token, sleeper=sleeper)
+            else:
+                _unlink_with_retries(resolved_lock, sleeper=sleeper)
 
 
 def git_directory_of(builder_root: Path) -> Path:
