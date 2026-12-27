@@ -349,11 +349,60 @@ class PresentationFormTests(unittest.TestCase):
             saved_report = root / "docs/verification-reports/2099-04-05-09-30-builder-encoding.md"
             result = subprocess.run(
                 [sys.executable, str(scripts / "write-verification-report/scripts/save_verification_report.py"),
-                 "--root", directory, "--date", "2099-04-05", "--time", "09:30", "--title", "Encoding"],
+                 "--root", directory, "--date", "2099-04-05", "--time", "09:30", "--title", "Encoding", "--stdin"],
                 input=report_with_project.encode("utf-8"), capture_output=True,
             )
             self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
             self.assertIn(marked_text, saved_report.read_text(encoding="utf-8"))
+
+    def test_validate_script_fails_fast_with_open_stdin_on_invalid_sources(self) -> None:
+        validator = ROOT / ".agents/skills/write-verification-report/scripts/validate_verification_report.py"
+        cases = (
+            ("missing", [], "Provide at least one report file path"),
+            ("empty", [""], "must not be blank"),
+            ("whitespace", ["   "], "must not be blank"),
+            ("duplicate-dash", ["-", "-"], "at most once"),
+            ("mixed-blank", ["report.md", ""], "must not be blank"),
+        )
+        for label, extra_args, expected_message in cases:
+            with self.subTest(case=label):
+                process = subprocess.Popen(
+                    [sys.executable, "-B", str(validator), *extra_args],
+                    stdin=subprocess.PIPE,
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                )
+                try:
+                    exit_code = process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait(timeout=5)
+                    self.fail(f"validate_verification_report.py hung on open stdin for {label}")
+                finally:
+                    stderr_text = ""
+                    if process.stdin is not None:
+                        process.stdin.close()
+                    if process.stdout is not None:
+                        process.stdout.close()
+                    if process.stderr is not None:
+                        stderr_text = process.stderr.read().decode("utf-8", "replace")
+                        process.stderr.close()
+                self.assertEqual(exit_code, 2, stderr_text)
+                self.assertIn(expected_message, stderr_text)
+
+    def test_validate_script_reads_utf8_stdin_when_dash_is_passed(self) -> None:
+        validator = ROOT / ".agents/skills/write-verification-report/scripts/validate_verification_report.py"
+        marked_text = "✅ Met — café"
+        report = self.report_run_by("- **Local command:** `./export-tool in.csv`").replace("PASS:", f"{marked_text} PASS:")
+        result = subprocess.run(
+            [sys.executable, "-B", str(validator), "-"],
+            input=report.encode("utf-8"),
+            capture_output=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8", "replace"))
+        self.assertIn("passed", result.stdout.decode("utf-8", "replace").lower())
 
     def test_reference_tables_have_matching_column_counts(self) -> None:
         for document in (self.report_example, self.report_template):

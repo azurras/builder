@@ -45,7 +45,8 @@ class VerificationReportWorkflowTests(unittest.TestCase):
             root = Path(temp_dir)
             write_project_registry(root)
             result = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05", "--time", "14:07",
-                         "--title", "Issue 42 Local App Test", stdin=report_text("Issue 42 Local App Test"))
+                         "--title", "Issue 42 Local App Test", "--stdin",
+                         stdin=report_text("Issue 42 Local App Test"))
 
             self.assertEqual(result.returncode, 0, result.stderr)
             report = root / "docs" / "verification-reports" / "2099-04-05-14-07-builder-issue-42-local-app-test.md"
@@ -57,7 +58,7 @@ class VerificationReportWorkflowTests(unittest.TestCase):
             root = Path(temp_dir)
             write_project_registry(root)
             result = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05",
-                         "--title", "Clock", stdin=report_text("Clock"))
+                         "--title", "Clock", "--stdin", stdin=report_text("Clock"))
 
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertRegex(Path(result.stdout.strip()).name, r"^2099-04-05-([01]\d|2[0-3])-[0-5]\d-builder-clock\.md$")
@@ -67,13 +68,14 @@ class VerificationReportWorkflowTests(unittest.TestCase):
             root = Path(temp_dir)
             write_project_registry(root)
             first = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05", "--time", "09:30",
-                        "--title", "Rerun", stdin=report_text("Rerun"))
+                        "--title", "Rerun", "--stdin", stdin=report_text("Rerun"))
             self.assertEqual(first.returncode, 0, first.stderr)
 
             refused = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05", "--time", "16:45",
-                          "--title", "Rerun", stdin=report_text("Rerun"))
+                          "--title", "Rerun", "--stdin", stdin=report_text("Rerun"))
             replaced = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05", "--time", "16:45",
-                           "--title", "Rerun", "--overwrite", stdin=report_text("Rerun").replace("PASS", "PASS again"))
+                           "--title", "Rerun", "--overwrite", "--stdin",
+                           stdin=report_text("Rerun").replace("PASS", "PASS again"))
 
             self.assertEqual(refused.returncode, 1, refused.stdout + refused.stderr)
             self.assertIn("already exists", refused.stderr)
@@ -92,9 +94,9 @@ class VerificationReportWorkflowTests(unittest.TestCase):
                 (report_dir / name).write_text(report_text("Twin"), encoding="utf-8")
 
             malformed = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05", "--time", "9:30",
-                            "--title", "Other", stdin=report_text("Other"))
+                            "--title", "Other", "--stdin", stdin=report_text("Other"))
             ambiguous = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05",
-                            "--title", "Twin", "--overwrite", stdin=report_text("Twin"))
+                            "--title", "Twin", "--overwrite", "--stdin", stdin=report_text("Twin"))
 
             self.assertEqual(malformed.returncode, 2, malformed.stdout + malformed.stderr)
             self.assertIn("--time must use HH:MM format", malformed.stderr)
@@ -114,7 +116,7 @@ class VerificationReportWorkflowTests(unittest.TestCase):
             for expected_message, project in refusals.items():
                 with self.subTest(project=project):
                     result = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05",
-                                 "--title", "Health check", stdin=report_text("Health check", project))
+                                 "--title", "Health check", "--stdin", stdin=report_text("Health check", project))
                     self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                     self.assertIn(expected_message, result.stderr)
             self.assertFalse((root / "docs").exists())
@@ -123,7 +125,8 @@ class VerificationReportWorkflowTests(unittest.TestCase):
             historical_report.parent.mkdir(parents=True)
             historical_report.write_text(report_text("Health check", None), encoding="utf-8")
             replaced = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05", "--title", "Health check",
-                           "--overwrite", stdin=report_text("Health check", None).replace("PASS", "PASS again"))
+                           "--overwrite", "--stdin",
+                           stdin=report_text("Health check", None).replace("PASS", "PASS again"))
             self.assertEqual(replaced.returncode, 0, replaced.stdout + replaced.stderr)
             self.assertIn("PASS again", historical_report.read_text(encoding="utf-8"))
 
@@ -172,6 +175,58 @@ class VerificationReportWorkflowTests(unittest.TestCase):
                     self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
                     self.assertIn(expected_error, result.stdout)
                     report.unlink()
+
+    def test_save_script_fails_fast_with_open_stdin_on_missing_or_blank_source(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            write_project_registry(root)
+            body_file = root / "report.md"
+            body_file.write_text(report_text("Body file report"), encoding="utf-8")
+            cases = (
+                ("missing-source", [], "Specify --body-file <path> or --stdin"),
+                ("empty-body-file", ["--body-file", ""], "--body-file must not be blank"),
+                ("whitespace-body-file", ["--body-file", "   "], "--body-file must not be blank"),
+                ("both-sources", ["--body-file", str(body_file), "--stdin"], "not allowed with argument"),
+            )
+            for label, extra_args, expected_message in cases:
+                with self.subTest(case=label):
+                    process = subprocess.Popen(
+                        [sys.executable, "-B", str(SAVE_SCRIPT), "--root", str(root),
+                         "--title", "Missing source", *extra_args],
+                        stdin=subprocess.PIPE,
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                    )
+                    try:
+                        exit_code = process.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        process.kill()
+                        process.wait(timeout=5)
+                        self.fail(f"save_verification_report.py hung on open stdin for {label}")
+                    finally:
+                        stderr_text = ""
+                        if process.stdin is not None:
+                            process.stdin.close()
+                        if process.stdout is not None:
+                            process.stdout.close()
+                        if process.stderr is not None:
+                            stderr_text = process.stderr.read().decode("utf-8", "replace")
+                            process.stderr.close()
+                    self.assertEqual(exit_code, 2, stderr_text)
+                    self.assertIn(expected_message, stderr_text)
+
+    def test_save_script_accepts_body_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            write_project_registry(root)
+            body_file = root / "report.md"
+            body_file.write_text(report_text("Body File Report"), encoding="utf-8")
+            result = run(SAVE_SCRIPT, "--root", str(root), "--date", "2099-04-05", "--time", "12:15",
+                         "--title", "Body File Report", "--body-file", str(body_file))
+            self.assertEqual(result.returncode, 0, result.stderr)
+            saved_path = Path(result.stdout.strip())
+            self.assertEqual(saved_path.name, "2099-04-05-12-15-builder-body-file-report.md")
+            self.assertIn("Body File Report", saved_path.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

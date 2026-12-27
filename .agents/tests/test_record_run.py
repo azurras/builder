@@ -145,6 +145,50 @@ class RecordRunTests(unittest.TestCase):
             self.assertIn("unrecognized arguments: --plan", command.stderr)
             self.assertEqual(command.stdout, "")
 
+    def test_validator_accepts_explicit_dash_and_fails_fast_without_report_arg(self):
+        candidate = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+        spec = reviewed_spec(candidate, project="builder")
+        spec_path = self.workspace / "spec.md"
+        spec_path.write_text(spec, encoding="utf-8")
+        self.record("run", "--evidence", str(self.evidence), "--case", "Footer", "--ac", "AC-1",
+                    "--cwd", str(ROOT), "--", sys.executable, "-c", "print('ok')")
+        rendered = self.render("--spec", str(spec_path))
+        self.assertEqual(rendered.returncode, 0, rendered.stderr)
+
+        validator = SCRIPT.with_name("validate_verification_report.py")
+        valid_stdin = subprocess.run(
+            [sys.executable, "-B", str(validator), "--spec", str(spec_path), "-"],
+            input=rendered.stdout.encode("utf-8"),
+            capture_output=True,
+            timeout=10,
+            check=False,
+        )
+        self.assertEqual(valid_stdin.returncode, 0, valid_stdin.stdout.decode("utf-8", "replace"))
+
+        process = subprocess.Popen(
+            [sys.executable, "-B", str(validator), "--spec", str(spec_path)],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        try:
+            exit_code = process.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            process.kill()
+            process.wait(timeout=5)
+            self.fail("validate_verification_report.py hung on open stdin when report arg was omitted")
+        finally:
+            stderr_text = ""
+            if process.stdin is not None:
+                process.stdin.close()
+            if process.stdout is not None:
+                process.stdout.close()
+            if process.stderr is not None:
+                stderr_text = process.stderr.read().decode("utf-8", "replace")
+                process.stderr.close()
+        self.assertEqual(exit_code, 2, stderr_text)
+        self.assertIn("Provide at least one report file path", stderr_text)
+
     def test_scoped_render_requires_recorded_coverage(self):
         self.record("http", "--evidence", str(self.evidence), "--case", "Readiness", "--ac", "AC-1",
                     "--url", f"{self.base_url}/health", "--expect-status", "200")

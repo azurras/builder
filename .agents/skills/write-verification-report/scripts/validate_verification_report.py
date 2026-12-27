@@ -15,11 +15,26 @@ from change_spec import report_errors, validate_spec
 from builder_hub import read_stdin_text
 
 
+def report_source_error(raw_sources: list[str]) -> str | None:
+    if not raw_sources:
+        return "Provide at least one report file path, or '-' to read UTF-8 Markdown from stdin."
+    if any(not raw_source.strip() for raw_source in raw_sources):
+        return "Report file path must not be blank. Provide a file path or '-' for stdin."
+    if raw_sources.count("-") > 1:
+        return "Specify '-' at most once because stdin can be read only once."
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate verification report Markdown.")
     parser.add_argument("--spec", type=Path, help="Verified spec with candidate and results")
-    parser.add_argument("files", nargs="*", help="Report files. Reads stdin when omitted.")
+    parser.add_argument("files", nargs="*", help="Report files, or '-' to read UTF-8 Markdown from stdin.")
     args = parser.parse_args()
+
+    source_error = report_source_error(args.files)
+    if source_error is not None:
+        print(source_error, file=sys.stderr)
+        return 2
 
     errors: list[str] = []
     spec = args.spec.read_text(encoding="utf-8") if args.spec else None
@@ -28,9 +43,13 @@ def main() -> int:
         if errors:
             print("\n".join(errors))
             return 1
-    for name in args.files or [None]:
-        path = Path(name) if name else None
-        report_text = path.read_text(encoding="utf-8") if path else read_stdin_text()
+    for raw_source in args.files:
+        if raw_source == "-":
+            path = None
+            report_text = read_stdin_text()
+        else:
+            path = Path(raw_source)
+            report_text = path.read_text(encoding="utf-8")
         if spec is not None:
             errors.extend(report_errors(spec, report_text))
         else:

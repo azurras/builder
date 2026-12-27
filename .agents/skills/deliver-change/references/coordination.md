@@ -55,6 +55,13 @@ Subagents return the [compact return schema](../../chief-of-staff/references/rol
 
 If work is blocked or parked, it remains incomplete. Keep the issue open unless the user requested cancellation.
 
+## Timeouts and Chaining
+
+- The Chief of Staff must attach a 10-minute watchdog timer (`DurationSeconds=600`, `TimerCondition="any"`) when waiting on active subagents or long tasks.
+- When the watchdog fires, inspect subagent transcripts and task logs immediately. Kill or recover hung commands before waiting again.
+- Managers and Workers must set `NotificationTimeoutSeconds` on commands. Use `120` for short validation or git helpers. Use `900` for full builds or verification runs.
+- In PowerShell, check `$LASTEXITCODE` and non-empty captured paths before chaining the next command. Pass `-` to `validate_verification_report.py` or `--stdin` to `save_verification_report.py` when piping stdin.
+
 ## Intra-Project Fan-Out and Pipelining
 
 A Project Manager parallelizes independent steps inside one project while preserving one candidate and one serialized publication path.

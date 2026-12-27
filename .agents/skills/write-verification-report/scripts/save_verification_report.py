@@ -13,7 +13,7 @@ sys.path.insert(0, str(LIB))
 from artifact_io import (dated_markdown_file, parse_optional_date, parse_optional_time, project_prefixed_title,
                          save_dated_markdown)
 from artifact_quality import project_of, validate_verification_report_text
-from builder_hub import BODY_FILE_HELP, read_body_text
+from builder_hub import read_body_text, read_stdin_text
 from spoke_registry import require_active_project
 
 
@@ -52,7 +52,16 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Replace an existing report with the same date and title, whatever its time.",
     )
-    parser.add_argument("--body-file", help=BODY_FILE_HELP)
+    input_source = parser.add_mutually_exclusive_group()
+    input_source.add_argument(
+        "--body-file",
+        help="Read the UTF-8 report body from this file.",
+    )
+    input_source.add_argument(
+        "--stdin",
+        action="store_true",
+        help="Read the UTF-8 report body from standard input.",
+    )
     return parser.parse_args()
 
 
@@ -75,9 +84,17 @@ def main() -> int:
         print("--title must not be blank", file=sys.stderr)
         return 2
 
-    body = read_body_text(args.body_file).strip()
+    if not args.stdin and args.body_file is None:
+        print("Specify --body-file <path> or --stdin to provide the report body.", file=sys.stderr)
+        return 2
+    if args.body_file is not None and not args.body_file.strip():
+        print("--body-file must not be blank.", file=sys.stderr)
+        return 2
+
+    raw_body = read_stdin_text() if args.stdin else read_body_text(args.body_file)
+    body = raw_body.strip()
     if not body:
-        print("Report body is required on stdin or in --body-file", file=sys.stderr)
+        print("Report body must not be empty. Provide content in --body-file or with --stdin.", file=sys.stderr)
         return 2
 
     errors = validate_verification_report_text(body)
