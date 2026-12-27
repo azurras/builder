@@ -43,7 +43,8 @@ python $runner run --map $map --feature spoke-discovery --checkout . --seed 42 -
 
 ## Verify Before Creating the PR
 
-1. Run focused automated checks and repository-required broader validation using the verified test configuration. Build the runnable candidate when required.
+1. Run targeted unit tests during iteration. Run normal incremental build and test checks (without `--rerun-tasks`) for the final candidate unless build scripts, plugins, or dependency locks changed. Do not repeat an identical full test suite after an unchanged commit.
+   For Python projects across sibling worker worktrees, reuse the `shared_venv_dir` (`<worktrees-root>/.venv`) reported by `manage_spoke_repositories.py create-worktree`. Run `pip install -r ...` only when the venv is missing or when the `requirements.txt` SHA-256 marker differs. Serialize first-time creation or upgrades before worker fan-out.
 2. Start or invoke the application locally with explicit test configuration using its documented command. When the repository ships its own candidate start and stop scripts, use them. Otherwise, follow its documented commands. This may be a web server, desktop application, CLI or worker. Keep the process/session handle, command, working directory, candidate revision/artifact and log location. Start background helpers hidden on Windows unless a visible window was requested or is required for the application being tested. Write logs to a temporary or scratch directory outside the repository, never to tracked paths.
 
    ```powershell

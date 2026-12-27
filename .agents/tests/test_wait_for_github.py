@@ -183,19 +183,32 @@ class LiveWaitTests(unittest.TestCase):
 
 
 class BehindBranchTests(unittest.TestCase):
-    def test_behind_branch_is_updated_once_per_head_and_merged_only_when_current(self):
+    def test_green_behind_branch_merges_directly_without_updating(self):
         behind = dict(pull_request_view(check_run("build")), mergeStateStatus="BEHIND")
-        current = dict(pull_request_view(check_run("build")), mergeStateStatus="CLEAN")
-        fake_github = FakeGitHub(behind, behind, current,
+        fake_github = FakeGitHub(behind,
                                  pull_request_view(check_run("build"), state="MERGED", merge_commit="abc1234"))
 
         outcome = wait_for(fake_github, merge_method="squash")
 
         self.assertEqual(outcome.exit_code, 0, outcome.message)
+        self.assertEqual(fake_github.calls_starting("pr", "update-branch"), [])
+        self.assertEqual(fake_github.calls_starting("pr", "merge"),
+                         [["pr", "merge", "7", "--repo", REPOSITORY, "--squash", "--match-head-commit", HEAD_COMMIT]])
+        self.assertEqual(outcome.merge_commit, "abc1234")
+
+    def test_behind_merge_refusal_updates_once_and_halts_on_changed_head(self):
+        behind = dict(pull_request_view(check_run("build")), mergeStateStatus="BEHIND")
+        changed = dict(pull_request_view(check_run("build")), headRefOid="e" * 40)
+        fake_github = FakeGitHub(behind, behind, changed, merge_returncode=1)
+        fake_github.merge_refusal = "the head branch is not up to date with the base branch"
+
+        outcome = wait_for(fake_github, merge_method="squash")
+
+        self.assertEqual(outcome.exit_code, 1, outcome.message)
+        self.assertIn("reverify", outcome.message)
         self.assertEqual(fake_github.calls_starting("pr", "update-branch"),
                          [["pr", "update-branch", "7", "--repo", REPOSITORY]])
         self.assertEqual(len(fake_github.calls_starting("pr", "merge")), 1)
-        self.assertEqual(outcome.merge_commit, "abc1234")
 
 
 class OutOfDateMergeTests(unittest.TestCase):

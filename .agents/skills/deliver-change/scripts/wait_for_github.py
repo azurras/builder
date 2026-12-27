@@ -7,7 +7,7 @@ Agents use this to watch their own work instead of handing the wait to the user.
         that CI infrastructure cancelled or never started (CANCELLED, STARTUP_FAILURE) gets one
         `gh run rerun --failed` per run. With --merge, supply the verified full SHA via --expect-head.
         A changed head stops delivery for verification.
-        A branch that falls behind the base is updated once per head.
+        A branch that is out of date at merge time is updated once per head.
   live  Polls a URL until its body contains the expected text, such as a deployed commit SHA.
   deployed
         For a spoke that declares autoDeploy in spokes.json, polls until production serves the given
@@ -154,13 +154,6 @@ def wait_for_pull_request(repository: str, number: int, *, merge_method: str | N
                                    merge_commit)
             if state == "CLOSED":
                 return WaitOutcome(1, f"PR #{number} was closed without merging.")
-            is_behind = str(pull_request.get("mergeStateStatus") or "").upper() == "BEHIND"
-            if is_behind and head_commit not in updated_heads:
-                update = run_command(["pr", "update-branch", str(number), "--repo", repository])
-                updated_heads.add(head_commit)
-                print(f"PR #{number} was behind its base; branch update "
-                      f"{'requested' if update.returncode == 0 else 'refused: ' + update.stderr.strip()}.",
-                      flush=True)
             checks = summarize_checks(list(pull_request.get("statusCheckRollup") or []))
             for check_name, run_id in checks.infrastructure_run_ids.items():
                 if run_id in rerun_run_ids:
@@ -176,7 +169,7 @@ def wait_for_pull_request(repository: str, number: int, *, merge_method: str | N
                         and bool(pull_request.get("statusCheckRollup")))
             if is_green and merge_method is None:
                 return WaitOutcome(0, f"PR #{number} checks passed on {head_commit[:7]}; not merged.")
-            if is_green and not is_behind:
+            if is_green and head_commit not in updated_heads:
                 merge = run_command(["pr", "merge", str(number), "--repo", repository, f"--{merge_method}",
                                      "--match-head-commit", head_commit])
                 refusal = merge.stderr.strip() or merge.stdout.strip()

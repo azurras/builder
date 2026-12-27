@@ -240,3 +240,56 @@ class PreflightTests(unittest.TestCase):
         result = self.preflight(report="docs/specs/2026-10-04-builder.md")
         self.assertEqual(result.returncode, 2)
         self.assertIn("docs/verification-reports", result.stderr)
+
+    def test_staged_spec_under_builder_staging_is_accepted(self):
+        staged_spec = ".git/builder-staging/2026-12-27-09-00-site-dev-footer.md"
+        staged_path = self.builder / staged_spec
+        staged_path.parent.mkdir(parents=True, exist_ok=True)
+        staged_path.write_text(reviewed_spec(self.candidate), encoding="utf-8")
+        self.publish_report()
+
+        result = self.preflight(spec=staged_spec)
+
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Candidate {self.candidate} is ready", result.stdout)
+
+    def test_invalid_spec_paths_are_rejected(self):
+        self.publish_report()
+        invalid_paths = (
+            "docs/specs/nested/2026-12-20-09-00-site-dev-footer.md",
+            ".git/builder-staging/nested/2026-12-27-09-00-site-dev-footer.md",
+            "docs/specs/../specs/2026-12-20-09-00-site-dev-footer.md",
+            ".git/builder-staging/../builder-staging/2026-12-27-09-00-site-dev-footer.md",
+            "../escape.md",
+            "docs/other/2026-12-20-09-00-site-dev-footer.md",
+            ".git/builder-staging/notes.txt",
+            "docs/specs/index.md",
+            ".git/builder-staging/index.md",
+            str((self.builder / SPEC_PATH).resolve()),
+            "C:docs/specs/2026-12-20-09-00-site-dev-footer.md",
+        )
+        for bad_spec in invalid_paths:
+            with self.subTest(bad_spec=bad_spec):
+                result = self.preflight(spec=bad_spec)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertIn("docs/specs or .git/builder-staging", result.stderr)
+
+    def test_spec_directory_and_symlink_escape_are_rejected(self):
+        self.publish_report()
+        dir_spec = ".git/builder-staging/folder.md"
+        (self.builder / dir_spec).mkdir(parents=True, exist_ok=True)
+        dir_result = self.preflight(spec=dir_spec)
+        self.assertEqual(dir_result.returncode, 2, dir_result.stdout + dir_result.stderr)
+        self.assertIn("not a file", dir_result.stderr)
+
+        outside_spec = self.builder.parent / "outside.md"
+        outside_spec.write_text(reviewed_spec(self.candidate), encoding="utf-8")
+        symlink_spec = ".git/builder-staging/link.md"
+        symlink_path = self.builder / symlink_spec
+        try:
+            symlink_path.symlink_to(outside_spec)
+        except (OSError, NotImplementedError) as error:
+            self.skipTest(f"symlink creation unavailable: {error}")
+        link_result = self.preflight(spec=symlink_spec)
+        self.assertEqual(link_result.returncode, 2, link_result.stdout + link_result.stderr)
+        self.assertIn("symlink", link_result.stderr)

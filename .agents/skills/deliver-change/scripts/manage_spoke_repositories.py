@@ -72,7 +72,9 @@ def create_spoke_worktree(builder_root: Path, spoke: Spoke, worker_name: str, *,
                           branch: str | None = None, base_ref: str | None = None) -> int:
     checkout = verified_spoke_checkout(builder_root, spoke)
     slot = create_worker_worktree(checkout, worker_name, spoke.default_branch, base_ref=base_ref, branch=branch)
-    print(json.dumps(slot.as_dict(), indent=2, sort_keys=True))
+    slot_payload = dict(slot.as_dict())
+    slot_payload["shared_venv_dir"] = str((slot.path.parent / ".venv").resolve())
+    print(json.dumps(slot_payload, indent=2, sort_keys=True))
     return 0
 
 

@@ -3,7 +3,7 @@
 import argparse
 from dataclasses import dataclass
 import os
-from pathlib import Path, PurePosixPath
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import subprocess
 import sys
 
@@ -12,6 +12,7 @@ from change_spec import branch_revision, contract_id, report_errors, spec_metada
 from spoke_registry import Spoke, find_spoke, resolve_spoke_location
 from spoke_state import git, origin_mismatch
 
+SPEC_FOLDERS = frozenset({PurePosixPath("docs/specs"), PurePosixPath(".git/builder-staging")})
 REPORT_FOLDER = PurePosixPath("docs/verification-reports")
 GIT_FAILURES = (ValueError, OSError, subprocess.TimeoutExpired)
 FETCH_TIMEOUT_SECONDS = 300
@@ -63,6 +64,42 @@ def check_commits_ahead(spoke: Spoke, checkout: Path) -> Check:
     if commits_ahead == 0:
         return Check("commits ahead", False, f"HEAD has no commits ahead of {base_ref}")
     return Check("commits ahead", True, f"{commits_ahead} commit(s) ahead of {base_ref}")
+
+
+def builder_spec_path_of(raw_spec: str) -> PurePosixPath:
+    normalized = raw_spec.replace("\\", "/")
+    spec_path = PurePosixPath(normalized)
+    if (
+        not raw_spec.strip()
+        or spec_path.is_absolute()
+        or PureWindowsPath(raw_spec).drive
+        or normalized.startswith("/")
+        or ".." in spec_path.parts
+        or spec_path.parent not in SPEC_FOLDERS
+        or spec_path.suffix != ".md"
+        or spec_path.name == "index.md"
+    ):
+        raise ValueError(
+            "--spec must name a direct .md file under docs/specs or .git/builder-staging, relative to the Builder root"
+        )
+    return spec_path
+
+
+def resolved_spec_path_of(builder_root: Path, spec_path: PurePosixPath) -> Path:
+    root_resolved = builder_root.resolve()
+    expected_parent = root_resolved / spec_path.parent
+    resolved_parent = expected_parent.resolve()
+    if resolved_parent != expected_parent:
+        raise ValueError(f"--spec folder {spec_path.parent} resolves outside Builder")
+    candidate = expected_parent / spec_path.name
+    if candidate.is_symlink():
+        raise ValueError(f"--spec {spec_path} must not be a symlink")
+    resolved_spec = candidate.resolve()
+    if resolved_spec.parent != resolved_parent:
+        raise ValueError(f"--spec {spec_path} resolves outside {spec_path.parent}")
+    if not resolved_spec.is_file():
+        raise ValueError(f"--spec {spec_path} does not exist or is not a file")
+    return resolved_spec
 
 
 def builder_report_path_of(raw_report: str) -> PurePosixPath:
@@ -119,7 +156,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--spoke", required=True, help="Registered spoke slug from spokes.json")
     parser.add_argument("--path", type=Path, help="Spoke checkout or linked worktree; defaults to the resolved spoke")
-    parser.add_argument("--spec", required=True, type=Path, help="Reviewed local spec relative to Builder")
+    parser.add_argument("--spec", required=True, help="Reviewed spec under docs/specs or .git/builder-staging, relative to Builder")
     parser.add_argument("--report", help="Local runtime report under .git/builder-evidence")
     parser.add_argument("--root", default=".", help="Builder root containing spokes.json")
     parser.add_argument("--fetch", action="store_true", help="Fetch origin in the spoke and Builder before checking")
@@ -127,9 +164,9 @@ def main() -> int:
     builder_root = Path(args.root).expanduser().resolve()
     try:
         report_path = builder_report_path_of(args.report) if args.report else None
-        if args.spec.parent != Path("docs/specs") or args.spec.suffix != ".md":
-            parser.error("--spec must name a file under docs/specs")
-        spec = (builder_root / args.spec).read_text(encoding="utf-8")
+        spec_path = builder_spec_path_of(args.spec)
+        spec_file = resolved_spec_path_of(builder_root, spec_path)
+        spec = spec_file.read_text(encoding="utf-8")
         spoke = find_spoke(builder_root, args.spoke)
         checkout = args.path.expanduser().resolve() if args.path else resolve_spoke_location(builder_root, spoke).path
         if args.fetch:

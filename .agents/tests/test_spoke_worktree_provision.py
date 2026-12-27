@@ -345,6 +345,55 @@ class WorktreeProvisionTests(unittest.TestCase):
         self.assertFalse(dirty_scratch.exists())
         self.assertEqual({}, json.loads(registry_path.read_text(encoding="utf-8"))["slots"])
 
+    def test_cli_create_worktree_reports_shared_venv_dir_and_remove_preserves_it(self):
+        first_created = subprocess.run(
+            [
+                sys.executable, "-B", str(SCRIPT),
+                "create-worktree", "--root", str(self.builder), "--spoke", "site-dev", "--worker", "venv-one",
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(0, first_created.returncode, first_created.stderr)
+        first_slot = json.loads(first_created.stdout)
+        expected_venv = (Path(first_slot["path"]).parent / ".venv").resolve()
+        self.assertEqual(str(expected_venv), first_slot["shared_venv_dir"])
+
+        expected_venv.mkdir(parents=True, exist_ok=True)
+        marker = expected_venv / "marker.txt"
+        marker.write_text("requirements-sha256\n", encoding="utf-8")
+
+        second_created = subprocess.run(
+            [
+                sys.executable, "-B", str(SCRIPT),
+                "create-worktree", "--root", str(self.builder), "--spoke", "site-dev", "--worker", "venv-two",
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(0, second_created.returncode, second_created.stderr)
+        second_slot = json.loads(second_created.stdout)
+        self.assertEqual(str(expected_venv), second_slot["shared_venv_dir"])
+
+        first_removed = subprocess.run(
+            [
+                sys.executable, "-B", str(SCRIPT),
+                "remove-worktree", "--root", str(self.builder), "--spoke", "site-dev", "--worker", "venv-one",
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(0, first_removed.returncode, first_removed.stderr)
+        self.assertTrue(marker.is_file())
+
+        second_removed = subprocess.run(
+            [
+                sys.executable, "-B", str(SCRIPT),
+                "remove-worktree", "--root", str(self.builder), "--spoke", "site-dev",
+                "--worker", "venv-two", "--force",
+            ],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(0, second_removed.returncode, second_removed.stderr)
+        self.assertTrue(marker.is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
