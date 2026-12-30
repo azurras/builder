@@ -1,0 +1,115 @@
+# Spec: Upgrade MapStruct to 1.7.0 with verification metadata
+
+- **Status:** `complete`
+- **Project:** `christopherbell-dev`
+- **Approval:** `56a1d8ca-d720-47a9-83e0-518c7260ac5b` (`62f1ead9788bc9d1b2149e6be81e0e5b5ea1e629b28ff37610ea6b39155a76ac`)
+- **Revision:** `683bbdd16be723dc0b91b581cf3804c5b924ddb1`
+- **Last Updated:** `2026-12-29`
+- **Source Repo:** `https://github.com/azurras/christopherbell.dev.git`
+- **Implementation Plan:** Local working checklist (`C:\Users\Christopher\Developer\christopherbell.dev-worktrees\.scratch\deps-mapstruct-170\upgrade-mapstruct-1-7-0-plan.md`)
+- **Proof Mode:** `runtime`
+
+## Problem / Motivation
+Dependabot PR #1715 bumps MapStruct to `1.7.0` but omits Gradle verification metadata checksums, so CI fails during dependency resolution.
+
+- `website/build.gradle.kts` declares `org.mapstruct:mapstruct:1.6.3` and `org.mapstruct:mapstruct-processor:1.6.3`.
+- PR #1715 fails `build` and `linux-image` because `gradle/verification-metadata.xml` lacks checksums for MapStruct `1.7.0` artifacts.
+- `AccountMapper`, `PostMapper`, and `RestaurantMapper` rely on annotation processing at compile time and Spring bean wiring at runtime.
+
+## Goals
+- Upgrade MapStruct runtime and processor dependencies from `1.6.3` to `1.7.0` for `R-1`.
+- Add verified SHA-256 checksums for MapStruct `1.7.0` to `gradle/verification-metadata.xml` without deleting existing entries for `R-2`.
+- Confirm Gradle dependency resolution, checkstyle, automated tests, and `bootJar` build pass on the committed candidate for `R-3`.
+- Confirm the local candidate runs against isolated MongoDB `test`, serves mapper-backed endpoints, passes browser checks, and stops cleanly for `R-4`.
+
+## Non-Goals
+- Modifying `AccountMapper`, `PostMapper`, `RestaurantMapper`, or other Java production files.
+- Changing `lombok-mapstruct-binding` or upgrading unrelated dependencies.
+- Closing PR #1715, merging the new PR, removing the worktree, or promoting this spec to Builder `main`.
+- Running `/music` verification, because `-MusicMediaToolsRoot` is not available on this host.
+
+## Requirements
+| ID | Requirement |
+|---|---|
+| R-1 | Update `org.mapstruct:mapstruct` and `org.mapstruct:mapstruct-processor` from `1.6.3` to `1.7.0` in `website/build.gradle.kts` only. |
+| R-2 | Add verified SHA-256 entries for MapStruct `1.7.0` and any new transitive artifacts to `gradle/verification-metadata.xml` while preserving existing entries. |
+| R-3 | Complete Gradle compilation, checkstyle, automated tests, and `bootBuildInfo` plus `bootJar` packaging cleanly on the committed candidate. |
+| R-4 | Exercise the built candidate against isolated MongoDB `test`, verify `/actuator/info`, mapper-backed happy and negative paths, browser feature workflows, and full teardown. |
+
+## Acceptance Criteria
+| ID | Requirement | Acceptance Criterion |
+|---|---|---|
+| AC-1 | R-1 | `website/build.gradle.kts` declares `1.7.0` for `mapstruct` and `mapstruct-processor`, and `git diff` changes only `website/build.gradle.kts` and `gradle/verification-metadata.xml`. |
+| AC-2 | R-2 | `gradle/verification-metadata.xml` adds SHA-256 entries for `mapstruct-1.7.0`, `mapstruct-parent-1.7.0`, and `mapstruct-processor-1.7.0`, retains all prior entries, and both `Dockerfile` classpath dependency commands pass. |
+| AC-3 | R-3 | `.\ops\local\Invoke-Gradle.ps1 --no-daemon check` and `:website:bootBuildInfo :website:bootJar` exit `0` on the committed candidate HEAD. |
+| AC-4 | R-4 | Isolated `Start-Candidate.ps1 -WithTestAdministrator` runs on database `test`, `/actuator/health/readiness` returns `UP`, `/actuator/info` reports the candidate SHA, mapper-backed HTTP and browser checks pass, logs show no unexpected errors, and `Stop-Candidate.ps1` leaves `0` listeners. |
+
+## Verification
+Run native Gradle checks and isolated local runtime checks on the single committed candidate SHA.
+
+| Criterion | Strategy | Status | Observed Evidence |
+|---|---|---|---|
+| AC-1 | Inspect `git diff --stat` and `git diff website/build.gradle.kts` against `origin/main`. | PASS | Case 1 on `683bbdd16be723dc0b91b581cf3804c5b924ddb1`: only `website/build.gradle.kts` (+2/-2) and `gradle/verification-metadata.xml` (+21) changed. |
+| AC-2 | Inspect `git diff gradle/verification-metadata.xml`, verify added checksums match downloaded artifacts and CI metadata run `52545892573`, and run `:website:dependencies --configuration compileClasspath` and `runtimeClasspath` with `--no-daemon`. | PASS | Cases 2-3: added only `mapstruct-1.7.0`, `mapstruct-parent-1.7.0`, and `mapstruct-processor-1.7.0`, matching CI run `52545892573` byte-for-byte; both classpath checks exited `0`. |
+| AC-3 | Run `.\ops\local\Invoke-Gradle.ps1 --no-daemon check` and `:website:bootBuildInfo :website:bootJar` on the committed candidate HEAD via `record_run.py`. | PASS | Case 4: `check :website:bootBuildInfo :website:bootJar` exited `0` (133093 ms); `AccountMapperImpl`, `PostMapperImpl`, and `RestaurantMapperImpl` generated by MapStruct `1.7.0`. |
+| AC-4 | Launch `Start-Candidate.ps1 -WithTestAdministrator`, verify MongoDB `test` isolation, `/actuator/health/readiness`, `/actuator/info`, mapper-backed endpoints (happy and negative paths), all 9 feature groups in `ops/local/features/map.json`, inspect logs, and verify `Stop-Candidate.ps1` leaves `0` listeners. | PASS | Cases 5-20: isolated DB `test`, readiness `UP`, `/actuator/info` reports `683bbdd16be723dc0b91b581cf3804c5b924ddb1`, HTTP `200`/`404`/`404`/`403` passed, all 9 feature groups passed, 4 Playwright screenshots inspected (`0` console/network errors), and `Stop-Candidate.ps1` left `0` listeners. |
+
+## Architecture
+
+### Current Architecture
+- `website/build.gradle.kts` pins MapStruct `1.6.3` for compilation and annotation processing alongside Lombok `1.18.48` and `lombok-mapstruct-binding:0.2.0`.
+- `gradle/verification-metadata.xml` verifies SHA-256 checksums for MapStruct `1.6.3` jars and pom files during Gradle dependency resolution.
+- Three Spring-component mappers (`AccountMapper`, `PostMapper`, `RestaurantMapper`) convert entities and DTOs at build time.
+
+```mermaid
+flowchart TD
+    Gradle["website/build.gradle.kts (MapStruct 1.6.3)"] --> Verify["gradle/verification-metadata.xml (1.6.3 SHA-256)"]
+    Verify --> Proc["mapstruct-processor 1.6.3"]
+    Proc --> Mappers["AccountMapper / PostMapper / RestaurantMapper"]
+```
+
+### New Architecture
+- `website/build.gradle.kts` pins MapStruct `1.7.0` for both `implementation` and `annotationProcessor`.
+- `gradle/verification-metadata.xml` keeps all prior entries and adds verified SHA-256 checksums for MapStruct `1.7.0` artifacts.
+- Annotation processing generates the three Spring mapper implementations identically from unchanged Java interfaces.
+
+```mermaid
+flowchart TD
+    GradleNew["website/build.gradle.kts (MapStruct 1.7.0)"] --> VerifyNew["gradle/verification-metadata.xml (1.6.3 + 1.7.0 SHA-256)"]
+    VerifyNew --> ProcNew["mapstruct-processor 1.7.0"]
+    ProcNew --> MappersNew["AccountMapper / PostMapper / RestaurantMapper"]
+```
+
+#### Impact
+- Resolves the failing checksum verification from Dependabot PR #1715 without modifying application code or database schemas.
+- Preserves rollback by retaining `1.6.3` metadata entries until later pruning.
+
+## Assumptions
+- The host provides Java 25, PowerShell 7, Pester 5.9.0, Node.js, MongoDB (`mongod` and `mongosh`), Python 3.11+, and Chrome for local verification.
+- Cross-checking local SHA-256 checksums against CI run `52545892573` provides an independent checksum confirmation.
+- `ops/local/features/map.json` currently contains 9 feature groups (`Tools`, `Content`, `Lunch`, `Account`, `Void`, `Messages`, `Notifications`, `Administration`, `Survive`).
+
+## Risks
+- MapStruct `1.7.0` can fail compilation or change generated null checks for Lombok-backed beans. Full Gradle tests and runtime checks catch regressions, and any Java breakage escalates to the parent.
+- Gradle `--write-verification-metadata sha256` can alter unrelated entries or formatting. Inspect the full `git diff gradle/verification-metadata.xml` and keep only MapStruct `1.7.0` and new transitive entries.
+- Background Gradle, Java, or MongoDB processes can remain active after verification. Call `Stop-Candidate.ps1` in a `finally` block and confirm `0` listeners remain.
+
+## Definition of Done
+- [x] Independent spec reviewer returns `ready` with zero blockers.
+- [x] Only `website/build.gradle.kts` and `gradle/verification-metadata.xml` are modified and committed on `work/deps-mapstruct-170`.
+- [x] All acceptance criteria (`AC-1` through `AC-4`) pass verification on the committed candidate HEAD.
+- [x] Verification report is saved in `.git/builder-evidence/` and passes `validate_verification_report.py --spec`.
+- [x] Independent combined reviewer returns `ready` with zero blockers on the diff and evidence.
+- [x] `preflight_spoke_pr.py` passes, branch is pushed, and the pull request is opened without merging.
+
+## Open Questions
+- None.
+
+## Implementation Notes
+- Initial authority: dispatched by Chief of Staff as Item 3 (`mgr-mapstruct-upgrade`) to supersede Dependabot PR #1715 (`88ba565d51aceadb75af588f53f6ac8f3c672ad5`).
+- PR #1715 changed only `website/build.gradle.kts` (`1.6.3` -> `1.7.0`); its CI `regenerate-verification-metadata` run `52545892573` succeeded.
+- Independent Step 2 spec review: `56a1d8ca-d720-47a9-83e0-518c7260ac5b` returned `ready` (`0` blockers) on fingerprint `62f1ead9788bc9d1b2149e6be81e0e5b5ea1e629b28ff37610ea6b39155a76ac`.
+- Independent Step 5 combined code and evidence review: `a3ca5f61-0215-48ca-b4b1-31a32aeba263` returned `ready` (`0` blockers) on candidate `683bbdd16be723dc0b91b581cf3804c5b924ddb1`.
+- Opened PR #1720 (`https://github.com/azurras/christopherbell.dev/pull/1720`) from `work/deps-mapstruct-170` at `683bbdd16be723dc0b91b581cf3804c5b924ddb1`.
+- Outcome: PR #1720 merged verified head `683bbdd16be723dc0b91b581cf3804c5b924ddb1` as `9036b584c6f1532c4632e7052cacfbe5d8fbddba` (`9036b58`), and Dependabot PR #1715 auto-closed. Production readback confirmed live revision `9036b58`.
+- Final reviews: spec `56a1d8ca-d720-47a9-83e0-518c7260ac5b` (`ready`, 0 blockers); combined `a3ca5f61-0215-48ca-b4b1-31a32aeba263` (`ready`, 0 blockers).
