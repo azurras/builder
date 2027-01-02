@@ -3,7 +3,7 @@
 - **Status:** `complete`
 - **Project:** `christopherbell-dev`
 - **Approval:** `research-reviewer` (`f61dd026a3309f42aac32ab1f6c66525a1cf9d68002aa61538c2439d2185fb28`)
-- **Revision:** `7b827e7169922a36da783ec891e94b59ad7479db`
+- **Revision:** `90edc102c1aaeff1207019055732bd9dfcfa7cde`
 - **Last Updated:** `2027-01-01`
 - **Source Repo:** `https://github.com/azurras/christopherbell.dev.git`
 - **Implementation Plan:** Local working checklist (`.scratch/survive-ffxi-terrain-atmosphere/survive-ffxi-terrain-atmosphere-plan.md`)
